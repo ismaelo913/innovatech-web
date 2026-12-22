@@ -86,7 +86,7 @@ import { COMUNAS } from './catalog';
   }
 
   /* Enviado: ya no se piden datos */
-  h2:has(+ :global(div > .listo:not([hidden]))) {
+  :global(#datos-correo:has(.listo:not([hidden])) > h2) {
     display: none;
   }
 </style>
