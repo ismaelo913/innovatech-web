@@ -1,52 +1,72 @@
-// Trabajos de «Estimación por trabajos», con la unidad en que se pide cada uno.
+// Trabajos y precios del Cotizador. Para cambiar un precio basta con cambiarlo aquí.
+// Los que ya salen en un artículo del blog se cambian también ahí: `npm test` avisa
+// si no dicen lo mismo.
+
+/** Entre cuánto y cuánto cuesta, en pesos y con IVA incluido. */
+export type Range = readonly [from: number, to: number];
+
 export interface CatalogItem {
   name: string;
+  /** Qué incluye. */
   description: string;
+  /** En qué se cuenta, en plural. El singular está en estimate.ts. */
   unit: string;
+  /** Precio de cada unidad. Sin precio, el trabajo se cotiza en la visita. */
+  price?: Range;
 }
 
 export interface CatalogCategory {
-  id: string;
   name: string;
+  /** Lo que vale para todos sus precios. */
+  note?: string;
   items: CatalogItem[];
 }
 
 export const CATALOG: CatalogCategory[] = [
   {
-    id: 'cuadrillas',
     name: 'Cuadrillas',
+    note: 'Precio por jornada. Los materiales van aparte.',
     items: [
-      { name: 'Cuadrilla de obra gruesa', description: 'Maestro albañil + 1 ayudante', unit: 'días' },
-      { name: 'Cuadrilla de terminaciones', description: 'Maestro terminaciones + 1 ayudante', unit: 'días' },
+      { name: 'Cuadrilla de obra gruesa', description: 'Maestro albañil + 1 ayudante', unit: 'días', price: [95_000, 130_000] },
+      { name: 'Cuadrilla de hormigón', description: 'Maestro hormigonero + 2 ayudantes', unit: 'días', price: [150_000, 210_000] },
+      { name: 'Cuadrilla de terminaciones', description: 'Maestro terminaciones + 1 ayudante', unit: 'días', price: [90_000, 125_000] },
       { name: 'Cuadrilla de carpintería', description: 'Maestro carpintero + 1 ayudante', unit: 'días' },
-      { name: 'Cuadrilla de montaje de acero', description: 'Soldador certificado + montador estructural', unit: 'días' },
-      { name: 'Supervisor de obra', description: 'Coordinación y control diario de avance', unit: 'días' },
+      { name: 'Cuadrilla de montaje de acero', description: 'Soldador certificado + montador estructural', unit: 'días', price: [130_000, 190_000] },
+      { name: 'Supervisor de obra', description: 'Coordinación y control diario de avance', unit: 'días', price: [80_000, 120_000] },
     ],
   },
   {
-    id: 'remodelaciones',
     name: 'Remodelaciones',
     items: [
       { name: 'Remodelación de cocina', description: 'Desmontaje + instalación completa, incluye clóset', unit: 'm²' },
-      { name: 'Remodelación de baño', description: 'Desmontaje + instalación completa', unit: 'unidad' },
+      { name: 'Remodelación de baño', description: 'Desmontaje + instalación completa', unit: 'baños' },
       { name: 'Remodelación de dormitorio', description: 'Pintura, piso y terminaciones interiores', unit: 'm²' },
       { name: 'Remodelación de living o comedor', description: 'Terminaciones interiores completas', unit: 'm²' },
     ],
   },
   {
-    id: 'terminaciones',
     name: 'Terminaciones',
     items: [
       { name: 'Pintura interior', description: 'Preparación de superficie + 2 manos látex', unit: 'm²' },
       { name: 'Pintura exterior', description: 'Limpieza + sellador + 2 manos', unit: 'm²' },
-      { name: 'Instalación de cerámico o porcelanato', description: 'Fraguado y sellado incluidos', unit: 'm²' },
+      { name: 'Cerámica instalada', description: 'En piso o muro, con cerámica básica, fraguado y sellado', unit: 'm²', price: [18_000, 35_000] },
+      { name: 'Porcelanato instalado', description: 'En piso o muro, con el porcelanato, fraguado y sellado', unit: 'm²', price: [35_000, 65_000] },
       { name: 'Instalación de piso flotante', description: 'Con zócalo y nivelación de base', unit: 'm²' },
       { name: 'Cielo americano (metalcon)', description: 'Estructura + planchas + empaste + pintura', unit: 'm²' },
       { name: 'Revestimiento de muros', description: 'Estuco delgado o revestimiento decorativo', unit: 'm²' },
     ],
   },
   {
-    id: 'obra-gruesa',
+    name: 'Electricidad',
+    items: [
+      { name: 'Punto eléctrico nuevo', description: 'Enchufe, interruptor o luz', unit: 'puntos', price: [25_000, 55_000] },
+      { name: 'Circuito eléctrico nuevo', description: 'Desde el tablero, con su automático', unit: 'circuitos' },
+      { name: 'Tablero eléctrico', description: 'De casa o local, con automáticos y diferencial', unit: 'tableros' },
+      { name: 'Instalación de luminaria', description: 'Sin la lámpara', unit: 'luminarias' },
+      { name: 'Cambio de cableado', description: 'De casa o local', unit: 'm²' },
+    ],
+  },
+  {
     name: 'Obra gruesa',
     items: [
       { name: 'Tabiquería de metalcon', description: 'Estructura + planchas Volcaplac + empaste', unit: 'm²' },
@@ -57,7 +77,6 @@ export const CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    id: 'estructura',
     name: 'Estructura y techado',
     items: [
       { name: 'Cubierta de techumbre', description: 'Estructura de madera + zinc prepintado', unit: 'm²' },
@@ -66,7 +85,6 @@ export const CATALOG: CatalogCategory[] = [
     ],
   },
   {
-    id: 'ampliaciones',
     name: 'Ampliaciones',
     items: [
       { name: 'Ampliación, obra completa', description: 'Obra gruesa + terminaciones básicas', unit: 'm²' },

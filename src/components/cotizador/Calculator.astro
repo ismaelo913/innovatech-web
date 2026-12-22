@@ -1,0 +1,480 @@
+---
+// Calculadora de precios: la lista de trabajos, la estimación y la barra con el total.
+// Los precios están en catalog.ts, las cuentas en estimate.ts y lo que pasa al tocar,
+// en calculator.ts. Sin JavaScript queda la lista de precios, para leerla.
+import { WHATSAPP_URL } from '../../lib/constants';
+import { SHOW_PENDING } from '../../lib/pending';
+import WhatsAppIcon from '../site/WhatsAppIcon.astro';
+import { CATALOG } from './catalog';
+import { unitPrice } from './estimate';
+
+const isPriced = ({ price }: { price?: unknown }) => price !== undefined;
+const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced(item)).length;
+---
+
+<div id="calculadora">
+  <h2 class="paso">1. Elige los trabajos</h2>
+  <p class="iva">Los precios llevan IVA incluido.</p>
+  <div class="catalogo">
+    {
+      CATALOG.map(({ name, note, items }, i) => (
+        <details class="plegable" open={i === 0}>
+          <summary class="rama">
+            {name} <span class="elegidos" />
+          </summary>
+          {(note || !items.some(isPriced)) && <p>{note ?? 'Se cotizan en la visita.'}</p>}
+          <ul role="list">
+            {items.map((item) => (
+              <li class="rama">
+                <div>
+                  <b>{item.name}</b>
+                  <small>{item.description}</small>
+                  {items.some(isPriced) && (
+                    <span class:list={['precio', { sin: !item.price }]}>{unitPrice(item)}</span>
+                  )}
+                </div>
+                <div class="cantidad">
+                  <div class="pasos">
+                    <button type="button" data-step="-1" aria-label={`Restar ${item.name}`}>
+                      −
+                    </button>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      enterkeyhint="done"
+                      placeholder="0"
+                      aria-label={`${item.name}: cantidad en ${item.unit}`}
+                    />
+                    <button type="button" data-step="1" aria-label={`Sumar ${item.name}`}>
+                      +
+                    </button>
+                  </div>
+                  <span aria-hidden="true">{item.unit}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </div>
+  {SHOW_PENDING && pending > 0 && <p class="pendiente">Faltan los precios de {pending} trabajos</p>}
+
+  <section class="hoja" aria-labelledby="tu-estimacion" tabindex="-1">
+    <h2 class="paso" id="tu-estimacion">2. Tu estimación</h2>
+    <p class="vacia">Aquí aparece el precio apenas elijas un trabajo.</p>
+    <ul role="list"></ul>
+    <button type="button" class="limpiar" hidden>Limpiar todo</button>
+    <p class="total" hidden></p>
+    <p class="aviso" hidden></p>
+  </section>
+  <a class="btn" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-lead-source="whatsapp_estimacion">
+    <WhatsAppIcon /><span>Cotizar por WhatsApp</span>
+  </a>
+
+  <!-- Con trabajos elegidos, el total queda siempre a la vista. En el teléfono toma el
+       lugar del botón de WhatsApp de abajo y se retira mientras se ve el botón de arriba,
+       que hace lo mismo. -->
+  <aside class="resumen" aria-label="Resumen" hidden>
+    <button type="button" class="ver">
+      <small></small>
+      <b></b>
+    </button>
+    <a
+      href={WHATSAPP_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Enviar por WhatsApp"
+      data-lead-source="whatsapp_estimacion"
+    >
+      <WhatsAppIcon />Enviar
+    </a>
+  </aside>
+
+  <!-- Lectores de pantalla: oyen lo que cambió y el total nuevo, no la lista completa -->
+  <p class="para-lector" aria-live="polite"></p>
+</div>
+
+<style>
+  h2 {
+    font: 620 1.375rem/1.15 var(--letra-dato);
+    letter-spacing: 0;
+  }
+
+  .iva {
+    margin-top: 4px;
+  }
+
+  .catalogo {
+    margin-top: 16px;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  summary {
+    overflow-wrap: anywhere;
+  }
+
+  details > p {
+    padding-bottom: 14px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  /* Elegir un trabajo lo conecta al cable. Con la categoría cerrada, se conecta ella. */
+  .catalogo .rama {
+    --rama: 25px;
+    position: relative;
+  }
+
+  .catalogo summary {
+    --rama: 50%;
+  }
+
+  .catalogo .rama::before {
+    scale: 0 1;
+    transform-origin: left;
+  }
+
+  .catalogo li.elegido::before,
+  .elegido:not([open]) > summary::before {
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .catalogo .rama::before {
+      transition: scale 0.18s ease-out;
+    }
+  }
+
+  .catalogo li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    justify-content: space-between;
+    padding: 14px 0 16px;
+    border-top: 1px solid var(--filete);
+  }
+
+  .catalogo li > :first-child {
+    flex: 1 1 15em;
+    min-width: 0;
+  }
+
+  b {
+    display: block;
+    font: 620 1.0625rem/1.25 var(--letra-dato);
+  }
+
+  small {
+    display: block;
+    color: var(--texto);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .precio {
+    display: block;
+    margin-top: 4px;
+    font: 500 1.0625rem/1.3 var(--letra-dato);
+  }
+
+  .sin {
+    color: var(--texto);
+  }
+
+  /* Con la letra muy grande, la unidad baja de línea */
+  .cantidad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    align-self: flex-start;
+    color: var(--texto);
+    font: 500 1.0625rem/1 var(--letra-dato);
+  }
+
+  .pasos {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 4.5rem) 48px;
+    min-height: 48px;
+  }
+
+  .pasos > * {
+    position: relative;
+    border: 1.5px solid #6f7679;
+    border-radius: 0;
+    background: #fff;
+    color: var(--grafito);
+    font: 620 1.1875rem/1 var(--letra-dato);
+    text-align: center;
+  }
+
+  .pasos input {
+    width: 100%;
+    border-inline-width: 0;
+  }
+
+  .pasos input::placeholder {
+    color: var(--texto);
+    opacity: 1;
+  }
+
+  .pasos button {
+    cursor: pointer;
+  }
+
+  /* Solo con mouse: al tocar la pantalla, el botón quedaría oscuro */
+  @media (hover: hover) {
+    .pasos button:hover {
+      background: var(--grafito);
+      color: var(--crema);
+    }
+  }
+
+  .pasos :focus-visible {
+    z-index: 1;
+    outline-offset: 0;
+  }
+
+  .hoja {
+    margin-top: 44px;
+    container-type: inline-size;
+  }
+
+  .hoja:focus {
+    outline: none;
+  }
+
+  .hoja ul {
+    margin-top: 14px;
+    border-top: 3px solid var(--grafito);
+  }
+
+  .hoja ul:empty {
+    display: none;
+  }
+
+  .vacia {
+    margin-top: 6px;
+  }
+
+  /* El monto baja a su propia línea si al nombre no le queda ancho */
+  .hoja :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  .hoja :global(li > :first-child) {
+    flex: 1 1 7.5em;
+    min-width: 0;
+  }
+
+  .hoja :global(li b) {
+    display: block;
+    font: 620 1.0625rem/1.25 var(--letra-dato);
+  }
+
+  .hoja :global(li small) {
+    margin-right: 20px;
+    color: var(--texto);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .hoja :global(.monto) {
+    margin-left: auto;
+    overflow-wrap: anywhere;
+    font: 500 1.0625rem/1.3 var(--letra-dato);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .hoja :global(.monto span) {
+    display: block;
+  }
+
+  .hoja :global(button) {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 0.9375rem/1.2 var(--letra-dato);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  /* Se toca en 44 px de alto sin separar las filas */
+  .hoja :global(li button) {
+    margin: -12px -6px;
+    padding-inline: 6px;
+  }
+
+  .limpiar {
+    margin-top: 4px;
+  }
+
+  /* El tamaño sale del largo del monto, para que siempre quepa en su línea */
+  .total {
+    margin-top: 16px;
+    color: var(--grafito);
+    font: italic 640 min(2.5rem, calc(100cqi / (var(--letras) * 0.56)))/1.04 var(--letra-dato);
+    letter-spacing: -0.018em;
+  }
+
+  .total :global(span) {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .aviso {
+    max-width: 38em;
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .btn {
+    display: flex;
+    margin-top: 24px;
+  }
+
+  .resumen {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 21;
+    display: flex;
+    min-height: var(--barra);
+    background: var(--naranja);
+    color: var(--grafito);
+  }
+
+  .ver {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px 8px var(--margen);
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ver small {
+    color: inherit;
+    font: 500 min(0.9375rem, 4vw)/1.2 var(--letra-dato);
+  }
+
+  .ver b {
+    font-size: min(1.1875rem, 4.85vw);
+    line-height: 1.15;
+  }
+
+  /* Si el monto no cabe en una línea, se parte entre las dos cifras */
+  .ver :global(span) {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .resumen a {
+    display: flex;
+    flex: none;
+    gap: 0.45em;
+    align-items: center;
+    padding: 0 var(--margen) 0 12px;
+    font: 620 min(1.3125rem, 5.4vw)/1.1 var(--letra-dato);
+    text-decoration: none;
+  }
+
+  .resumen :focus-visible {
+    outline-offset: -6px;
+  }
+
+  .resumen.a-la-vista,
+  :global(body:has(.resumen:not([hidden], [hidden] *)) .barra-whatsapp) {
+    display: none;
+  }
+
+  /* Pantallas anchas: una franja que acompaña hasta que se llega a la estimación */
+  @media (min-width: 760px) {
+    /* Para que los botones queden en columna */
+    .cantidad span {
+      min-width: 5.5rem;
+    }
+
+    .hoja {
+      margin-top: calc(56 * var(--u));
+    }
+
+    .resumen {
+      gap: 32px;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px var(--margen);
+      background: var(--grafito);
+      color: var(--crema);
+    }
+
+    .resumen.alcanzado {
+      display: none;
+    }
+
+    .ver {
+      flex: none;
+      padding: 4px 0;
+    }
+
+    .ver small {
+      font-size: 1rem;
+    }
+
+    .ver b {
+      font-size: 1.5rem;
+    }
+
+    .ver:hover b {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+
+    .resumen a {
+      min-height: 56px;
+      padding: 0 28px;
+      background: var(--naranja);
+      color: var(--grafito);
+      font-size: 1.1875rem;
+    }
+
+    .resumen a:hover {
+      background: #ff9440;
+    }
+
+    .resumen :focus-visible {
+      outline-color: var(--crema);
+      outline-offset: 3px;
+    }
+
+    /* Lo que se enfoca con el teclado no queda tapado por la franja */
+    :global(:root:has(.resumen:not([hidden], [hidden] *, .alcanzado))) {
+      --barra: 76px;
+    }
+  }
+
+  @media (scripting: none) {
+    .cantidad,
+    .hoja,
+    .btn {
+      display: none;
+    }
+  }
+
+  @media print {
+    .resumen {
+      display: none;
+    }
+  }
+</style>

@@ -3,7 +3,7 @@
 // reemplaza la cuenta, el servicio de correo o alguna plantilla en emailjs.com.
 //
 //   contactTemplateId     Contacto, Empresas y «Solicitar visita» del Cotizador
-//   cotizadorTemplateId   «Estimación por trabajos»
+//   cotizadorTemplateId   La estimación del Cotizador
 
 export const EMAILJS_CONFIG = {
   publicKey: 'ysyCjp_cUiyHVhGxo',

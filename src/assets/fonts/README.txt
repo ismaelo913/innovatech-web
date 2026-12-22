@@ -33,3 +33,11 @@ Vienen de las fuentes variables de Fontsource (npm: @fontsource-variable/saira y
 
 Para las demás cambian el archivo de origen y el peso (wght=500 wdth=100, etc.;
 Archivo solo tiene wght).
+
+pdf/ tiene tres de estas letras para el PDF de la estimación (Cotizador): un PDF
+no acepta woff2. Se bajan solo al llegar a la estimación. Si cambias una, rehaz
+la suya:
+
+  fonttools ttLib.woff2 decompress -o paso.ttf saira-620.woff2
+  pyftsubset paso.ttf --unicodes='*' --layout-features='' --no-hinting \
+    --drop-tables+=GDEF,GPOS,GSUB,STAT,gasp --output-file=pdf/saira-620.ttf

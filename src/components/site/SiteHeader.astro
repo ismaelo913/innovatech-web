@@ -44,7 +44,7 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
         {NAV_LINKS.map((link) => (
           <li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
         ))}
-        <li><a href="/cotizador">Cotizar con el formulario</a></li>
+        <li><a href="/cotizador" aria-current={current('/cotizador')}>Calcular el precio de tu obra</a></li>
       </ul>
     </nav>
   </details>

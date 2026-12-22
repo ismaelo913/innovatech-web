@@ -18,6 +18,8 @@ npm run build      # la primera vez tarda un par de minutos: prepara todas las f
 npm run preview    # abre http://localhost:4321
 ```
 
+Si cambias algo del Cotizador, `npm test` revisa en un segundo sus cuentas, sus mensajes y el PDF.
+
 ## Publicar
 
 1. Sube los cambios a una rama. Vercel crea sola una **vista previa** con su propio enlace; el sitio publicado no cambia.
@@ -39,10 +41,10 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 | Colores, letras y botones | `src/styles/site.css` |
 | Encabezado, pie, botón de WhatsApp, torres con fotos, lista de clientes y cierre de las páginas | `src/components/site/` |
 | Secciones de la portada | `src/components/home/` |
-| Textos de Empresas, Nosotros, Contacto, Cotizador y la página del checklist | `src/pages/`; los de los dos formularios del Cotizador, en `src/components/cotizador/` |
+| Textos de Empresas, Nosotros, Contacto, Cotizador y la página del checklist | `src/pages/`; los de la calculadora y los formularios del Cotizador, en `src/components/cotizador/` |
 | Proyectos, servicios y blog | `src/content/`; qué datos lleva cada archivo, en `src/content.config.ts` |
 | Páginas de servicio por comuna | `src/lib/comunas.ts` |
-| Trabajos de «Estimación por trabajos» y comunas del cotizador | `src/components/cotizador/catalog.ts` |
+| Trabajos, precios y comunas del Cotizador | `src/components/cotizador/catalog.ts`; más abajo, [cómo cambiar un precio](#los-precios-del-cotizador) |
 | Los 10 puntos del checklist | `src/lib/checklist.ts`, y después [rehacer el PDF](#el-pdf-del-checklist) |
 | Fotos de proyectos | `src/assets/projects/`; cuáles muestra cada obra y su portada, en el archivo de la obra en `src/content/projects/` |
 | Fotos de los servicios | `src/lib/servicePhotos.ts` |
@@ -54,6 +56,18 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 El panel `/keystatic` abre solo con `npm run dev`, y hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
 
 Los recuadros punteados que se ven con `npm run dev` y en las vistas previas son notas de trabajo (`src/lib/pending.ts`). En el sitio publicado no aparecen.
+
+## Los precios del Cotizador
+
+Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Su precio va al final, por unidad y con IVA incluido, del más bajo al más alto:
+
+```ts
+{ name: 'Cerámica instalada', description: '…', unit: 'm²', price: [18_000, 35_000] },
+```
+
+Un trabajo sin `price` dice «Se cotiza en la visita» y no suma. El total, WhatsApp, el correo y el PDF de la estimación se calculan solos.
+
+Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no.
 
 ## El PDF del checklist
 

@@ -38,9 +38,15 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
         </li>
       ))}
     </ul>
-    <a class="btn" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-lead-source="whatsapp_servicios">
-      <WhatsAppIcon />Cotizar por WhatsApp
-    </a>
+    <div class="acciones">
+      <a class="btn" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-lead-source="whatsapp_servicios">
+        <WhatsAppIcon />Cotizar por WhatsApp
+      </a>
+      <p class="rama tocable">
+        <a class="enlace" href="/cotizador">Calcular el precio de tu obra</a>
+        Elige los trabajos y mira al instante entre cuánto y cuánto cuestan.
+      </p>
+    </div>
   </div>
 </section>
 
@@ -77,6 +83,20 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
 
   h3 {
     --rama: calc(var(--aire) + 0.575em);
+  }
+
+  .acciones p {
+    --rama: 0.7rem;
+    margin-top: 18px;
+    line-height: 1.35;
+  }
+
+  .acciones .enlace {
+    display: table;
+    padding: 0 0 5px;
+    color: var(--grafito);
+    font: 620 1.25rem / 1.2 var(--letra-dato);
+    text-decoration-line: underline;
   }
 
   /* El foco marca la fila entera, no solo el nombre, y la deja completa a la vista */
@@ -206,11 +226,30 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
       font-size: max(1.625rem, calc(33 * var(--u)));
     }
 
+    /* El cable llega al centro del botón, que mide 64 px y es lo último de la sección.
+       Si el enlace no cabe al lado, va encima. */
+    .acciones {
+      display: flex;
+      flex-wrap: wrap-reverse;
+      gap: 20px calc(36 * var(--u));
+      align-items: center;
+      margin-top: 40px;
+    }
+
     .btn {
       display: flex;
       width: 326px;
       max-width: 100%;
-      margin-top: 40px;
+    }
+
+    .acciones p {
+      flex: 1 1 16em;
+      margin: 0;
+      font-size: 0.93em;
+    }
+
+    .acciones p::before {
+      display: none;
     }
   }
 

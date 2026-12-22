@@ -65,7 +65,7 @@ Remodelación integral con cambios estructurales o de distribución:
 
 | Partida | Precio referencial |
 |---------|-------------------|
-| Cuadrilla terminaciones (día: maestro + ayudante) | CLP $95.000 – $130.000 |
+| Cuadrilla terminaciones (día: maestro + ayudante) | CLP $90.000 – $125.000 |
 | Cerámica básica instalada | CLP $18.000 – $35.000 / m² |
 | Porcelanato premium instalado | CLP $35.000 – $65.000 / m² |
 | Mesón granito instalado | CLP $85.000 – $160.000 / ml |
@@ -124,4 +124,4 @@ Considera un nivel de inversión más alto cuando:
 
 En Innovatech realizamos visitas técnicas gratuitas en toda la Región Metropolitana. Evaluamos el estado actual, definimos el alcance contigo y entregamos un presupuesto formal desglosado por partidas.
 
-[Solicitar visita técnica](/cotizador)
+[Solicitar visita técnica](/cotizador#visita)

@@ -59,7 +59,6 @@ const { id, source, submit, note, success } = Astro.props;
   <div class="listo" tabindex="-1" hidden>
     <h3>{success.title}</h3>
     <p><Together text={success.text} /></p>
-    <slot name="success" />
     {success.again && <button type="button">{success.again}</button>}
   </div>
   <p class="para-lector" role="status"></p>

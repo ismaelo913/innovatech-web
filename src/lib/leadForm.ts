@@ -15,13 +15,6 @@ interface Message {
   whatsapp: string;
 }
 
-interface Options {
-  templateId?: string;
-  /** Revisa lo que no es un campo. Si falta algo, lo dice en la página y devuelve
-      el elemento donde se corrige. */
-  check?: () => HTMLElement | undefined;
-}
-
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 /** Con mala señal, el envío puede quedar esperando sin avisar. Pasado este
@@ -60,16 +53,24 @@ function goTo(element: HTMLElement) {
   element.scrollIntoView({ block: element.offsetHeight > room ? 'start' : 'center' });
 }
 
-/** Los botones de WhatsApp que siempre están a la vista: la barra del teléfono y
-    el del encabezado. */
+/** Los botones de WhatsApp que siempre están a la vista: la barra del teléfono, el del
+    encabezado y los de la estimación en el Cotizador. */
 const fixedLinks = document.querySelectorAll<HTMLAnchorElement>(
-  '[data-lead-source=whatsapp_barra], [data-lead-source=whatsapp_encabezado]',
+  ['barra', 'encabezado', 'estimacion'].map((place) => `[data-lead-source=whatsapp_${place}]`).join(),
 );
+/** Lo que mandan esos botones mientras no haya fallado un correo. */
+let usualUrl = WHATSAPP_URL;
+
+/** Cambia el mensaje de esos botones. */
+export function setWhatsAppMessage(message: string): void {
+  usualUrl = whatsappUrl(SITE.whatsapp, message);
+  for (const link of fixedLinks) link.href = usualUrl;
+}
 
 export function setUpLeadForm(
   id: string,
   compose: (fields: Fields) => Message,
-  { templateId = EMAILJS_CONFIG.contactTemplateId, check }: Options = {},
+  { templateId = EMAILJS_CONFIG.contactTemplateId }: { templateId?: string } = {},
 ): void {
   const form = document.getElementById(id) as HTMLFormElement;
   const box = form.parentElement!;
@@ -113,7 +114,7 @@ export function setUpLeadForm(
       mensaje de siempre en WhatsApp. */
   function clearFailure() {
     if (fallback.hidden) return;
-    for (const link of fixedLinks) link.href = WHATSAPP_URL;
+    for (const link of fixedLinks) link.href = usualUrl;
     fallback.hidden = true;
     form.querySelector<HTMLElement>('.fin')!.hidden = false;
   }
@@ -121,9 +122,8 @@ export function setUpLeadForm(
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (button.ariaDisabled) return;
-    const wrong = controls.filter(review);
-    const first = check?.() ?? wrong[0];
-    if (first) return goTo(first);
+    const [wrong] = controls.filter(review);
+    if (wrong) return goTo(wrong);
 
     const fields = read();
     if (fields._honey) return;
@@ -164,6 +164,6 @@ export function setUpLeadForm(
   done.querySelector('button')?.addEventListener('click', () => {
     done.hidden = true;
     form.hidden = false;
-    form.querySelector<HTMLElement>('summary, input:not([name="_honey"]), select')?.focus();
+    form.querySelector<HTMLElement>('input:not([name="_honey"]), select')?.focus();
   });
 }
