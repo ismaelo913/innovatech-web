@@ -68,6 +68,9 @@ export default defineConfig({
   markdown: {
     rehypePlugins: [rehypeTogether],
   },
+  // Ojo: no uses `import()` en los scripts de las páginas. En Vercel está activa
+  // la protección de versiones (Skew Protection) y, con ella, Astro 6.1 deja mal
+  // escrito ese import: compila en tu computador, pero falla en Vercel.
   adapter: vercel(),
   // React es solo para el panel /keystatic: el sitio no lo usa.
   integrations: [react(), sitemap(), keystatic()],

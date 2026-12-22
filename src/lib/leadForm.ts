@@ -25,9 +25,20 @@ interface Options {
     tiempo se da por fallado y se ofrece WhatsApp. */
 const TIMEOUT = 15_000;
 
-async function sendEmail(templateId: string, message: Message['email']) {
-  const { default: emailjs } = await import('@emailjs/browser');
-  await emailjs.send(EMAILJS_CONFIG.serviceId, templateId, message, { publicKey: EMAILJS_CONFIG.publicKey });
+/** La misma petición que hace la librería de EmailJS, sin cargarla:
+    https://www.emailjs.com/docs/rest-api/send/ */
+async function sendEmail(templateId: string, params: Message['email']) {
+  const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: EMAILJS_CONFIG.serviceId,
+      template_id: templateId,
+      user_id: EMAILJS_CONFIG.publicKey,
+      template_params: params,
+    }),
+  });
+  if (!response.ok) throw new Error(`EmailJS respondió ${response.status}`);
 }
 
 export function setUpLeadForm(
