@@ -21,33 +21,33 @@ Remodelar una cocina en Santiago puede costar desde **CLP $1.500.000 hasta $25.0
 Mejoras estéticas sin modificar la estructura ni las instalaciones:
 
 - Pintura de muros y cielo
-- Cambio de muebles de cocina (módulos económicos de ferretería o easy)
-- Instalación de cerámico básico en backsplash (hasta 4 m²)
+- Cambio de muebles de cocina (módulos económicos de ferretería o Easy)
+- Instalación de cerámico básico en el muro entre muebles (hasta 4 m²)
 - Cambio de grifería y accesorios
 
 **Duración típica:** 5 a 10 días hábiles  
-**Para cocinas de:** 6–10 m² sin cambio de layout
+**Para cocinas de:** 6–10 m² sin cambio de distribución
 
 ---
 
 ### Nivel medio: CLP $4.000.000 – $12.000.000
 
-Remodelación parcial con cambios en acabados e instalaciones menores:
+Remodelación parcial con cambios en terminaciones e instalaciones menores:
 
 - Muebles de cocina a medida o semi-medida
 - Cerámica o porcelanato (incluye demolición del revestimiento existente)
 - Mesón de granito o cuarzo
-- Actualización eléctrica y de fontanería sin mover puntos
+- Actualización eléctrica y de gasfitería sin mover puntos
 - Pintura completa y cielo nuevo
 
 **Duración típica:** 3 a 6 semanas  
-**Para cocinas de:** 8–14 m² con rediseño de acabados
+**Para cocinas de:** 8–14 m² con rediseño de terminaciones
 
 ---
 
 ### Nivel completo: CLP $12.000.000 – $25.000.000+
 
-Remodelación integral con cambios estructurales o de layout:
+Remodelación integral con cambios estructurales o de distribución:
 
 - Demolición y reconfiguración del espacio
 - Traslado o creación de puntos eléctricos, agua y gas
@@ -93,7 +93,7 @@ La diferencia entre un cerámico de CLP $7.000/m² y un porcelanato importado de
 
 ### 4. La empresa o maestro que ejecuta la obra
 
-Un maestro independiente puede cotizar 20–30% más barato en papel. La diferencia real aparece en: garantía por escrito, supervisor en terreno, documentación laboral en regla (importante para propietarios que arrendatarios o para inmuebles con arriendo futuro), y respaldo si algo falla durante la obra.
+Un maestro independiente puede cotizar 20–30% más barato en papel. La diferencia real aparece en: garantía por escrito, supervisor en terreno, documentación laboral en regla (importante si arriendas la propiedad o piensas arrendarla), y respaldo si algo falla durante la obra.
 
 ---
 
@@ -124,4 +124,4 @@ Considera un nivel de inversión más alto cuando:
 
 En Innovatech realizamos visitas técnicas gratuitas en toda la Región Metropolitana. Evaluamos el estado actual, definimos el alcance contigo y entregamos un presupuesto formal desglosado por partidas.
 
-[Solicitar visita técnica →](/cotizador)
+[Solicitar visita técnica](/cotizador)

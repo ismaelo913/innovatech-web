@@ -1,6 +1,6 @@
 ---
 title: "Cuadrillas de construcción en Santiago: tipos, precios y cómo subcontratar bien"
-description: "Guía completa sobre cuadrillas de construcción en Santiago 2026: albañilería, hormigón, terminaciones y estructura metálica. Precios por jornada y claves para subcontratar sin riesgos."
+description: "Guía completa sobre cuadrillas de construcción en Santiago 2026: albañilería, hormigón, terminaciones y estructura metálica. Precios por jornada y claves para subcontratar bien."
 seoTitle: "Cuadrillas de construcción en Santiago: precios"
 seoDescription: "Cuadrillas de construcción en Santiago 2026: albañilería, hormigón, terminaciones y estructura metálica. Precios por jornada y cómo subcontratar."
 author: "Equipo Innovatech"
@@ -8,9 +8,9 @@ date: 2026-04-19
 tags: ["cuadrillas", "obra gruesa", "subcontrato", "Santiago", "precios", "empresas"]
 ---
 
-En el mercado de la construcción en Santiago, la **cuadrilla** es la unidad básica de producción: un grupo de trabajadores especializados que ejecuta una partida específica bajo la dirección de un maestro. Para una empresa constructora o un project manager, saber cómo se estructuran, qué cuestan y cómo contratarlas sin riesgos legales es una ventaja operativa concreta.
+En el mercado de la construcción en Santiago, la **cuadrilla** es la unidad básica de producción: un grupo de trabajadores especializados que ejecuta una partida específica bajo la dirección de un maestro. Para una empresa constructora o un jefe de proyecto, saber cómo se estructuran, qué cuestan y cómo contratarlas con menos riesgo legal es una ventaja operativa concreta.
 
-Esta guía está dirigida principalmente a mandantes — empresas constructoras, inmobiliarias y PMs independientes — aunque también es útil para propietarios con proyectos de mayor envergadura.
+Esta guía está dirigida principalmente a mandantes — empresas constructoras, inmobiliarias y jefes de proyecto independientes — aunque también es útil para propietarios con proyectos de mayor envergadura.
 
 ---
 
@@ -48,7 +48,7 @@ Rendimiento orientativo:
 
 Composición habitual: **maestro terminaciones + 1 ayudante**
 
-Trabaja en: instalación de cerámica y porcelanato, estucos y enlucidos, gypsum y metalcon, pintura, cielos, molduras y detalles de terminación.
+Trabaja en: instalación de cerámica y porcelanato, estucos y enlucidos, volcanita y metalcon, pintura, cielos, molduras y detalles de terminación.
 
 Rendimiento orientativo:
 - Cerámica de pared: 8–14 m²/día
@@ -65,7 +65,7 @@ Composición habitual: **soldador certificado + montador estructural**
 
 Trabaja en: estructura de techado (cerchas, correas, cumbreras), galpones industriales, escaleras metálicas, pasarelas y refuerzos estructurales.
 
-Requiere soldador con certificación vigente según la norma NCh. No es intercambiable con albañilería general.
+Requiere soldador con certificado de calificación (NCh 308 o la norma que pida el proyecto). No es intercambiable con albañilería general.
 
 **Precio referencial Santiago 2026:** CLP $130.000 – $190.000 por jornada
 
@@ -99,24 +99,24 @@ Más frecuente en obras con alcance bien definido: "instalar 60 m² de porcelana
 
 ### Por proyecto (suma alzada)
 
-Para obras acotadas con alcance muy claro: "demoler y reconstruir la fachada del primer piso". El precio es fijo y no varía salvo cambios de scope formalmente acordados.
+Para obras acotadas con alcance muy claro: "demoler y reconstruir la fachada del primer piso". El precio es fijo y no varía salvo cambios de alcance acordados por escrito.
 
 **Ventaja:** máxima certeza de costo  
 **Riesgo:** requiere un alcance perfectamente definido antes de firmar
 
 ---
 
-## Documentación obligatoria al subcontratar cuadrillas
+## Documentación que conviene pedir al subcontratar cuadrillas
 
-Para mandantes que contratan cuadrillas como subcontratistas, la **Ley 20.123 y el Artículo 183-A del Código del Trabajo** establecen responsabilidad solidaria frente a las obligaciones laborales. En términos prácticos:
+Para mandantes que contratan cuadrillas como subcontratistas, la **Ley 20.123 y el Artículo 183-B del Código del Trabajo** establecen responsabilidad solidaria frente a las obligaciones laborales. En términos prácticos:
 
 **Antes de que entren a obra:**
-- Contrato de trabajo de cada trabajador
-- Nómina con su mutualidad de seguridad (ACHS, ISL o Mutual CChC)
+- Contrato de trabajo de cada trabajador (acuérdalo por escrito con el contratista)
+- Nómina de trabajadores y certificado de su mutualidad (ACHS, IST o Mutual de Seguridad CChC) o del ISL
 - Certificado de inicio de actividades SII del contratista
 
 **Durante la obra (mensual):**
-- Certificado de cumplimiento de obligaciones laborales y previsionales (F30-1 del SII o equivalente)
+- Certificado de cumplimiento de obligaciones laborales y previsionales (F30-1, de la Dirección del Trabajo)
 - Liquidaciones firmadas del mes anterior
 
 **Al término de la obra:**
@@ -130,7 +130,7 @@ Un subcontratista serio entrega esta documentación sin necesidad de solicitarla
 
 ### Incluye habitualmente:
 - Mano de obra del maestro y ayudantes
-- Herramientas menores (plomada, nivel, amoladora, mezcladora pequeña)
+- Herramientas menores (plomada, nivel, esmeril angular, betonera chica)
 - EPP de los trabajadores (casco, guantes, zapatos de seguridad)
 - Supervisión técnica del maestro sobre su propio equipo
 
@@ -140,7 +140,7 @@ Un subcontratista serio entrega esta documentación sin necesidad de solicitarla
 - Despacho de escombros y desechos
 - Permisos municipales o de edificación
 
-Definir claramente estos límites antes de firmar evita el 80% de los conflictos en obra.
+Definir claramente estos límites antes de firmar evita conflictos en obra.
 
 ---
 
@@ -148,4 +148,4 @@ Definir claramente estos límites antes de firmar evita el 80% de los conflictos
 
 En Innovatech proveemos cuadrillas de albañilería, terminaciones, estructura y supervisores para obras en toda la Región Metropolitana. Trabajamos con contrato, mutualidad vigente y EPP propio. Documentación laboral completa desde el primer día.
 
-[Cotiza tu requerimiento de cuadrillas →](/cotizador)
+[Cotiza tu requerimiento de cuadrillas](/cotizador)
