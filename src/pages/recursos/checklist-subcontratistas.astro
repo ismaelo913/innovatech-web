@@ -103,7 +103,7 @@ const checklist = [
         </div>
 
         <!-- Print / WhatsApp CTA -->
-        <div class="mt-12 grid sm:grid-cols-2 gap-4">
+        <div id="descargar" class="mt-12 grid sm:grid-cols-2 gap-4 scroll-mt-24">
           <button
             onclick="window.print()"
             class="flex items-center justify-center gap-2 px-6 py-3.5 border-brutal text-sm font-bold uppercase tracking-wide text-neutral-700 hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer print:hidden"
@@ -153,10 +153,13 @@ const checklist = [
   </section>
 </BaseLayout>
 
-<style>
+<style is:global>
   @media print {
-    header, footer, .print\:hidden { display: none !important; }
+    /* .fixed: encabezado, aviso y botón flotantes, que saldrían encima de los puntos */
+    header, footer, .fixed, .print\:hidden { display: none !important; }
     body { background: white; }
     section { padding: 1rem 0; }
+    /* Los bloques negros van con letra oscura y sin fondo, imprima o no los fondos el navegador */
+    .bg-neutral-950, .bg-neutral-950 * { color: #171717 !important; background: none !important; }
   }
 </style>

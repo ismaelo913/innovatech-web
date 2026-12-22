@@ -1,13 +1,10 @@
 ---
-import { SITE } from '../../lib/constants';
-import { whatsappUrl } from '../../lib/utils';
-
-const url = whatsappUrl(SITE.whatsapp, 'Hola, me interesa cotizar un proyecto con Innovatech.');
+import { WHATSAPP_URL } from '../../lib/constants';
 ---
 
 <aside aria-label="Contacto por WhatsApp">
   <a
-    href={url}
+    href={WHATSAPP_URL}
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Contactar por WhatsApp"

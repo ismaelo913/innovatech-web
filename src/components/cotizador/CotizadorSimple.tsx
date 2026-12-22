@@ -6,6 +6,7 @@ import WhatsAppFallback from '../contact/WhatsAppFallback';
 import { COMUNAS, INPUT_CLASS } from './catalog';
 
 const SERVICES = [
+  { title: 'Electricidad y Montaje Eléctrico', short: 'Salas eléctricas, tableros, baja y media tensión.' },
   { title: 'Remodelaciones Residenciales', short: 'Cocinas, baños y espacios interiores.' },
   { title: 'Remodelaciones Comerciales', short: 'Oficinas, locales y espacios corporativos.' },
   { title: 'Obra Gruesa', short: 'Fundaciones, estructura, albañilería y hormigón.' },
@@ -106,7 +107,7 @@ export default function CotizadorSimple({ onSuccess }: Props) {
           <label htmlFor="cs-comuna" className="block text-sm font-medium text-neutral-700 mb-1.5">
             Comuna
           </label>
-          <select id="cs-comuna" name="comuna" required className={INPUT_CLASS}>
+          <select id="cs-comuna" name="comuna" required defaultValue="" className={INPUT_CLASS}>
             <option value="" disabled>Selecciona tu comuna</option>
             {COMUNAS.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>

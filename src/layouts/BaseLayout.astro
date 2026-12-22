@@ -53,7 +53,7 @@ const { fonts = [], ...head } = Astro.props;
 
     <Footer />
     <WhatsAppButton />
-    <B2BBanner />
+    {Astro.url.pathname !== '/recursos/checklist-subcontratistas' && <B2BBanner />}
     <Analytics />
 
     <!-- Scroll Reveal: vanilla JS, all devices -->

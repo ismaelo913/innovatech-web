@@ -9,4 +9,4 @@ images:
   - /images/projects/montaje-electrico-2.jpeg
 ---
 
-Montaje de instalaciones eléctricas en faena industrial. Tendido de bandejas portacables, canalización y conexionado en media y baja tensión.
+Montaje de instalaciones eléctricas en faena industrial: bandejas portacables, canalización y conexionado en media y baja tensión.

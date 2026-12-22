@@ -5,6 +5,7 @@ import { trackLead } from '../../lib/analytics';
 import WhatsAppFallback from './WhatsAppFallback';
 
 const services = [
+  'Electricidad y Montaje Eléctrico',
   'Remodelación Residencial',
   'Remodelación Comercial',
   'Obra Gruesa',

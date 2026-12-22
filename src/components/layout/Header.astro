@@ -1,7 +1,7 @@
 ---
 import Container from '../ui/Container.astro';
 import Button from '../ui/Button.astro';
-import { NAV_LINKS, SITE } from '../../lib/constants';
+import { NAV_LINKS, SITE, WHATSAPP_URL } from '../../lib/constants';
 
 const currentPath = Astro.url.pathname;
 ---
@@ -55,7 +55,7 @@ const currentPath = Astro.url.pathname;
 
       <!-- Mobile WhatsApp CTA -->
       <a
-        href="https://wa.me/56938905488"
+        href={WHATSAPP_URL}
         target="_blank"
         rel="noopener noreferrer"
         class="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg bg-[#25D366] text-white hover:bg-[#20bd5a] transition-colors"

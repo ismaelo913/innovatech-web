@@ -292,24 +292,12 @@ img {
    de cualquier @layer) le gana a esos utilities sin importar el orden. */
 .img-reveal-container {
   overflow: hidden;
-  background: linear-gradient(110deg, var(--color-neutral-200) 8%, var(--color-neutral-100) 18%, var(--color-neutral-200) 33%);
-  background-size: 200% 100%;
-  animation: img-skeleton-shimmer 1.4s linear infinite;
 }
 .img-reveal-container img {
   transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease;
 }
 .img-reveal-container:hover img {
   transform: scale(1.05);
-}
-@keyframes img-skeleton-shimmer {
-  to { background-position-x: -200%; }
-}
-/* El shimmer del contenedor se apaga una vez la imagen carga
-   (el <img> recibe .img-loaded desde su onload inline). */
-.img-reveal-container:has(img.img-loaded) {
-  animation: none;
-  background: none;
 }
 
 /* CountUp number animation */
