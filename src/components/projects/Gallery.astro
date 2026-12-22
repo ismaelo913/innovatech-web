@@ -79,27 +79,24 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
     description.textContent = strip.querySelectorAll('img')[current].alt;
   }
 
-  function show(index: number, behavior: ScrollBehavior) {
+  /** Muestra una foto, sin animación: con ella, en un equipo lento, el contador
+      podía volver al número anterior. */
+  function show(index: number) {
     current = index;
-    strip.scrollTo({ left: current * strip.clientWidth, behavior });
+    strip.scrollTo({ left: current * strip.clientWidth, behavior: 'instant' });
     tell();
   }
 
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-  /** Pasa a la foto que sigue o a la anterior. Entre la última y la primera salta,
-      para no correr por toda la tira. */
-  function step(by: number) {
-    const next = (current + by + total) % total;
-    show(next, calm.matches || next !== current + by ? 'instant' : 'smooth');
-  }
+  /** Pasa a la foto que sigue o a la anterior; de la última vuelve a la primera. */
+  const step = (by: number) => show((current + by + total) % total);
 
   document.querySelectorAll<HTMLAnchorElement>('.galeria a').forEach((link, i) => {
     link.addEventListener('click', (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // Safari anterior a 15.4 no tiene visor: la foto se abre en su propia página
+      if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       dialog.showModal();
-      show(i, 'instant');
+      show(i);
     });
   });
 
@@ -130,7 +127,7 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
     step(by);
   });
 
-  addEventListener('resize', () => dialog.open && show(current, 'instant'));
+  addEventListener('resize', () => dialog.open && show(current));
 </script>
 
 <style>
@@ -167,6 +164,10 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
     height: 100dvh;
     max-height: none;
     border: 0;
+  }
+
+  dialog:not([open]) {
+    display: none; /* También en los navegadores que no conocen <dialog> */
   }
 
   dialog[open] {
@@ -215,8 +216,9 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
   .mandos {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    row-gap: 6px;
     align-items: center;
+    justify-content: flex-end; /* Si no caben en una línea, «Cerrar» queda a la derecha */
     padding: 6px var(--margen) max(12px, env(safe-area-inset-bottom));
     font: 620 1.0625rem/1.2 var(--letra-dato);
   }
@@ -229,7 +231,7 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
 
   button {
     min-height: 48px;
-    padding: 0 12px;
+    padding: 0 10px;
     border: 0;
     background: none;
     color: var(--crema);

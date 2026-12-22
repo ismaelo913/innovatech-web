@@ -70,13 +70,23 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
 
 <style>
   header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 30;
     overflow-anchor: none; /* Al cerrar el menú, la página no salta */
     display: flex;
     align-items: center;
     height: var(--encabezado);
     padding-left: var(--margen);
+    /* Al pasar por una sección oscura se ve dónde termina el encabezado */
+    box-shadow: 0 1px 0 var(--filete-oscuro);
+  }
+
+  /* Teléfono de lado: con la barra de WhatsApp quedaría poca página a la vista */
+  @media (max-width: 759.98px) and (max-height: 500px) {
+    header {
+      position: relative;
+    }
   }
 
   .logo {
@@ -147,9 +157,11 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
     position: absolute;
     inset: 100% 0 auto;
     max-height: calc(100vh - var(--encabezado) - var(--barra));
+    max-height: calc(100dvh - var(--encabezado) - var(--barra));
     padding: 0 var(--margen) 14px;
     overflow-y: auto;
     border-top: 1px solid var(--filete-oscuro);
+    border-bottom: 2px solid var(--crema); /* Sobre una sección oscura se ve dónde termina */
     background: var(--grafito);
   }
 
@@ -186,12 +198,8 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
 
   @media (min-width: 760px) {
     header {
-      position: sticky;
-      top: 0;
       gap: 24px;
       padding-right: var(--margen);
-      /* Al pasar por una sección oscura se ve dónde termina el encabezado */
-      box-shadow: 0 1px 0 var(--filete-oscuro);
     }
 
     .logo img {
