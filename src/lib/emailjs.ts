@@ -1,14 +1,9 @@
-/**
- * EmailJS Configuration
- * 
- * To activate email sending:
- * 1. Create a free account at https://www.emailjs.com/
- * 2. Create an Email Service (Gmail, Outlook, etc.)
- * 3. Create two Email Templates:
- *    - "template_contact" for the contact form
- *    - "template_cotizador" for the quote form
- * 4. Replace the values below with your real IDs
- */
+// Cuenta de EmailJS que manda por correo lo que llega en los formularios. Estos
+// datos son públicos: el navegador los necesita para enviar. Se cambian si se
+// reemplaza la cuenta, el servicio de correo o alguna plantilla en emailjs.com.
+//
+//   contactTemplateId     Contacto, Empresas y «Solicitar visita» del Cotizador
+//   cotizadorTemplateId   «Estimación por trabajos»
 
 export const EMAILJS_CONFIG = {
   publicKey: 'ysyCjp_cUiyHVhGxo',
@@ -17,7 +12,7 @@ export const EMAILJS_CONFIG = {
   cotizadorTemplateId: 'template_8dmm616',
 } as const;
 
-/** Whether EmailJS is properly configured (not using placeholder keys) */
+/** Falso si la clave sigue siendo la de ejemplo, «YOUR_…». */
 export function isEmailConfigured(): boolean {
   return !EMAILJS_CONFIG.publicKey.startsWith('YOUR_');
 }

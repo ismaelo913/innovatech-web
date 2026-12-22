@@ -1,0 +1,53 @@
+---
+// Botón de WhatsApp siempre a la vista en el teléfono. En pantallas anchas ese
+// lugar lo toma el botón «Cotizar» del encabezado, que no se mueve. En el
+// teléfono es también el botón principal de la portada: con `data-hero-cta`,
+// Hero.astro cuenta sus clics.
+import { WHATSAPP_URL } from '../../lib/constants';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+---
+
+<aside aria-label="Cotizar por WhatsApp">
+  <a
+    class="btn"
+    href={WHATSAPP_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-lead-source="whatsapp_barra"
+    data-hero-cta="barra"
+  >
+    <WhatsAppIcon />Cotizar por WhatsApp
+  </a>
+</aside>
+
+<style>
+  aside {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+  }
+
+  .btn {
+    display: flex;
+    min-height: var(--barra);
+    padding: 0 12px;
+    font-size: min(1.3125rem, 6.6vw);
+    white-space: nowrap;
+  }
+
+  .btn:focus-visible {
+    outline-offset: -7px;
+  }
+
+  @media (min-width: 760px) {
+    aside {
+      display: none;
+    }
+  }
+
+  @media print {
+    aside {
+      display: none;
+    }
+  }
+</style>

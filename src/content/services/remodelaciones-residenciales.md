@@ -1,18 +1,17 @@
 ---
 title: Remodelaciones Residenciales
-description: Transformamos cocinas, baños y espacios interiores con acabados de calidad profesional. Mano de obra especializada para renovar tu hogar.
-icon: home
-order: 6
+description: Transformamos cocinas, baños y espacios interiores con terminaciones de calidad profesional. Mano de obra especializada para renovar tu hogar.
+order: 5
 features:
   - Cocinas completas (demolición, instalaciones, terminaciones)
   - Baños y toilettes (cerámica, grifería, sanitarios)
   - Living y dormitorios (pisos, pintura, cielos)
   - Instalaciones eléctricas y sanitarias menores
   - Supervisión permanente en obra
-  - Personal con EPPs y herramientas propias
+  - Personal con EPP y herramientas propias
 ---
 
-## Renueva tu hogar con profesionales
+## Maestros especializados y un supervisor a cargo
 
 Sabemos que remodelar es una decisión importante. Por eso trabajamos con maestros especializados que entienden cada detalle: desde la demolición controlada hasta la terminación final que marca la diferencia.
 
@@ -28,4 +27,4 @@ Nuestro equipo llega a tu obra con todo lo necesario: elementos de protección p
 
 ### Por qué elegirnos
 
-Cada proyecto cuenta con un supervisor dedicado que reporta avances diarios. Nuestro personal trabaja con sus EPPs completos y herramientas propias, lo que significa menos retrasos y mayor productividad desde el día uno.
+Cada proyecto cuenta con un supervisor dedicado que reporta avances diarios. Nuestro personal trabaja con su EPP completo y herramientas propias, lo que significa menos retrasos y mayor productividad desde el día uno.

@@ -1,59 +1,219 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Container from '../components/ui/Container.astro';
-import CotizadorForm from '../components/cotizador/CotizadorForm.tsx';
+import Estimate from '../components/cotizador/Estimate.astro';
+import VisitRequest from '../components/cotizador/VisitRequest.astro';
+import FormSection from '../components/forms/FormSection.astro';
+import Breadcrumbs from '../components/site/Breadcrumbs.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const steps = [
+  {
+    title: 'Cuéntanos qué necesitas',
+    text: 'Llena el formulario o escríbenos por WhatsApp. Tarda menos de 3 minutos.',
+  },
+  {
+    title: 'Visita técnica gratuita',
+    text: 'Un supervisor va a tu propiedad en Santiago. Evalúa el trabajo sin costo ni compromiso.',
+  },
+  {
+    title: 'Cotización por escrito en 24 horas',
+    text: 'Recibes el desglose completo: qué incluye, cuánto cuesta y cuánto tiempo toma.',
+  },
+  {
+    title: 'Empezamos con contrato',
+    text: 'Si avanzas, firmamos antes de empezar. Anticipo máximo de 30\u00a0%. Supervisor presente todos los días.',
+  },
+];
 ---
 
-<BaseLayout
+<SiteLayout
   title="Cotizador"
   description="Solicita una cotización para tu proyecto de construcción con Innovatech. Calidad que se ve, seguridad que se siente."
-  fonts={['mono']}
 >
-  <section class="py-16 sm:py-20 bg-background border-b-brutal">
-    <Container>
-      <div class="max-w-2xl mx-auto text-center">
-        <span class="inline-block text-sm font-bold tracking-widest uppercase text-primary-700 mb-4">
-          Cotizador
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-black uppercase text-neutral-950 tracking-tight leading-tight mb-4">
-          Solicita tu cotización
-        </h1>
-        <p class="text-lg font-light text-accent-500">
-          Cuéntanos tu proyecto o arma una estimación trabajo por trabajo. La cotización real siempre se entrega tras la visita en terreno.
-        </p>
-      </div>
-    </Container>
-  </section>
+  <FormSection from="header">
+    <Fragment slot="intro">
+      <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Cotizador' }]} />
+      <h1>Solicita tu cotización</h1>
+      <p class="bajada">
+        Cuéntanos tu proyecto o arma una lista trabajo por trabajo. La cotización real siempre se entrega tras la
+        visita en terreno.
+      </p>
+    </Fragment>
 
-  <!-- Cómo funciona -->
-  <section class="py-12 border-b-brutal">
-    <Container narrow>
-      <h2 class="text-lg font-black uppercase text-neutral-950 mb-8 text-center">¿Qué pasa después de contactarnos?</h2>
-      <div class="grid sm:grid-cols-4 gap-6 text-center">
-        {[
-          { num: '01', title: 'Cuéntanos qué necesitas', desc: 'Llena el formulario o escríbenos por WhatsApp. Tarda menos de 3 minutos.' },
-          { num: '02', title: 'Visita técnica gratuita', desc: 'Un supervisor va a tu propiedad en Santiago. Evalúa el trabajo sin costo ni compromiso.' },
-          { num: '03', title: 'Cotización por escrito en 24 h', desc: 'Recibes el desglose completo: qué incluye, cuánto cuesta y cuánto tiempo toma.' },
-          { num: '04', title: 'Empezamos con contrato', desc: 'Si avanzas, firmamos antes de empezar. Anticipo máximo 30%. Supervisor presente todos los días.' },
-        ].map(({ num, title, desc }) => (
-          <div class="flex flex-col items-center gap-2">
-            <div class="w-10 h-10 border-brutal bg-neutral-950 text-white flex items-center justify-center text-sm font-mono font-bold shrink-0">
-              {num}
-            </div>
-            <p class="font-bold text-neutral-950 text-sm">{title}</p>
-            <p class="text-xs text-accent-500 leading-relaxed">{desc}</p>
-          </div>
-        ))}
-      </div>
-      <p class="text-center text-xs text-neutral-400 mt-6">
+    <div class="modos" role="tablist" aria-label="Forma de cotizar">
+      <button type="button" role="tab" id="modo-visita" aria-controls="panel-visita" aria-selected="true">
+        Solicitar visita
+      </button>
+      <button type="button" role="tab" id="modo-estimacion" aria-controls="panel-estimacion" aria-selected="false" tabindex="-1">
+        Estimación por trabajos
+      </button>
+    </div>
+
+    <div id="panel-visita" role="tabpanel" aria-labelledby="modo-visita">
+      <h2>Solicitud de visita técnica</h2>
+      <p class="explica">
+        Cuéntanos tu proyecto. Coordinamos una visita en terreno sin costo para evaluar el alcance y entregarte una
+        cotización real.
+      </p>
+      <VisitRequest />
+    </div>
+
+    <div id="panel-estimacion" role="tabpanel" aria-labelledby="modo-estimacion" hidden>
+      <h2>Estimación por trabajos</h2>
+      <p class="explica">
+        Elige los trabajos del catálogo (cuadrillas, remodelaciones, terminaciones, obra gruesa y más) y arma tu lista. Te
+        enviamos el precio por escrito después de la visita en terreno.
+      </p>
+      <Estimate />
+    </div>
+
+    <Fragment slot="after">
+      <h2>¿Qué pasa después de contactarnos?</h2>
+      <ol role="list">
+        {
+          steps.map(({ title, text }) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p>
         Si en algún momento tienes dudas durante la obra, tu supervisor es tu contacto directo. Nada pasa sin que lo sepas.
       </p>
-    </Container>
-  </section>
+    </Fragment>
+  </FormSection>
+</SiteLayout>
 
-  <section class="py-section">
-    <Container narrow>
-      <CotizadorForm client:visible />
-    </Container>
-  </section>
-</BaseLayout>
+<script>
+  // Los dos formularios siguen en la página: cambiar de uno a otro no borra nada
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+
+  function select(tab: HTMLButtonElement) {
+    for (const other of tabs) {
+      const active = other === tab;
+      other.ariaSelected = String(active);
+      other.tabIndex = active ? 0 : -1;
+      document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !active;
+    }
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', ({ key }) => {
+      if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+      const next = tabs[(i + 1) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+
+  // Al volver atrás con trabajos ya elegidos, se abre la estimación y no la visita
+  addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) return;
+    const estimate = document.getElementById('modo-estimacion') as HTMLButtonElement;
+    const quantities = document.querySelectorAll<HTMLInputElement>('#panel-estimacion input[type=number]');
+    if ([...quantities].some(({ value }) => value)) select(estimate);
+  });
+
+  // Desde la página de un servicio se llega con ese servicio elegido
+  if (location.hash.length > 1) {
+    const option = document.getElementById(location.hash.slice(1))?.querySelector<HTMLInputElement>('input[type=radio]');
+    if (option) option.checked = true;
+  }
+</script>
+
+<style>
+  /* Con la letra muy grande, un botón queda sobre el otro */
+  .modos {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  /* Sin JavaScript no hay cómo cambiar de formulario: queda la solicitud de visita */
+  @media (scripting: none) {
+    .modos {
+      display: none;
+    }
+  }
+
+  [role='tab'] {
+    flex: 1;
+    min-height: 56px;
+    padding: 6px 10px;
+    border: 1.5px solid var(--grafito);
+    border-radius: 0;
+    background: none;
+    color: var(--grafito);
+    font: 620 1.0625rem/1.15 var(--letra-dato);
+    cursor: pointer;
+  }
+
+  [role='tab'][aria-selected='true'] {
+    background: var(--grafito);
+    color: var(--crema);
+  }
+
+  /* En el modo de alto contraste no hay fondos: se usan sus colores */
+  @media (forced-colors: active) {
+    [role='tab'][aria-selected='true'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  [role='tab'][aria-selected='false']:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.24em;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+  }
+
+  .explica {
+    margin: 8px 0 28px;
+  }
+
+  ol {
+    margin: 16px 0;
+    border-bottom: 1px solid var(--filete);
+    counter-reset: paso;
+  }
+
+  li {
+    position: relative;
+    padding: 14px 0 14px 34px;
+    border-top: 1px solid var(--filete);
+    counter-increment: paso;
+  }
+
+  li::before {
+    content: counter(paso) '.';
+    position: absolute;
+    left: 0;
+    font: 620 1.1875rem/1.2 var(--letra-dato);
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    line-height: 1.2;
+  }
+
+  li p {
+    margin-top: 3px;
+  }
+
+  @media (min-width: 760px) {
+    h2 {
+      font-size: max(1.75rem, calc(38 * var(--u)));
+    }
+
+    .modos {
+      margin-bottom: calc(40 * var(--u));
+    }
+  }
+</style>

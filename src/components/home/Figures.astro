@@ -1,0 +1,56 @@
+---
+const figures = ['13 años de experiencia', '60+ trabajadores disponibles', '6 tipos de servicio', '100\u00a0% cumplimiento legal'];
+---
+
+<!-- En el teléfono el cable sigue bajando por la izquierda -->
+<section class="tronco" aria-label="Innovatech en cifras">
+  <ul role="list">
+    {figures.map((figure) => <li>{figure}</li>)}
+  </ul>
+</section>
+
+<style>
+  section {
+    padding: 0 var(--margen) 34px 54px;
+  }
+
+  ul {
+    border-bottom: 1px solid var(--filete);
+    font: 620 1.125rem/1.25 var(--letra-dato);
+  }
+
+  li {
+    padding: 9px 0;
+    border-top: 1px solid var(--filete);
+  }
+
+  @media (min-width: 760px) {
+    section {
+      padding: 0 var(--margen);
+      border-top: 1px solid var(--filete);
+    }
+
+    section::before {
+      display: none;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 14px 0;
+      border: 0;
+      font-size: clamp(1.0625rem, 0.75rem + 0.6vw, 1.25rem);
+    }
+
+    li {
+      border: 0;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    ul {
+      display: flex;
+      justify-content: space-between;
+    }
+  }
+</style>

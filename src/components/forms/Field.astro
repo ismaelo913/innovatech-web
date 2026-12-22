@@ -1,0 +1,126 @@
+---
+// Un campo con su nombre a la vista: texto, correo, teléfono, lista o texto largo.
+// Lo que haya que corregir lo escribe lib/leadForm.ts en `.error`.
+interface Props {
+  /** Distingue los campos cuando hay más de un formulario en la página. */
+  form: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'select' | 'textarea';
+  /** Para las listas. */
+  options?: readonly (string | { value: string; label: string })[];
+  required?: boolean;
+  autocomplete?: string;
+  hint?: string;
+}
+
+const { form, name, label, type = 'text', options = [], required = false, autocomplete, hint } = Astro.props;
+
+// Lo mínimo para poder responderle a la persona. `title` dice cómo se corrige.
+const FORMATS: Partial<Record<string, { pattern: string; title: string }>> = {
+  tel: { pattern: '(\\D*\\d){8,}\\D*', title: 'Escribe el teléfono completo, como 9 1234 5678.' },
+  email: { pattern: '.+@.+\\..+', title: 'Escribe el correo completo, como nombre@empresa.cl.' },
+};
+
+const id = `${form}-${name}`;
+const attrs = {
+  id,
+  name,
+  required,
+  autocomplete,
+  'aria-describedby': hint ? `${id}-ayuda ${id}-error` : `${id}-error`,
+  ...FORMATS[type],
+};
+---
+
+<div class="campo">
+  <label for={id}>{label}{!required && <span> (opcional)</span>}</label>
+  {hint && <p id={`${id}-ayuda`}>{hint}</p>}
+  {
+    type === 'textarea' ? (
+      <textarea {...attrs} rows="4" />
+    ) : type === 'select' ? (
+      <select {...attrs}>
+        <option value="">Elige una opción</option>
+        {options.map((option) =>
+          typeof option === 'string' ? <option>{option}</option> : <option value={option.value}>{option.label}</option>,
+        )}
+      </select>
+    ) : (
+      <input {...attrs} type={type} />
+    )
+  }
+  <p class="error" id={`${id}-error`}></p>
+</div>
+
+<style>
+  .campo {
+    min-width: 0;
+  }
+
+  label {
+    display: block;
+    font: 620 1.0625rem/1.3 var(--letra-dato);
+  }
+
+  span {
+    color: var(--texto);
+    font-weight: 500;
+  }
+
+  p {
+    margin-top: 2px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  /* Letra de 17 px o más: con menos, el iPhone agranda la página al escribir */
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    margin-top: 7px;
+    padding: 12px 14px;
+    border: 1.5px solid #6f7679;
+    border-radius: 0;
+    background: #fff;
+    color: var(--grafito);
+    font: 400 1.0625rem/1.4 var(--letra-texto);
+  }
+
+  select {
+    appearance: none;
+    padding-right: 40px;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='none' stroke='%2323272a' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 14px center / 14px 9px;
+  }
+
+  /* En el modo de alto contraste la flecha dibujada no se vería */
+  @media (forced-colors: active) {
+    select {
+      appearance: auto;
+      background-image: none;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  :is(input, select, textarea):focus-visible {
+    border-color: var(--grafito);
+    outline-offset: 0;
+  }
+
+  :is(input, select, textarea)[aria-invalid='true'] {
+    border-color: #a3260b;
+    box-shadow: inset 0 0 0 1px #a3260b;
+  }
+
+  .error {
+    margin-top: 6px;
+  }
+</style>

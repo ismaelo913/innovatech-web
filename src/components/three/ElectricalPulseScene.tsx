@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 // - Si WebGL no está disponible o three.js falla al inicializar, el
 //   componente no rompe la página: retorna null y no deja un hueco visual
 //   (el contenedor padre no depende de que esto renderice algo).
-// - Carga solo en cliente vía client:visible (ver ServiceLayout.astro), así
+// - Se carga solo en el navegador, con client:visible, así
 //   que three.js nunca se empaqueta para el entrypoint del servidor.
 
 export default function ElectricalPulseScene() {

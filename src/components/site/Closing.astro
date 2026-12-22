@@ -1,0 +1,197 @@
+---
+import { PHONE_URL, SITE, WHATSAPP_URL } from '../../lib/constants';
+import { whatsappUrl } from '../../lib/utils';
+import EmailAddress from './EmailAddress.astro';
+import Together from './Together.astro';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** Página del formulario, para llegar con un servicio ya elegido. */
+  form?: string;
+  /** De dónde viene el cable: de la sección de arriba o del borde derecho de la pantalla. */
+  from?: 'above' | 'side';
+  /** Enlace al checklist, para quien contrata subcontratistas. */
+  checklist?: boolean;
+  /** Botón con otro texto y otro mensaje escrito. En el teléfono, donde el botón es
+      la barra fija, va como un enlace más de la lista. */
+  whatsapp?: { label: string; message: string };
+}
+
+const {
+  title = 'Hablemos de tu próximo proyecto',
+  text = 'Cuéntanos qué necesitas y te orientamos sin compromiso. Nos gusta construir relaciones antes de construir obras.',
+  form = '/cotizador',
+  from = 'side',
+  checklist = true,
+  whatsapp,
+} = Astro.props;
+---
+
+<!-- El cable termina en el botón de WhatsApp; en el teléfono sigue hasta la barra fija -->
+<section class:list={['cierre tronco', { lado: from === 'side' }]} aria-labelledby="cierre">
+  <div class="texto">
+    <h2 id="cierre">{title}</h2>
+    <p><Together text={text} /></p>
+    <a
+      class="btn"
+      href={whatsapp ? whatsappUrl(SITE.whatsapp, whatsapp.message) : WHATSAPP_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-lead-source="whatsapp_cierre"
+    >
+      <WhatsAppIcon />{whatsapp?.label ?? 'Cotizar por WhatsApp'}
+    </a>
+  </div>
+  <ul role="list">
+    {
+      whatsapp && (
+        <li class="rama tocable telefono">
+          <a
+            href={whatsappUrl(SITE.whatsapp, whatsapp.message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-lead-source="whatsapp_cierre"
+          >
+            {whatsapp.label}
+          </a>
+        </li>
+      )
+    }
+    <li class="rama tocable"><a href={form}>Cotizar con el formulario</a></li>
+    <li class="rama tocable"><a href={PHONE_URL}>{SITE.phone}</a></li>
+    <li class="rama tocable"><a href={`mailto:${SITE.email}`}><EmailAddress /></a></li>
+    {
+      checklist && (
+        <li class="rama tocable">
+          <a href="/recursos/checklist-subcontratistas#descargar">Checklist gratis para contratar subcontratistas</a>
+        </li>
+      )
+    }
+  </ul>
+</section>
+
+<style>
+  .cierre {
+    padding: 52px var(--margen) 40px 54px;
+  }
+
+  /* Desde el borde derecho: el cable corre por arriba y dobla hacia abajo */
+  .lado {
+    margin-top: 64px;
+  }
+
+  .lado::before {
+    right: 0;
+    width: auto;
+    border: solid var(--naranja);
+    border-width: var(--cable) 0 0 var(--cable);
+    border-top-left-radius: 35px;
+    background: none;
+  }
+
+  h2 {
+    font-size: min(2.5rem, calc((100vw - 72px) / 6.2));
+  }
+
+  .lado h2 {
+    font-size: min(2.5rem, calc((100vw - 72px) / 6.6));
+  }
+
+  p {
+    margin-top: 14px;
+  }
+
+  .btn {
+    display: none;
+  }
+
+  ul {
+    margin-top: 24px;
+    border-bottom: 1px solid var(--filete);
+    font: 620 1.125rem/1.3 var(--letra-dato);
+  }
+
+  li {
+    --rama: 50%;
+    border-top: 1px solid var(--filete);
+  }
+
+  li a {
+    display: block;
+    padding: 14px 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 760px) {
+    .cierre {
+      display: grid;
+      grid-template-columns: calc(477 * var(--u)) minmax(0, 1fr);
+      column-gap: calc(119 * var(--u));
+      padding: calc(104 * var(--u)) var(--margen);
+    }
+
+    /* Sigue el cable de la sección anterior y dobla hasta el centro del botón,
+       que es lo último de la sección y mide 64 px de alto. */
+    .cierre::before {
+      bottom: calc(104 * var(--u) + 32px - var(--cable) / 2);
+      width: calc(57 * var(--u));
+      border: solid var(--naranja);
+      border-width: 0 0 var(--cable) var(--cable);
+      border-bottom-left-radius: calc(36 * var(--u) + var(--cable) / 2);
+      background: none;
+    }
+
+    /* Sin cable al medio, el texto se alinea con el de las secciones de arriba */
+    .lado {
+      column-gap: calc(64 * var(--u));
+      margin-top: 0;
+    }
+
+    /* Entra recto, a la altura del botón */
+    .lado::before {
+      top: auto;
+      left: calc(var(--margen) + 541 * var(--u) + 325px);
+      width: auto;
+      height: var(--cable);
+      border: 0;
+      border-radius: 0;
+      background: var(--naranja);
+    }
+
+    .texto {
+      grid-column: 2;
+      align-self: end;
+    }
+
+    .cierre h2 {
+      font-size: max(2.5rem, calc(76 * var(--u)));
+      line-height: 0.98;
+    }
+
+    p {
+      max-width: 34em;
+      margin-top: calc(24 * var(--u));
+    }
+
+    .btn {
+      position: relative;
+      display: flex;
+      width: 326px;
+      max-width: 100%;
+      margin-top: calc(40 * var(--u));
+    }
+
+    ul {
+      grid-area: 1 / 1;
+      align-self: end;
+      margin: 0;
+    }
+
+    li::before,
+    .telefono {
+      display: none;
+    }
+  }
+</style>

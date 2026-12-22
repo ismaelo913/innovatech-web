@@ -6,14 +6,18 @@ const services = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    icon: z.string(),
-    image: z.string().optional(),
     order: z.number(),
     features: z.array(z.string()),
     // Descripción para Google (≤ ~155 caracteres) si `description`, que se
     // muestra en la página, es más larga.
     seoDescription: z.string().optional(),
   }),
+});
+
+// Una foto de src/assets/projects con su texto alternativo.
+const photo = z.object({
+  file: z.string(),
+  alt: z.string(),
 });
 
 const projects = defineCollection({
@@ -29,11 +33,18 @@ const projects = defineCollection({
       'ampliacion',
       'montaje-electrico',
     ]),
+    // La sala donde se trabajó, si la obra fue en una
+    room: z.string().optional(),
     location: z.string().optional(),
-    area: z.string().optional(),
-    duration: z.string().optional(),
-    featured: z.boolean().default(false),
+    // Lo que falta confirmar del lugar. Se ve solo en las vistas previas.
+    pending: z.string().optional(),
     date: z.coerce.date(),
+    // Entre obras de la misma fecha, va antes la de número menor
+    order: z.number().default(0),
+    // La portada se recorta con forma de torre: `focus` dice qué parte se
+    // conserva, como `object-position` de CSS.
+    cover: photo.extend({ focus: z.string().optional() }),
+    photos: z.array(photo).min(1),
   }),
 });
 
@@ -56,7 +67,7 @@ const blog = defineCollection({
 // Testimonios — SOLO publicar citas reales de clientes con consentimiento
 // explícito (idealmente por escrito) para usar su nombre/cargo/empresa en el
 // sitio. No crear entradas de ejemplo ni citas inventadas: una colección
-// vacía simplemente no renderiza la sección (ver TestimonialsSection.astro).
+// vacía simplemente no renderiza la sección (ver Testimonials.astro).
 // Procedimiento de alta en docs/testimonios-como-agregar.md (no dejar un
 // README.md dentro de src/content/testimonials: se leería como testimonio).
 const testimonials = defineCollection({

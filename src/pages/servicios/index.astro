@@ -1,81 +1,190 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Container from '../../components/ui/Container.astro';
-import SectionHeading from '../../components/ui/SectionHeading.astro';
-import ServiceCard from '../../components/services/ServiceCard.astro';
-import FeaturedServiceCard from '../../components/services/FeaturedServiceCard.astro';
-import CTASection from '../../components/home/CTASection.astro';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
+import Closing from '../../components/site/Closing.astro';
+import PageHeader from '../../components/site/PageHeader.astro';
+import Photo from '../../components/site/Photo.astro';
+import PhotoPending from '../../components/site/PhotoPending.astro';
+import Together from '../../components/site/Together.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { SERVICES } from '../../lib/constants';
+import { servicePhotos } from '../../lib/servicePhotos';
 
-const services = (await getCollection('services')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const [featured, secondary, ...rest] = services;
+const services = (await getCollection('services'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map(({ id, data }) => ({
+    slug: id,
+    name: SERVICES.find(({ slug }) => slug === id)?.name ?? data.title,
+    description: data.description,
+    features: data.features,
+    photo: servicePhotos(id).photos?.[0],
+    missing: servicePhotos(id).missing,
+  }));
 ---
 
-<BaseLayout
+<SiteLayout
   title="Servicios"
   description="Construcción y montaje eléctrico en Santiago: electricidad, obra gruesa, terminaciones, ampliaciones y remodelaciones, con supervisión diaria en obra."
-  fonts={['display']}
+  cable
 >
-  <div class="bg-background border-b-brutal">
-    <Container>
-      <div class="pt-4">
-        <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Servicios' }]} />
-      </div>
-    </Container>
-  </div>
+  <PageHeader
+    crumbs={[{ label: 'Inicio', href: '/' }, { label: 'Servicios' }]}
+    title={'Obra eléctrica y\u00a0construcción, de\u00a0las\u00a0fundaciones a la pintura'}
+    lead="Cubrimos cada fase de la obra con mano de obra calificada, equipada y supervisada."
+  />
 
-  <section class="py-16 sm:py-20 bg-background border-b-brutal">
-    <Container>
-      <SectionHeading
-        as="h1"
-        label="Nuestros servicios"
-        title="Calidad en cada etapa de tu obra"
-        description="Cubrimos cada fase de la construcción con un equipo preparado y comprometido con el resultado que esperas."
-      />
-    </Container>
-  </section>
+  <!-- Cada servicio cuelga del cable, que termina en el botón de WhatsApp -->
+  <ul class="servicios tronco entra" role="list">
+    {
+      services.map(({ slug, name, description, features, photo, missing }) => (
+        <li class="tocable">
+          <h2 class="rama">
+            <a href={`/servicios/${slug}`}>{name}</a>
+          </h2>
+          {photo && (
+            <Photo
+              src={photo.photo}
+              alt={photo.alt}
+              widths={[360, 540, 800, 1080]}
+              sizes="(min-width: 760px) 34vw, 82vw"
+              style={photo.focus && `--foco:${photo.focus}`}
+            />
+          )}
+          {missing && <PhotoPending label={missing} />}
+          <p><Together text={description} /></p>
+          <ul class="incluye">
+            {features.map((feature) => (
+              <li>{feature}</li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
 
-  <h2 class="sr-only">Todos los servicios</h2>
-  {featured && (
-    <FeaturedServiceCard
-      title={featured.data.title}
-      short={featured.data.description}
-      slug={featured.id}
-      image={featured.data.image ?? 'montaje-electrico-1.jpeg'}
-    />
-  )}
+  <Closing from="above" />
+</SiteLayout>
 
-  <section class="py-section">
-    <Container>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {secondary && (
-          <ServiceCard
-            title={secondary.data.title}
-            description={secondary.data.description}
-            icon={secondary.data.icon}
-            slug={secondary.id}
-            features={secondary.data.features}
-            size="lg"
-            class="md:col-span-2"
-          />
-        )}
-        {rest.map((service) => (
-          <ServiceCard
-            title={service.data.title}
-            description={service.data.description}
-            icon={service.data.icon}
-            slug={service.id}
-            features={service.data.features}
-          />
-        ))}
-      </div>
-    </Container>
-  </section>
+<style>
+  .servicios {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    margin-top: 32px;
+    padding: 48px var(--margen) 0 54px;
+  }
 
-  <CTASection />
-</BaseLayout>
+  h2 {
+    font-size: min(1.875rem, calc((100vw - 72px) / 8.2));
+    line-height: 1.05;
+  }
 
-<script src="../../scripts/services-animations.js"></script>
+  h2 a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+
+  .servicios > li > :global(picture),
+  .servicios > li > :global(.falta) {
+    margin-top: 14px;
+  }
+
+  .servicios :global(.falta) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .servicios :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: var(--foco, 50% 50%);
+  }
+
+  p {
+    margin-top: 14px;
+  }
+
+  .incluye {
+    margin-top: 12px;
+    font: 500 1rem/1.35 var(--letra-dato);
+  }
+
+  /* Viñeta: un tramo corto de línea, como las derivaciones del cable */
+  .incluye li {
+    position: relative;
+    margin-top: 6px;
+    padding-left: 1.5em;
+    break-inside: avoid;
+  }
+
+  .incluye li::before {
+    content: '';
+    position: absolute;
+    top: 0.65em;
+    left: 0;
+    width: 0.8em;
+    height: 2px;
+    background: currentColor;
+  }
+
+  @media (min-width: 760px) {
+    .servicios {
+      gap: calc(84 * var(--u));
+      margin-top: calc(56 * var(--u));
+      padding: calc(84 * var(--u)) var(--margen) 0;
+    }
+
+    /* La foto a la izquierda del cable y el texto a la derecha */
+    .servicios > li {
+      display: grid;
+      grid-template-columns: calc(477 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: calc(119 * var(--u));
+    }
+
+    .servicios > li > :global(*) {
+      grid-column: 2;
+    }
+
+    .servicios > li > :global(picture),
+    .servicios > li > :global(.falta) {
+      grid-area: 1 / 1 / 4;
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: max(1.625rem, calc(46 * var(--u)));
+      line-height: 1;
+    }
+
+    h2::before {
+      right: auto;
+      left: calc(541 * var(--u) + var(--cable) - 2px);
+    }
+
+    p {
+      max-width: 36em;
+      margin-top: calc(14 * var(--u));
+    }
+
+    .incluye {
+      margin-top: calc(24 * var(--u) - 9px);
+    }
+
+    .incluye li {
+      margin-top: 0;
+      padding-top: 9px;
+    }
+
+    .incluye li::before {
+      top: calc(9px + 0.65em);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .incluye {
+      columns: 2;
+      column-gap: calc(32 * var(--u));
+    }
+  }
+</style>

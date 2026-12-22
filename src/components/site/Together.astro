@@ -1,0 +1,10 @@
+---
+// Texto en que «Art. 183-A», «23 kV» o «24 horas» no se parten entre dos líneas.
+import { holdDash, TERMS } from '../../lib/together.mjs';
+
+interface Props {
+  text: string;
+}
+---
+
+{holdDash(Astro.props.text).split(TERMS).map((part, i) => (i % 2 ? <span class="junto">{part}</span> : part))}

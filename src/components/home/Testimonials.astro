@@ -1,0 +1,84 @@
+---
+// Testimonios: solo los que tienen la autorización del cliente. Sin ninguno, la
+// sección no aparece.
+import { getCollection, render } from 'astro:content';
+
+const testimonials = await Promise.all(
+  (await getCollection('testimonials'))
+    .filter(({ data }) => data.consentObtained)
+    .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
+    .map(async (entry) => ({ data: entry.data, Content: (await render(entry)).Content })),
+);
+---
+
+{
+  testimonials.length > 0 && (
+    <section aria-labelledby="testimonios">
+      <h2 id="testimonios">Lo que dicen nuestros clientes</h2>
+      <ul role="list">
+        {testimonials.map(({ data, Content }) => (
+          <li>
+            <figure>
+              <blockquote>
+                <Content />
+              </blockquote>
+              <figcaption>
+                <b>{data.author}</b>
+                {[data.role, data.company].filter(Boolean).join(', ')}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  section {
+    padding: 64px var(--margen) 0;
+  }
+
+  ul {
+    display: grid;
+    gap: 28px calc(64 * var(--u));
+    margin-top: 24px;
+  }
+
+  li {
+    padding-top: 18px;
+    border-top: 1px solid var(--filete);
+  }
+
+  blockquote :global(p) {
+    color: var(--grafito);
+    font-size: 1.125em;
+  }
+
+  blockquote :global(p + p) {
+    margin-top: 0.7em;
+  }
+
+  figcaption {
+    margin-top: 14px;
+    color: var(--texto);
+    font: 500 1.0625rem/1.35 var(--letra-dato);
+  }
+
+  b {
+    display: block;
+    color: var(--grafito);
+    font-weight: 620;
+  }
+
+  @media (min-width: 760px) {
+    section {
+      padding-top: calc(110 * var(--u));
+    }
+
+    ul {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      margin-top: calc(44 * var(--u));
+    }
+  }
+</style>

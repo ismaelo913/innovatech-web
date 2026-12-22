@@ -1,0 +1,225 @@
+---
+import tablero from '../../assets/home/tablero.jpg';
+import { SERVICES, WHATSAPP_URL } from '../../lib/constants';
+import Photo from '../site/Photo.astro';
+import WhatsAppIcon from '../site/WhatsAppIcon.astro';
+
+// Los dos servicios principales van más grandes.
+const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
+---
+
+<section class="servicios" aria-labelledby="servicios">
+  <!-- Solo en pantallas anchas: el cable sale de la barra de cobre del tablero,
+       pasa por un interruptor y baja hasta el botón. -->
+  <div class="circuito">
+    <Photo
+      src={tablero}
+      alt="Interior de un tablero eléctrico armado y cableado"
+      widths={[380, 538]}
+      sizes="(min-width: 1455px) 33vw, (min-width: 760px) 480px, 1px"
+    />
+    <!-- Interruptor automático según IEC 60617: la cruz va en el contacto fijo y
+         la hoja, abierta, cuelga de la bisagra. -->
+    <svg viewBox="0 0 92 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" aria-hidden="true">
+      <path d="M0 14H20.2M92 14H73.6L27.2 45.3"></path>
+      <path d="M10.2 4l20 20m0-20l-20 20"></path>
+    </svg>
+  </div>
+
+  <!-- Teléfono: el cable baja por la izquierda y cada servicio cuelga de una rama -->
+  <div class="texto tronco">
+    <h2 id="servicios">Seis servicios de construcción y montaje eléctrico</h2>
+    <p>Con un supervisor en la obra todos los días.</p>
+    <ul role="list">
+      {SERVICES.map(({ slug, name, summary }) => (
+        <li class:list={['tocable', { grande: main.includes(slug) }]}>
+          <h3 class="rama"><a href={`/servicios/${slug}`}>{name}</a></h3>
+          <p>{summary}</p>
+        </li>
+      ))}
+    </ul>
+    <a class="btn" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-lead-source="whatsapp_servicios">
+      <WhatsAppIcon />Cotizar por WhatsApp
+    </a>
+  </div>
+</section>
+
+<style>
+  .circuito,
+  .btn {
+    display: none;
+  }
+
+  .texto {
+    padding: 30px var(--margen) 34px 54px;
+  }
+
+  .texto > p {
+    margin-top: 12px;
+  }
+
+  ul {
+    margin-top: 28px;
+  }
+
+  li {
+    --aire: 11px;
+    padding: var(--aire) 0;
+  }
+
+  li p {
+    margin-top: 3px;
+  }
+
+  .grande h3 {
+    font-size: 1.625rem;
+  }
+
+  h3 {
+    --rama: calc(var(--aire) + 0.575em);
+  }
+
+  /* El foco marca la fila entera, no solo el nombre, y la deja completa a la vista */
+  h3 a {
+    scroll-margin-block: min(6rem, 20vh);
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  h3 a:focus-visible::after {
+    outline: 3px solid var(--grafito);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 760px) {
+    .servicios {
+      --pie: 36px; /* aire bajo el botón */
+      display: grid;
+      grid-template-columns: calc(var(--margen) + 596 * var(--u)) minmax(0, 1fr);
+    }
+
+    .circuito {
+      display: block;
+      position: relative;
+      container-type: size;
+    }
+
+    .circuito > :global(*),
+    .circuito::before,
+    .circuito::after {
+      /* Ancho de la foto y altura a la que la barra de cobre toca su borde */
+      --foto: min(624px, calc(100cqw - 220 * var(--u)));
+      --barra-y: max(calc(0.449 * var(--foto)), 24.1cqh);
+      --radio: calc(36 * var(--u) + var(--cable) / 2);
+      position: absolute;
+    }
+
+    .circuito :global(picture) {
+      right: calc(220 * var(--u));
+      width: var(--foto);
+      height: 100%;
+    }
+
+    .circuito :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 100% 0;
+    }
+
+    .circuito svg {
+      top: calc(var(--barra-y) - 14 * var(--u));
+      right: calc(98 * var(--u));
+      width: calc(92 * var(--u));
+      height: auto;
+    }
+
+    /* Tramo que pasa por el interruptor y baja, y tramo que dobla hacia el botón */
+    .circuito::before,
+    .circuito::after {
+      content: '';
+      border: solid var(--naranja);
+    }
+
+    .circuito::before {
+      top: calc(var(--barra-y) - var(--cable) / 2);
+      right: calc(55 * var(--u) - var(--cable));
+      width: calc(165 * var(--u) + var(--cable));
+      height: calc(50% - var(--barra-y));
+      border-width: var(--cable) var(--cable) 0 0;
+      border-top-right-radius: var(--radio);
+      /* Hueco para el interruptor. Por fuera sobra 1 px: justo en el borde, el
+         recorte afina el cable. */
+      clip-path: polygon(
+        -1px -1px,
+        calc(30 * var(--u)) -1px,
+        calc(30 * var(--u)) calc(var(--cable) + 1px),
+        calc(122 * var(--u)) calc(var(--cable) + 1px),
+        calc(122 * var(--u)) -1px,
+        calc(100% + 1px) -1px,
+        calc(100% + 1px) calc(100% + 1px),
+        -1px calc(100% + 1px)
+      );
+    }
+
+    .circuito::after {
+      top: 45%;
+      right: -1px;
+      bottom: calc(var(--pie) + 32px - var(--cable) / 2);
+      width: calc(55 * var(--u) + 1px);
+      border-width: 0 0 var(--cable) var(--cable);
+      border-bottom-left-radius: var(--radio);
+    }
+
+    .texto {
+      padding: calc(56 * var(--u)) var(--margen) var(--pie) 0;
+    }
+
+    .texto::before {
+      display: none;
+    }
+
+    .texto > p {
+      margin-top: 14px;
+    }
+
+    ul {
+      margin-top: max(46px, calc(52 * var(--u)));
+    }
+
+    li {
+      --aire: 12px;
+    }
+
+    li p {
+      font-size: 0.93em;
+      line-height: 1.35;
+    }
+
+    h3 {
+      font-size: 1.4375rem;
+    }
+
+    .grande h3 {
+      font-size: max(1.625rem, calc(33 * var(--u)));
+    }
+
+    .btn {
+      display: flex;
+      width: 326px;
+      max-width: 100%;
+      margin-top: 40px;
+    }
+  }
+
+  /* Monitores muy anchos: la foto deja de estirarse y se alinea con el texto */
+  @media (min-width: 1921px) {
+    .circuito > :global(*),
+    .circuito::before,
+    .circuito::after {
+      --foto: calc(376 * var(--u));
+    }
+  }
+</style>

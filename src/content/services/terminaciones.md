@@ -1,7 +1,6 @@
 ---
 title: Terminaciones
 description: Revestimientos, pintura, pisos y cielos con precisión milimétrica. El detalle final que define la calidad de tu proyecto.
-icon: paint-roller
 order: 3
 features:
   - Cerámica y porcelanato (pisos y muros)
@@ -12,7 +11,7 @@ features:
   - Revestimientos especiales
 ---
 
-## El detalle que marca la diferencia
+## Pisos, muros, cielos y detalles
 
 Las terminaciones son lo que el cliente final ve y toca. Un buen trabajo de terminaciones puede elevar un proyecto completo, y uno malo puede arruinarlo. Nuestros especialistas trabajan con la precisión que esta etapa demanda.
 

@@ -1,18 +1,18 @@
 ---
 title: "Cómo contratar un subcontratista de construcción confiable en Santiago"
-description: "8 puntos clave para contratar subcontratistas sin riesgo legal en Chile. Documentación obligatoria según el Código del Trabajo, Ley 20.123 y responsabilidad solidaria del mandante."
+description: "8 puntos clave para contratar subcontratistas con menos riesgo legal en Chile: la documentación que conviene pedir según el Código del Trabajo y la Ley 20.123, y la responsabilidad solidaria del mandante."
 seoTitle: "Cómo contratar un subcontratista de construcción"
-seoDescription: "8 puntos clave para contratar subcontratistas sin riesgo legal en Chile: los documentos que exige la ley y cómo evitar la responsabilidad solidaria."
+seoDescription: "8 puntos clave para contratar subcontratistas en Chile: los documentos que conviene pedir y cómo reducir el riesgo de la responsabilidad solidaria."
 author: "Equipo Innovatech"
 date: 2026-04-19
 tags: ["subcontratista", "construcción", "contratación", "Santiago", "legal", "empresas"]
 ---
 
-Contratar un subcontratista de construcción en Chile implica mucho más que acordar un precio. El **Artículo 183-A del Código del Trabajo** establece responsabilidad solidaria del mandante frente a las obligaciones laborales y previsionales del contratista — lo que significa que si el subcontratista no paga a sus trabajadores, la empresa que lo contrató puede tener que responder con su propio patrimonio.
+Contratar un subcontratista de construcción en Chile implica mucho más que acordar un precio. El **Artículo 183-B del Código del Trabajo** establece responsabilidad solidaria del mandante frente a las obligaciones laborales y previsionales del contratista — lo que significa que si el subcontratista no paga a sus trabajadores, la empresa que lo contrató puede tener que responder con su propio patrimonio.
 
 Este es el punto que más ignoran quienes contratan por primera vez, y el que más dolores de cabeza genera cuando la Dirección del Trabajo (DT) llega a fiscalizar.
 
-Esta guía está escrita tanto para empresas constructoras e inmobiliarias que subcontratan mano de obra como para propietarios que contratan directamente a una empresa de remodelación.
+Esta guía está escrita tanto para empresas constructoras e inmobiliarias que subcontratan mano de obra como para propietarios que contratan directamente a una empresa de remodelación. Hay una excepción: a la persona natural que encarga construir una edificación por un precio único fijado de antemano no se le aplica esta responsabilidad (Arts. 183-B y 183-E). La ley habla de construir, así que no des por hecho que cubre una remodelación o un arreglo.
 
 ---
 
@@ -25,7 +25,7 @@ El mercado de subcontratistas en Santiago está altamente fragmentado. Un maestr
 - La obra queda a medias porque el contratista no tiene capital para continuar
 - No hay a quién reclamar si el trabajo no cumple lo prometido
 
-Una empresa que subcontrata mano de obra sin verificar su situación legal puede recibir multas de entre **5 y 150 UTM** (aproximadamente CLP $310.000 a CLP $9.350.000 según valores UTM 2026) según lo establecido en el artículo 477 del Código del Trabajo.
+Además, la Dirección del Trabajo puede multar a las dos empresas, a cada una por lo que no cumplió. En general, las multas laborales van de **1 a 60 UTM**, según la gravedad y el tamaño de la empresa (Art. 506 del Código del Trabajo).
 
 ---
 
@@ -33,31 +33,31 @@ Una empresa que subcontrata mano de obra sin verificar su situación legal puede
 
 ### 1. RUT activo en el SII con giro de construcción
 
-Verifica que la empresa tenga su RUT activo en el Servicio de Impuestos Internos (SII) con el código de actividad correspondiente al rubro: **código 4100–4299** (construcción de edificios) o **4520** (construcción de edificios completos o de partes). La verificación es gratuita en sii.cl.
+Verifica que la empresa tenga su RUT activo en el Servicio de Impuestos Internos (SII) con un código de actividad del rubro de la construcción: **410010 a 439000**. Para instalaciones eléctricas, el **432100**. La consulta es pública, en sii.cl. Si tiene otro código, pregunta por qué.
 
-Un subcontratista sin RUT activo o con giro en otro rubro no puede emitir facturas válidas para crédito fiscal.
+Si el giro no calza con el trabajo, el SII puede objetar la factura y pedirte que pruebes el trabajo y el pago para mantener el crédito fiscal.
 
 ### 2. Contrato de trabajo para cada trabajador en la obra
 
-El Artículo 183-C del Código del Trabajo establece que el mandante tiene el derecho de ser informado de las obligaciones laborales del contratista. Pide copia del contrato de trabajo de los trabajadores que estarán en tu obra antes de que inicien faenas.
+El Artículo 183-C del Código del Trabajo establece que el mandante tiene el derecho de ser informado de las obligaciones laborales y previsionales del contratista. Para recibir también copia del contrato de trabajo de quienes estarán en tu obra, déjalo escrito en tu acuerdo con él y pídela antes de que inicien faenas.
 
 No es exigencia burocrática — es protección legal.
 
 ### 3. Liquidaciones de sueldo al día
 
-El mandante tiene derecho a retener pagos al contratista si existen deudas laborales pendientes con sus trabajadores (Art. 183-D Código del Trabajo). Para ejercer ese derecho, debes haber pedido previamente el certificado de cumplimiento.
+Si el contratista no demuestra a tiempo que está al día, el mandante puede retener de su pago lo que les debe a quienes trabajan en la obra (Art. 183-C del Código del Trabajo). Con esa plata tiene que pagarles a ellos o a las instituciones de previsión.
 
 Exige liquidaciones del último mes antes de cada pago.
 
 ### 4. Afiliación vigente a mutualidad de seguridad
 
-Todos los trabajadores de construcción deben estar afiliados a una mutualidad: **Mutual de Seguridad CChC, ACHS o ISL**. Esta cobertura es obligatoria y cubre accidentes del trabajo y enfermedades profesionales (Ley 16.744).
+Todos los trabajadores de construcción deben tener el seguro de accidentes del trabajo, con una mutualidad (**ACHS, IST o Mutual de Seguridad CChC**) o con el **ISL**. Esta cobertura es obligatoria y cubre accidentes del trabajo y enfermedades profesionales (Ley 16.744).
 
-Pide la nómina de trabajadores con su mutualidad asignada antes de que entren a la obra.
+Pide el certificado de la mutualidad o del ISL y la nómina de trabajadores antes de que entren a la obra.
 
 ### 5. EPP propio (Equipos de Protección Personal)
 
-El Decreto Supremo N°594 del Ministerio de Salud y la Ley 16.744 obligan al empleador a proveer EPP a sus trabajadores. Un subcontratista que no llega con cascos, zapatos con punta de acero, guantes y arneses (si hay trabajo en altura), está transfiriéndote el riesgo legal y de seguridad.
+El Decreto Supremo N°594 del Ministerio de Salud y la Ley 16.744 obligan al empleador a proveer EPP a sus trabajadores. Un subcontratista que no llega con cascos, zapatos con punta de acero, guantes y arneses (si hay trabajo en altura) te está dejando un riesgo legal y de seguridad: tú debes vigilar que cumpla (Ley 16.744, art. 66 bis) y, si la obra es de tu empresa, proteger a todos los que trabajan en ella (Art. 183-E del Código del Trabajo).
 
 Un subcontratista serio llega equipado. No tienes que proveer nada.
 
@@ -91,15 +91,17 @@ Un presupuesto que dice "remodelación completa: $X" sin desglose no es un contr
 
 ## Para empresas constructoras: el problema de la responsabilidad solidaria
 
-La Ley 20.123 (que modificó el Código del Trabajo en 2006) establece un régimen de responsabilidad solidaria entre mandante, contratista y subcontratista. Esto significa que si tu subcontratista no paga las cotizaciones previsionales de sus trabajadores, el trabajador puede demandar directamente a tu empresa.
+La Ley 20.123, vigente desde enero de 2007, establece un régimen de responsabilidad solidaria entre mandante, contratista y subcontratista. Esto significa que si tu subcontratista no paga las cotizaciones previsionales de sus trabajadores, el trabajador puede demandarlo a él y también a tu empresa.
 
-La **Dirección del Trabajo** realiza fiscalizaciones de obra en forma habitual, especialmente en proyectos con más de 10 trabajadores. Las multas al mandante son independientes de las multas al contratista.
+La **Dirección del Trabajo** realiza fiscalizaciones de obra en forma habitual. Las multas al mandante son independientes de las multas al contratista.
 
-**La única forma de protegerse es documentar el proceso:**
+**La forma de protegerse es documentar el proceso:**
 
-1. Verificar mensualmente que el subcontratista esté al día con sus obligaciones (pedir certificado DT o F30-1 del SII)
-2. Retener pagos si detectas incumplimientos (derecho que te otorga el Art. 183-D)
+1. Verificar mensualmente que el subcontratista esté al día con sus obligaciones (pedir el F30-1, que emite la Dirección del Trabajo)
+2. Retener lo que les debe a quienes trabajan en tu obra, si no está al día (Art. 183-C)
 3. Exigir nóminas actualizadas de trabajadores en obra antes de cada visita de inspección
+
+Si pides la información y retienes cuando corresponde, respondes en segundo lugar: primero le cobran a tu contratista (Art. 183-D).
 
 Un subcontratista profesional te entrega esta documentación sin que tengas que pedirla. Es parte del servicio.
 
@@ -107,6 +109,6 @@ Un subcontratista profesional te entrega esta documentación sin que tengas que 
 
 ## ¿Buscas un subcontratista con documentación en regla para tu próxima obra?
 
-En Innovatech trabajamos exclusivamente como subcontratistas formales: contratos de trabajo, mutualidad vigente, EPP propio y supervisor en terreno incluido. Atendemos a empresas constructoras, inmobiliarias y project managers independientes en toda la Región Metropolitana.
+En Innovatech trabajamos exclusivamente como subcontratistas formales: contratos de trabajo, mutualidad vigente, EPP propio y supervisor en terreno incluido. Atendemos a empresas constructoras, inmobiliarias y jefes de proyecto independientes en toda la Región Metropolitana.
 
-[Contáctanos para tu próxima obra →](/contacto)
+[Contáctanos para tu próxima obra](/contacto)

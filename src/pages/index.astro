@@ -1,16 +1,17 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Companies from '../components/home/Companies.astro';
+import Figures from '../components/home/Figures.astro';
 import Hero from '../components/home/Hero.astro';
-import ProcessBlueprint from '../components/home/ProcessBlueprint.astro';
-import ServicesPreview from '../components/home/ServicesPreview.astro';
-import ClientsSection from '../components/home/ClientsSection.astro';
-import TestimonialsSection from '../components/home/TestimonialsSection.astro';
-import B2BSection from '../components/home/B2BSection.astro';
-import ProjectsReveal from '../components/home/ProjectsReveal.astro';
-import CTASection from '../components/home/CTASection.astro';
+import Process from '../components/home/Process.astro';
+import Projects from '../components/home/Projects.astro';
+import Services from '../components/home/Services.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import Clients from '../components/site/Clients.astro';
+import Closing from '../components/site/Closing.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE } from '../lib/constants';
 
-// Google usa WebSite (solo en la home) para el nombre del sitio que muestra
+// Google usa WebSite (solo en la portada) para el nombre del sitio que muestra
 // en los resultados.
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -21,21 +22,21 @@ const websiteSchema = {
 };
 ---
 
-<BaseLayout
+<SiteLayout
   title="Construcción y Montaje Eléctrico en Santiago"
   description="Subcontratista de construcción y montaje eléctrico en Santiago: obra gruesa, salas eléctricas y remodelaciones, con precio por escrito y supervisor diario."
   schema={websiteSchema}
-  fonts={['display', 'stencil']}
-  gsap
+  cable
 >
   <Hero />
-  <ProcessBlueprint />
-  <ServicesPreview />
-  <ClientsSection />
-  <TestimonialsSection />
-  <B2BSection />
-  <ProjectsReveal />
-  <CTASection />
-</BaseLayout>
-
-<script src="../scripts/home-animations.js"></script>
+  <Figures />
+  <Services />
+  <Projects />
+  <Clients
+    text="Hemos ejecutado y supervisado obra para minería, distribuidoras eléctricas, constructoras e inmobiliarias en Santiago y regiones."
+  />
+  <Testimonials />
+  <Process />
+  <Companies />
+  <Closing from="above" checklist={false} />
+</SiteLayout>

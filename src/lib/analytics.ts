@@ -1,6 +1,6 @@
 // Conversiones para Google Analytics 4. Se envían solo si la etiqueta de GA4
 // está cargada (PUBLIC_GA4_MEASUREMENT_ID configurada en Vercel, ver
-// BaseLayout.astro); si no, estas funciones no hacen nada.
+// SiteHead.astro); si no, estas funciones no hacen nada.
 //
 // `generate_lead` es el evento recomendado de GA4 para contactos: en GA4
 // (Administrar → Eventos) hay que marcarlo como evento clave para verlo como
@@ -15,7 +15,7 @@ export function trackLead(source: string): void {
 /**
  * Clics a WhatsApp, teléfono y email en cualquier enlace del sitio. Un enlace
  * puede precisar su origen con `data-lead-source` (ej. el respaldo por
- * WhatsApp de un formulario, para distinguirlo del botón flotante).
+ * WhatsApp de un formulario, para distinguirlo de la barra fija).
  */
 export function trackContactLinks(): void {
   document.addEventListener('click', (event) => {

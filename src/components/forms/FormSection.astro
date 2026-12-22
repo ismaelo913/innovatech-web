@@ -1,0 +1,207 @@
+---
+// Un formulario con el cable de la página, que baja junto a los campos y termina
+// en el botón de enviar. La presentación (título, datos de contacto) va a la
+// izquierda en computador y arriba en el teléfono. Lo que va en `after` queda
+// debajo de la presentación en computador y después del formulario en el teléfono.
+interface Props {
+  /** De dónde viene el cable: del encabezado del sitio (el formulario abre la
+      página) o de la sección de arriba. */
+  from: 'header' | 'above';
+}
+
+const { from } = Astro.props;
+---
+
+<section class={from === 'header' ? 'primera' : 'sigue'}>
+  <div class="presenta"><slot name="intro" /></div>
+  <div class="campos"><slot /></div>
+  {Astro.slots.has('after') && <div class="despues"><slot name="after" /></div>}
+</section>
+
+<style>
+  section {
+    padding: 60px var(--margen) 64px;
+  }
+
+  .primera {
+    padding-top: 14px;
+  }
+
+  /* Título de la página, como en PageHeader */
+  .presenta :global(h1) {
+    font-size: min(9.6vw, 2.375rem);
+    line-height: 1;
+  }
+
+  .presenta :global(.bajada) {
+    margin-top: 14px;
+    color: var(--grafito);
+    font-size: 1.125rem;
+  }
+
+  .campos {
+    position: relative;
+    margin-top: 36px;
+    padding: 40px 0 0 36px;
+  }
+
+  /* Teléfono: entra por la derecha, dobla y cae en el botón de enviar */
+  .campos::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--margen)) 60px 0;
+    border: solid var(--naranja);
+    border-width: var(--cable) 0 0 var(--cable);
+    border-top-left-radius: 35px;
+    pointer-events: none;
+  }
+
+  .campos :global(.btn) {
+    position: relative;
+    width: calc(100% + 36px);
+    margin-left: -36px;
+  }
+
+  /* El cable ya viene bajando por la izquierda */
+  .sigue .presenta {
+    position: relative;
+    padding: 0 0 28px 36px;
+  }
+
+  .sigue .presenta::before {
+    content: '';
+    position: absolute;
+    inset: -61px auto -1px 0;
+    width: var(--cable);
+    background: var(--naranja);
+  }
+
+  .sigue .campos {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .sigue .campos::before {
+    border-top-width: 0;
+    border-top-left-radius: 0;
+  }
+
+  /* Enviado: ya no hay botón al que llegar. El cable que entra con la página se
+     retira; el que viene de arriba dobla y termina en el título de la respuesta,
+     a 29 px del borde. */
+  .primera .campos:has(.listo:not([hidden], [hidden] *))::before {
+    display: none;
+  }
+
+  .sigue .campos:has(.listo:not([hidden]))::before {
+    right: auto;
+    bottom: auto;
+    width: 28px;
+    height: calc(29px + (1.625rem * 1.15 + var(--cable)) / 2);
+    border-width: 0 0 var(--cable) var(--cable);
+    border-bottom-left-radius: 22px;
+  }
+
+  .despues {
+    margin-top: 64px;
+  }
+
+  /* Rama del cable hasta el número de cada paso */
+  .campos :global(.paso) {
+    position: relative;
+  }
+
+  .campos :global(.paso::before) {
+    content: '';
+    position: absolute;
+    top: 0.72rem;
+    right: calc(100% + 8px);
+    width: 20px;
+    height: 3px;
+    background: var(--naranja);
+  }
+
+  @media (min-width: 760px) {
+    section {
+      display: grid;
+      grid-template-columns: calc(477 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: calc(119 * var(--u));
+      padding-block: calc(110 * var(--u));
+    }
+
+    .primera {
+      padding-top: 0;
+    }
+
+    .primera .presenta {
+      padding-top: calc(36 * var(--u));
+    }
+
+    .presenta :global(h1) {
+      font-size: max(2.5rem, calc(70 * var(--u)));
+      line-height: 0.98;
+    }
+
+    .presenta :global(.bajada) {
+      margin-top: calc(20 * var(--u));
+    }
+
+    .campos {
+      grid-area: 1 / 2 / 3;
+      align-self: start;
+      margin: 0;
+      padding: 0;
+    }
+
+    .sigue .presenta {
+      padding: 0;
+    }
+
+    .sigue .presenta::before {
+      display: none;
+    }
+
+    .despues {
+      margin-top: calc(56 * var(--u));
+    }
+
+    .primera .campos {
+      padding-top: calc(48 * var(--u));
+    }
+
+    /* Baja entre las dos columnas y dobla hasta el centro del botón, que es lo
+       último del formulario y mide 64 px de alto. */
+    .campos::before {
+      top: 0;
+      right: auto;
+      bottom: calc(32px - var(--cable) / 2);
+      left: calc(-55 * var(--u));
+      width: calc(57 * var(--u));
+      border-width: 0 0 var(--cable) var(--cable);
+      border-radius: 0 0 0 calc(36 * var(--u) + var(--cable) / 2);
+    }
+
+    .sigue .campos::before {
+      top: calc(-110 * var(--u) - 1px);
+    }
+
+    .sigue .campos:has(.listo:not([hidden]))::before {
+      width: calc(41 * var(--u));
+      height: calc(110 * var(--u) + 30px + (1.625rem * 1.15 + var(--cable)) / 2);
+      border-bottom-left-radius: calc(20 * var(--u) + var(--cable) / 2);
+    }
+
+    .campos :global(.btn) {
+      width: 326px;
+      max-width: 100%;
+      margin-left: 0;
+    }
+
+    .campos :global(.paso::before) {
+      right: calc(100% + 14 * var(--u));
+      width: calc(41 * var(--u) - var(--cable) + 2px);
+      height: 4px;
+    }
+  }
+</style>

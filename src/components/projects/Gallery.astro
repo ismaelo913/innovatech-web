@@ -1,0 +1,292 @@
+---
+// Fotos de una obra: filas que se ajustan solas al ancho y un visor a pantalla
+// completa. Sin JavaScript, cada foto se abre en su propia página.
+import { getImage } from 'astro:assets';
+import { projectPhoto } from '../../lib/projectPhotos';
+import Photo from '../site/Photo.astro';
+
+interface Props {
+  photos: { file: string; alt: string }[];
+  /** Nombre de la obra, para el título del visor. */
+  name: string;
+}
+
+const { photos, name } = Astro.props;
+
+const items = await Promise.all(
+  photos.map(async ({ file, alt }) => {
+    const src = projectPhoto(file);
+    const full = await getImage({ src, width: Math.min(src.width, 1600), format: 'webp', quality: 75 });
+    return { src, alt, full: full.src, ratio: src.width / src.height };
+  }),
+);
+
+// Alto aproximado de las filas desde 560px, en vw. Si las fotos caben en una sola
+// fila, crecen hasta ocupar el ancho (91vw); desde 760px, sin pasar del tope (40vw).
+const total = items.reduce((sum, { ratio }) => sum + ratio, 0);
+const row = total > 4.3 ? 28 : 91 / total;
+const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
+---
+
+<ul class="galeria" role="list">
+  {
+    items.map(({ src, alt, full, ratio }) => (
+      <li style={`--r:${ratio.toFixed(3)}`}>
+        <a href={full}>
+          <Photo
+            src={src}
+            alt={alt}
+            widths={row > 28 ? [240, 400, 640, 960, 1280] : [240, 400, 640, 960]}
+            sizes={`(min-width: 760px) ${vw(ratio, Math.min(40, row))}, (min-width: 560px) ${vw(ratio, row)}, ${ratio > 0.9 ? 92 : 46}vw`}
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<dialog class="oscuro" aria-label={`Fotos de ${name}`}>
+  <ul class="tira" tabindex="-1">
+    {
+      items.map(({ src, alt, full }) => (
+        <li>
+          <img src={full} alt={alt} width={src.width} height={src.height} loading="lazy" decoding="async" />
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mandos">
+    <p class="cuenta" aria-live="polite" aria-atomic="true">
+      <span></span>
+      <span class="para-lector"></span>
+    </p>
+    <button type="button" data-paso="-1">Anterior</button>
+    <button type="button" data-paso="1">Siguiente</button>
+    <button type="button" class="cerrar">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector('dialog')!;
+  const strip = dialog.querySelector('ul')!;
+  const [count, description] = dialog.querySelectorAll('.cuenta span');
+  const total = strip.children.length;
+  let current = 0;
+  let still = 0; // El temporizador que espera a que la tira se detenga; en 0, está quieta
+  let steps = 0; // Fotos por pasar, pedidas mientras la tira se movía
+
+  /** Dice qué foto está a la vista: su número y, para lectores de pantalla, qué muestra. */
+  function tell() {
+    count.textContent = `${current + 1} de ${total}`;
+    description.textContent = strip.querySelectorAll('img')[current].alt;
+  }
+
+  /** Muestra una foto, sin animación: con ella, en un equipo lento, el contador
+      podía volver al número anterior. */
+  function show(index: number) {
+    current = index;
+    steps = 0;
+    strip.scrollTo({ left: current * strip.clientWidth, behavior: 'instant' });
+    tell();
+  }
+
+  /** Pasa las fotos pedidas; de la última vuelve a la primera. */
+  const turn = () => show((((current + steps) % total) + total) % total);
+
+  /** Pide la foto que sigue o la anterior. Si la tira todavía se mueve por el dedo,
+      espera a que se detenga: si no, el toque se pierde o la foto queda a medias. */
+  function step(by: number) {
+    steps += by;
+    if (!still) turn();
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('.galeria a').forEach((link, i) => {
+    link.addEventListener('click', (event) => {
+      // Safari anterior a 15.4 no tiene visor: la foto se abre en su propia página
+      if (!dialog.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      dialog.showModal();
+      show(i);
+    });
+  });
+
+  // Al deslizar con el dedo, el contador sigue a la foto que queda a la vista. Va
+  // con espera y no con `scrollend`, que Safari trae recién desde la versión 26.2.
+  strip.addEventListener('scroll', () => {
+    clearTimeout(still);
+    still = window.setTimeout(() => {
+      still = 0;
+      const seen = Math.round(strip.scrollLeft / strip.clientWidth);
+      if (!dialog.open || (seen === current && !steps)) return;
+      current = seen;
+      if (steps) turn();
+      else tell();
+    }, 120);
+  });
+
+  dialog.addEventListener('click', ({ target }) => {
+    const button = (target as Element).closest('button');
+    if (button?.dataset.paso) step(Number(button.dataset.paso));
+    else if (button) dialog.close();
+  });
+
+  dialog.addEventListener('keydown', (event) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    // Alt o Cmd con una flecha es «volver atrás» en el navegador
+    if (!by || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault(); // Si no, el navegador mueve la tira otra vez
+    step(by);
+  });
+
+  addEventListener('resize', () => dialog.open && show(current));
+</script>
+
+<style>
+  /* Cada foto crece según su proporción: las de una fila quedan de igual alto. El
+     tope evita que las últimas, si son pocas, crezcan más que las demás. */
+  .galeria {
+    --fila: min(208px, 48.5vw);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .galeria li {
+    flex: var(--r) 1 calc(var(--r) * var(--fila));
+    max-width: calc(var(--r) * var(--fila) * 1.9);
+  }
+
+  .galeria a,
+  .galeria :global(picture),
+  .galeria :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .galeria :global(img) {
+    aspect-ratio: var(--r);
+    object-fit: cover;
+  }
+
+  dialog {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+  }
+
+  dialog:not([open]) {
+    display: none; /* También en los navegadores que no conocen <dialog> */
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog::backdrop {
+    background: var(--grafito);
+  }
+
+  .tira {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .tira:focus {
+    outline: none;
+  }
+
+  .tira li {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .tira img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .mandos {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    align-items: center;
+    justify-content: flex-end; /* Si no caben en una línea, «Cerrar» queda a la derecha */
+    padding: 6px var(--margen) max(12px, env(safe-area-inset-bottom));
+    font: 620 1.0625rem/1.2 var(--letra-dato);
+  }
+
+  .cuenta {
+    margin-right: auto;
+    color: var(--crema);
+    font-feature-settings: 'tnum';
+  }
+
+  button {
+    min-height: 48px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: var(--crema);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  /* Teléfono acostado y tabletas chicas: las mismas filas que en el computador. Si la
+     pantalla es alta, unas pocas fotos verticales también llenan el ancho. */
+  @media (min-width: 560px) and (max-width: 759px) {
+    .galeria {
+      --fila: 22vw;
+    }
+
+    .galeria li {
+      max-width: calc(var(--r) * max(var(--fila) * 1.9, 60vh));
+    }
+  }
+
+  @media (min-width: 760px) {
+    .galeria {
+      --fila: calc(300 * var(--u));
+      gap: 12px;
+    }
+
+    .tira li {
+      padding: 24px var(--margen) 12px;
+    }
+
+    button {
+      padding: 0 20px;
+    }
+  }
+
+  @media print {
+    dialog {
+      display: none;
+    }
+  }
+</style>
