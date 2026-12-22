@@ -25,7 +25,7 @@ npm run preview    # abre http://localhost:4321
 
 Para un cambio corto no hace falta instalar nada. En github.com, abre el archivo, toca el lápiz y edita. En «Commit changes» elige «Create a new branch» y después «Create pull request»: ahí Vercel deja el enlace a la vista previa. «Merge pull request» lo publica.
 
-Para volver atrás: en Vercel, Deployments, abre la versión anterior y elige «Instant Rollback». Desde ese momento, lo que fusiones a `master` no sale solo: para retomarlo, promueve («Promote») la versión que quieras publicar.
+Para volver atrás: en Vercel, Deployments, abre la versión anterior que diga «Production» y elige «Instant Rollback». Desde ese momento, lo que fusiones a `master` no sale solo: para retomarlo, promueve («Promote») la versión que quieras publicar.
 
 La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, que está en Vercel (ver `.env.example`).
 
@@ -53,7 +53,7 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 
 El panel `/keystatic` abre solo con `npm run dev`, y hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
 
-Los datos por confirmar se ven con un recuadro punteado al usar `npm run dev` y en las vistas previas. En el sitio publicado no aparecen.
+Los recuadros punteados que se ven con `npm run dev` y en las vistas previas son notas de trabajo (`src/lib/pending.ts`). En el sitio publicado no aparecen.
 
 ## El PDF del checklist
 
