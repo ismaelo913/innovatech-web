@@ -1,0 +1,224 @@
+---
+// Encabezado de las páginas interiores: ruta, título y bajada. Con botón repite la
+// firma de la portada: el cable entra por arriba, pasa bajo las torres del logo
+// (o bajo la figura que traiga la página) y termina en el botón.
+import { holdDash } from '../../lib/utils';
+import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+import Together from './Together.astro';
+import Towers, { type TowerPhoto } from './Towers.astro';
+
+interface Props {
+  id?: string;
+  crumbs: Crumb[];
+  title: string;
+  lead?: string;
+  /** Van siempre con `action`: las torres se paran sobre el cable que llega al botón.
+      En vez de torres, la página puede poner otra figura en el slot `figure`. */
+  photos?: TowerPhoto[];
+  /** Qué obras se ven en las fotos. */
+  caption?: string;
+  /** Botón al que llega el cable. */
+  action?: { label: string; href: string; download?: boolean };
+}
+
+const { id, crumbs, title, lead, photos, caption, action } = Astro.props;
+const hasFigure = photos || Astro.slots.has('figure');
+---
+
+<header id={id}>
+  <div class:list={['marco', { 'con-cable': action, 'con-figura': hasFigure }]}>
+    <div class="texto">
+      <Breadcrumbs items={crumbs} />
+      <h1>{holdDash(title)}</h1>
+      {
+        lead && (
+          <p class="bajada">
+            <Together text={lead} />
+          </p>
+        )
+      }
+      <slot />
+    </div>
+    {
+      hasFigure && (
+        <div class="figura">
+          {photos && <Towers photos={photos} widths={[240, 360, 540, 800, 1200]} height={{ phone: 76, desktop: 27.8 }} />}
+          <slot name="figure" />
+        </div>
+      )
+    }
+    {
+      action && (
+        <a class="btn" href={action.href} download={action.download}>
+          {action.label}
+        </a>
+      )
+    }
+  </div>
+  {caption && <p class="fotos">{caption}</p>}
+</header>
+
+<style>
+  .marco {
+    position: relative;
+    padding: 6px var(--margen) 0;
+  }
+
+  h1 {
+    margin-top: 8px;
+    font-size: min(9.6vw, 2.375rem);
+    line-height: 1;
+  }
+
+  .bajada {
+    margin-top: 14px;
+    color: var(--grafito);
+    font-size: 1.125rem;
+  }
+
+  /* Teléfono: el cable baja por la derecha y cae en el botón, y las torres se
+     paran sobre él. */
+  .con-cable .texto {
+    padding-right: 28px;
+  }
+
+  .con-cable::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--margen);
+    bottom: 1px;
+    width: var(--cable);
+    background: var(--naranja);
+    pointer-events: none;
+  }
+
+  /* Centrada en el espacio que deja el cable */
+  .figura {
+    display: grid;
+    justify-items: center;
+    margin: 20px var(--cable) 0 0;
+  }
+
+  .figura > :global(*) {
+    height: min(76vw, 340px);
+  }
+
+  .btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    margin-top: 28px;
+  }
+
+  .figura + .btn {
+    margin-top: 0;
+  }
+
+  .fotos {
+    margin: 12px var(--margen) 0;
+    color: var(--grafito);
+    font-size: 0.94rem;
+    line-height: 1.4;
+  }
+
+  /* Teléfono de lado: las torres van junto al texto */
+  @media (min-width: 35em) and (max-width: 759.98px) and (orientation: landscape) {
+    .con-figura {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 20px;
+      align-items: end;
+    }
+
+    .con-figura .texto {
+      padding: 0 0 18px;
+    }
+
+    .figura {
+      margin: 14px 30px 0 0;
+    }
+
+    .figura > :global(*) {
+      height: min(36vw, 240px);
+    }
+
+    .btn {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 760px) {
+    .marco {
+      padding-top: calc(26 * var(--u));
+    }
+
+    h1 {
+      max-width: 15em;
+      margin-top: calc(14 * var(--u));
+      font-size: max(2.5rem, calc(70 * var(--u)));
+      line-height: 0.98;
+    }
+
+    .bajada {
+      max-width: 40em;
+      margin-top: calc(20 * var(--u));
+      font-size: 1.1em;
+    }
+
+    .con-figura {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: 1fr auto;
+      column-gap: calc(64 * var(--u));
+    }
+
+    .con-cable .texto {
+      padding: 0 calc(79 * var(--u)) calc(44 * var(--u)) 0;
+    }
+
+    .con-figura .texto {
+      padding-right: 0;
+    }
+
+    /* El cable pasa por el centro del botón, que es lo último del encabezado y
+       mide 64 px de alto. */
+    .con-cable::after {
+      bottom: calc(32px - var(--cable) / 2);
+      left: calc(var(--margen) + 325px);
+      width: auto;
+      border: solid var(--naranja);
+      border-width: 0 var(--cable) var(--cable) 0;
+      border-bottom-right-radius: calc(84 * var(--u) + var(--cable) / 2);
+      background: none;
+    }
+
+    .figura {
+      grid-area: 1 / 2 / 3;
+      align-self: end;
+      margin: calc(10 * var(--u)) calc(79 * var(--u)) calc(32px + var(--cable) / 2) 0;
+    }
+
+    .figura > :global(*) {
+      height: calc(400 * var(--u));
+    }
+
+    .btn {
+      width: 326px;
+      max-width: 100%;
+      margin-top: 0;
+    }
+
+    /* Bajo las torres, en los 32 px que el botón ocupa por debajo del cable */
+    .fotos {
+      width: calc(347 * var(--u));
+      margin: calc(var(--cable) / 2 + 12px - 32px) calc(var(--margen) + 79 * var(--u)) 0 auto;
+    }
+  }
+
+  @media print {
+    .con-cable::after {
+      display: none;
+    }
+  }
+</style>

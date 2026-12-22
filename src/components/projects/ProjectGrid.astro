@@ -1,0 +1,142 @@
+---
+// Obras en grupos de tres, cada una con el techo y las alturas de una torre del
+// logo. En el teléfono, una va a lo ancho y las otras dos, debajo.
+import type { CollectionEntry } from 'astro:content';
+import { SHOW_PENDING } from '../../lib/pending';
+import { projectPhoto } from '../../lib/projectPhotos';
+import { holdDash } from '../../lib/utils';
+import Photo from '../site/Photo.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  /** Ancho de cada torre en computador, en vw, para elegir el tamaño del archivo. */
+  width: number;
+}
+
+const { projects, width } = Astro.props;
+
+const towers = projects.map(({ id, data }, i) => {
+  const photo = projectPhoto(data.cover.file);
+  // La foto llena la torre a lo alto: si es apaisada, sobra a los lados. El alto,
+  // por cada 4 de ancho, es el `--alto` que cada torre toma en los estilos.
+  const covered = (vw: number, height: number) =>
+    `${(vw * Math.max(1, ((photo.width / photo.height) * height) / 4)).toFixed(1)}vw`;
+  const wide = i % 3 === 0 || (i % 3 === 1 && i === projects.length - 1);
+  const sizes = `(min-width: 760px) ${covered(width, [4.6, 5.8, 5.1][i % 3])}, ${wide ? covered(92, 4.4) : covered(46, 5.2)}`;
+  return { id, ...data, photo, sizes };
+});
+---
+
+<ul role="list">
+  {
+    towers.map(({ id, title, location, pending, cover, photo, sizes }) => (
+      <li class="tocable">
+        <Photo
+          src={photo}
+          alt={cover.alt}
+          widths={[360, 540, 800, 1080, 1280]}
+          sizes={sizes}
+          style={cover.focus && `--foco:${cover.focus}`}
+        />
+        <div>
+          <h3>
+            <a href={`/proyectos/${id}`}>{holdDash(title)}</a>
+          </h3>
+          {location && (
+            <p>
+              {location} {SHOW_PENDING && pending && <span class="pendiente">{pending}</span>}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 14px;
+  }
+
+  li {
+    --alto: 5.2; /* por cada 4 de ancho */
+  }
+
+  li:nth-child(3n + 1),
+  li:nth-child(3n + 2):last-child {
+    --alto: 4.4;
+    grid-column: 1 / -1;
+  }
+
+  /* El techo mantiene la inclinación del logo a cualquier alto */
+  li :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / var(--alto);
+    object-fit: cover;
+    object-position: var(--foco, 50% 50%);
+    clip-path: polygon(0 calc(140.6% / var(--alto)), 49% 0, 100% calc(132.9% / var(--alto)), 100% 100%, 0 100%);
+  }
+
+  div {
+    padding-top: 12px;
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+  }
+
+  li:nth-child(3n + 1) h3 {
+    font-size: 1.5rem;
+  }
+
+  p {
+    margin-top: 2px;
+  }
+
+  /* Con la letra muy grande, una bajo la otra */
+  @media (max-width: 19.9em) {
+    li:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 760px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(56 * var(--u)) calc(24 * var(--u));
+    }
+
+    /* La foto y el nombre de las tres comparten filas: así se paran en la misma
+       línea aunque un nombre ocupe más. */
+    li {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      row-gap: 0;
+    }
+
+    li:nth-child(n) {
+      --alto: 5.1;
+      grid-column: auto;
+    }
+
+    li:nth-child(3n + 1) {
+      --alto: 4.6;
+    }
+
+    li:nth-child(3n + 2) {
+      --alto: 5.8;
+    }
+
+    li :global(picture) {
+      align-self: end;
+    }
+
+    h3,
+    li:nth-child(3n + 1) h3 {
+      font-size: 1.375rem;
+    }
+  }
+</style>

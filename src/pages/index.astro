@@ -1,6 +1,4 @@
 ---
-import Clients from '../components/home/Clients.astro';
-import Closing from '../components/home/Closing.astro';
 import Companies from '../components/home/Companies.astro';
 import Figures from '../components/home/Figures.astro';
 import Hero from '../components/home/Hero.astro';
@@ -8,6 +6,8 @@ import Process from '../components/home/Process.astro';
 import Projects from '../components/home/Projects.astro';
 import Services from '../components/home/Services.astro';
 import Testimonials from '../components/home/Testimonials.astro';
+import Clients from '../components/site/Clients.astro';
+import Closing from '../components/site/Closing.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE } from '../lib/constants';
 
@@ -32,9 +32,11 @@ const websiteSchema = {
   <Figures />
   <Services />
   <Projects />
-  <Clients />
+  <Clients
+    text="Hemos ejecutado y supervisado obra para minería, distribuidoras eléctricas, constructoras e inmobiliarias en Santiago y regiones."
+  />
   <Testimonials />
   <Process />
   <Companies />
-  <Closing />
+  <Closing from="above" checklist={false} />
 </SiteLayout>

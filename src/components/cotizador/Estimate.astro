@@ -1,0 +1,391 @@
+---
+// Estimación por trabajos: se eligen partidas del catálogo con su cantidad.
+import { SHOW_PENDING } from '../../lib/pending';
+import Choices from '../forms/Choices.astro';
+import Field from '../forms/Field.astro';
+import LeadForm from '../forms/LeadForm.astro';
+import { CATALOG, COMUNAS } from './catalog';
+---
+
+<LeadForm
+  id="estimacion"
+  source="cotizador_avanzado"
+  submit="Enviar estimación"
+  note="Te contactamos en menos de 24 horas hábiles para afinar los detalles y coordinar la visita en terreno."
+  success={{
+    title: '¡Estimación enviada!',
+    text: 'Te contactaremos dentro de 24 horas hábiles. Coordinaremos una visita técnica en terreno para evaluar tu proyecto y preparar la cotización real.',
+    again: 'Enviar otra cotización',
+  }}
+>
+  <div>
+    <h3 class="paso">1. Selecciona los trabajos</h3>
+    <p>Agrega cada trabajo que necesitas. Puedes combinar varias categorías.</p>
+    <div class="catalogo">
+      {
+        CATALOG.map(({ id, name, items }, i) => (
+          <details class="plegable" open={i === 0}>
+            <summary>
+              {name} <span data-total={id} />
+            </summary>
+            <ul role="list">
+              {items.map((item) => (
+                <li>
+                  <div>
+                    <b>{item.name}</b>
+                    <small>{item.description}</small>
+                  </div>
+                  <div class="cantidad">
+                    <button type="button" data-step="-1" aria-label={`Restar ${item.name}`}>
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="99999"
+                      placeholder="0"
+                      aria-label={`${item.name}: cantidad en ${item.unit}`}
+                      data-category={id}
+                      data-name={item.name}
+                      data-unit={item.unit}
+                    />
+                    <button type="button" data-step="1" aria-label={`Sumar ${item.name}`}>
+                      +
+                    </button>
+                    <span aria-hidden="true">{item.unit}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+      {SHOW_PENDING && <p class="pendiente">Faltan las partidas eléctricas, con su unidad</p>}
+    </div>
+  </div>
+
+  <div class="lista">
+    <h3>Mi lista de trabajos</h3>
+    <p class="vacia">Sin trabajos agregados.</p>
+    <ul role="list"></ul>
+    <button type="button" class="limpiar" hidden>Limpiar todo</button>
+    <!-- Lectores de pantalla: oyen solo lo que cambió, no la lista completa -->
+    <p class="anuncio" aria-live="polite"></p>
+  </div>
+
+  <h3 class="paso">2. Datos de contacto</h3>
+  <Field form="estimacion" name="name" label="Nombre completo" autocomplete="name" required />
+  <div class="par">
+    <Field form="estimacion" name="phone" label="Teléfono" type="tel" autocomplete="tel" required />
+    <Field form="estimacion" name="email" label="Correo" type="email" autocomplete="email" required />
+  </div>
+  <Field form="estimacion" name="comuna" label="Comuna" type="select" options={COMUNAS} required />
+  <Field
+    form="estimacion"
+    name="notes"
+    label="Notas adicionales"
+    type="textarea"
+    hint="Plazos, condiciones especiales, referencias del lugar."
+  />
+  <Choices
+    legend="Prefiero contacto por"
+    name="contact_preference"
+    options={[
+      { value: 'whatsapp', label: 'WhatsApp' },
+      { value: 'llamada', label: 'Llamada' },
+      { value: 'email', label: 'Correo' },
+    ]}
+    checked="whatsapp"
+  />
+
+  <div>
+    <h3>Sobre los valores estimados</h3>
+    <p>
+      La lista que estás armando es una referencia orientativa basada en unidades de trabajo estándar. Los precios reales
+      dependen de las condiciones de tu proyecto (materiales seleccionados, acceso al lugar y estado de las superficies) y
+      se determinan con precisión tras la evaluación en terreno realizada por nuestro equipo.
+    </p>
+  </div>
+  <p class="aviso" role="alert"></p>
+
+  <div slot="success" class="pedidos">
+    <h4>Trabajos solicitados</h4>
+    <ul></ul>
+  </div>
+</LeadForm>
+
+<script>
+  import { EMAILJS_CONFIG } from '../../lib/emailjs';
+  import { setUpLeadForm } from '../../lib/leadForm';
+
+  const form = document.getElementById('estimacion') as HTMLFormElement;
+  const inputs = [...form.querySelectorAll<HTMLInputElement>('.cantidad input')];
+  const list = form.querySelector('.lista ul')!;
+  const empty = form.querySelector<HTMLElement>('.vacia')!;
+  const clear = form.querySelector<HTMLElement>('.limpiar')!;
+  const notice = form.querySelector('.anuncio')!;
+  const alert = form.querySelector('.aviso')!;
+  const submit = form.querySelector('.enviar')!;
+  const ordered = form.parentElement!.querySelector('.pedidos ul')!;
+
+  const quantity = (input: HTMLInputElement) => Math.min(99999, Math.max(0, Math.floor(input.valueAsNumber || 0)));
+  const jobs = () => inputs.filter(quantity);
+
+  // Unidades que cambian con la cantidad: «1 día», «2 días». Las demás (m², kg) no.
+  const UNITS: Record<string, [one: string, many: string]> = {
+    días: ['día', 'días'],
+    unidad: ['unidad', 'unidades'],
+    'm lineales': ['m lineal', 'm lineales'],
+  };
+  function amount(input: HTMLInputElement) {
+    const count = quantity(input);
+    const unit = input.dataset.unit!;
+    return `${count} ${UNITS[unit]?.[count === 1 ? 0 : 1] ?? unit}`;
+  }
+  const describe = (input: HTMLInputElement) => `${input.dataset.name}: ${amount(input)}`;
+
+  /** Cambia una cantidad y avisa como si se hubiera escrito. Sin trabajos el campo
+      queda vacío: con un «0» puesto, quien escribe 5 podía terminar pidiendo 50. */
+  function set(input: HTMLInputElement, count: number) {
+    input.value = count > 0 ? String(Math.min(count, 99999)) : '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function row(input: HTMLInputElement, i: number) {
+    const li = document.createElement('li');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Quitar';
+    remove.ariaLabel = `Quitar ${input.dataset.name}`;
+    remove.addEventListener('click', () => {
+      set(input, 0);
+      notice.textContent = `${input.dataset.name}: quitado`;
+      // Quien usa teclado sigue en la lista; si quedó vacía, vuelve al catálogo
+      const rest = list.querySelectorAll('button');
+      (rest[Math.min(i, rest.length - 1)] ?? form.querySelector('summary'))!.focus();
+    });
+    li.append(describe(input), remove);
+    return li;
+  }
+
+  function update() {
+    const chosen = jobs();
+    list.replaceChildren(...chosen.map(row));
+    empty.hidden = chosen.length > 0;
+    clear.hidden = chosen.length === 0;
+    if (chosen.length) alert.textContent = '';
+    // Mientras se envía, el botón dice «Enviando…»
+    if (!submit.ariaDisabled) {
+      submit.textContent = chosen.length
+        ? `Enviar estimación (${chosen.length} ${chosen.length === 1 ? 'trabajo' : 'trabajos'})`
+        : 'Enviar estimación';
+    }
+    form.querySelectorAll<HTMLElement>('[data-total]').forEach((total) => {
+      const count = chosen.filter(({ dataset }) => dataset.category === total.dataset.total).length;
+      total.textContent = count ? `(${count})` : '';
+    });
+  }
+
+  form.addEventListener('click', ({ target }) => {
+    const button = (target as Element).closest<HTMLButtonElement>('[data-step]');
+    if (!button) return;
+    const input = button.parentElement!.querySelector('input')!;
+    set(input, quantity(input) + Number(button.dataset.step));
+    notice.textContent = describe(input);
+  });
+  form.addEventListener('input', update);
+  // Sin decimales ni negativos: un campo inválido en una categoría cerrada
+  // impediría enviar, sin que se viera por qué.
+  inputs.forEach((input) => input.addEventListener('change', () => set(input, quantity(input))));
+  form.addEventListener('reset', () => setTimeout(update));
+  // Al volver atrás, el navegador repone las cantidades cuando la página ya cargó
+  addEventListener('pageshow', update);
+  clear.addEventListener('click', () => {
+    jobs().forEach((input) => set(input, 0));
+    notice.textContent = 'Lista vacía';
+    form.querySelector('summary')!.focus();
+  });
+
+  setUpLeadForm(
+    'estimacion',
+    ({ name, phone, email, comuna, notes, contact_preference }) => {
+      const chosen = jobs().map((input, i) => `${i + 1}. ${input.dataset.name} — ${amount(input)}`);
+      const line = '─'.repeat(30);
+      ordered.replaceChildren(
+        ...jobs().map((input) => Object.assign(document.createElement('li'), { textContent: describe(input) })),
+      );
+      return {
+        email: {
+          name,
+          phone,
+          email,
+          service: 'Cotización Avanzada',
+          comuna,
+          description: `COTIZACIÓN AVANZADA\n${line}\n${chosen.join('\n')}\n${line}\nComuna: ${comuna}\nNotas adicionales: ${notes || 'Ninguna'}`,
+          urgency: 'No especificada',
+          contact_preference,
+        },
+        whatsapp: `Hola Innovatech, quiero cotizar los siguientes trabajos:\n\n📋 *TRABAJOS SOLICITADOS:*\n${chosen.join('\n')}\n\n📍 Comuna: ${comuna}\n👤 ${name}\n📱 ${phone}\n📧 ${email}\n✉️ Contactar por: ${contact_preference}${notes ? `\n\n💬 Notas: ${notes}` : ''}`,
+      };
+    },
+    {
+      templateId: EMAILJS_CONFIG.cotizadorTemplateId,
+      check() {
+        if (jobs().length) return true;
+        alert.textContent = 'Agrega al menos un trabajo antes de enviar.';
+        return false;
+      },
+    },
+  );
+</script>
+
+<style>
+  h3 + p {
+    margin-top: 4px;
+  }
+
+  .paso {
+    position: relative;
+  }
+
+  .catalogo {
+    margin-top: 16px;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  summary {
+    overflow-wrap: anywhere;
+  }
+
+  .catalogo li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid var(--filete);
+  }
+
+  .catalogo li > :first-child {
+    flex: 1 1 15em;
+    min-width: 0;
+  }
+
+  b {
+    display: block;
+    font: 620 1.0625rem/1.25 var(--letra-dato);
+  }
+
+  small {
+    color: var(--texto);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  /* La cantidad y la unidad ceden si la letra es muy grande */
+  .cantidad {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 4.5rem) 48px minmax(0, 5.6rem);
+    align-items: center;
+    height: 48px;
+    font: 500 1.0625rem/1 var(--letra-dato);
+  }
+
+  .cantidad button,
+  .cantidad input {
+    height: 100%;
+    border: 1.5px solid #6f7679;
+    border-radius: 0;
+    background: #fff;
+    color: var(--grafito);
+    font: 620 1.1875rem/1 var(--letra-dato);
+    text-align: center;
+    appearance: textfield;
+  }
+
+  .cantidad input {
+    width: 100%;
+    margin: 0 -1px;
+    border-inline-width: 0;
+  }
+
+  .cantidad input::placeholder {
+    color: var(--texto);
+    opacity: 1;
+  }
+
+  .cantidad input::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  .cantidad button {
+    cursor: pointer;
+  }
+
+  .cantidad button:hover {
+    background: var(--grafito);
+    color: var(--crema);
+  }
+
+  .cantidad :focus-visible {
+    position: relative;
+    outline-offset: 0;
+  }
+
+  .cantidad span {
+    padding-left: 10px;
+    color: var(--texto);
+  }
+
+  .lista :global(ul) {
+    margin-top: 8px;
+    font: 500 1.0625rem/1.3 var(--letra-dato);
+  }
+
+  .lista :global(li) {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--filete);
+  }
+
+  .lista :global(button) {
+    min-height: 48px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 1rem/1.2 var(--letra-dato);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .anuncio {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .aviso {
+    color: #a3260b;
+    font-weight: 600;
+  }
+
+  .aviso:empty {
+    display: none;
+  }
+
+  .pedidos {
+    margin-top: 16px;
+  }
+
+  h4 {
+    font: 620 1.0625rem/1.3 var(--letra-dato);
+  }
+
+  .pedidos :global(li) {
+    margin-top: 4px;
+    color: var(--texto);
+  }
+</style>

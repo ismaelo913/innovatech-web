@@ -4,7 +4,11 @@ import { NAV_LINKS, SITE, WHATSAPP_URL } from '../../lib/constants';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 
 const path = Astro.url.pathname;
-const current = (href: string) => (path === href ? 'page' : undefined);
+// Dentro de una sección (/servicios/obra-gruesa) también se marca su enlace
+const current = (href: string) => {
+  if (path === href) return 'page';
+  return href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined;
+};
 // En la barra ancha el inicio es el logo.
 const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
 ---
@@ -115,7 +119,8 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
 
   .menu a:hover,
   .ancho a:hover,
-  a[aria-current] {
+  .menu a[aria-current],
+  .ancho a[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 2px;
   }

@@ -1,7 +1,6 @@
 ---
 title: Obra Gruesa
 description: Fundaciones, estructura, albañilería y hormigón armado. Equipos especializados para la etapa más crítica de tu proyecto.
-icon: hard-hat
 order: 2
 features:
   - Excavaciones y movimiento de tierra
@@ -25,7 +24,7 @@ La obra gruesa es donde se juega la calidad estructural. Nuestros maestros tiene
 
 ### Seguridad como prioridad
 
-En obra gruesa, la seguridad no es negociable. Todo nuestro personal trabaja con EPPs completos: casco, zapatos de seguridad, arnés cuando corresponde, guantes y lentes. Nuestros supervisores verifican el cumplimiento diario de las normas de seguridad.
+En obra gruesa, la seguridad no es negociable. Todo nuestro personal trabaja con EPP completo: casco, zapatos de seguridad, arnés cuando corresponde, guantes y lentes. Nuestros supervisores verifican el cumplimiento diario de las normas de seguridad.
 
 ### Coordinación con mandantes
 

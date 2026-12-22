@@ -6,14 +6,18 @@ const services = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    icon: z.string(),
-    image: z.string().optional(),
     order: z.number(),
     features: z.array(z.string()),
     // Descripción para Google (≤ ~155 caracteres) si `description`, que se
     // muestra en la página, es más larga.
     seoDescription: z.string().optional(),
   }),
+});
+
+// Una foto de src/assets/projects con su texto alternativo.
+const photo = z.object({
+  file: z.string(),
+  alt: z.string(),
 });
 
 const projects = defineCollection({
@@ -30,10 +34,15 @@ const projects = defineCollection({
       'montaje-electrico',
     ]),
     location: z.string().optional(),
-    area: z.string().optional(),
-    duration: z.string().optional(),
-    featured: z.boolean().default(false),
+    // Lo que falta confirmar del lugar. Se ve solo en las vistas previas.
+    pending: z.string().optional(),
     date: z.coerce.date(),
+    // Entre obras de la misma fecha, va antes la de número menor
+    order: z.number().default(0),
+    // La portada se recorta con forma de torre: `focus` dice qué parte se
+    // conserva, como `object-position` de CSS.
+    cover: photo.extend({ focus: z.string().optional() }),
+    photos: z.array(photo).min(1),
   }),
 });
 

@@ -33,17 +33,32 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 | --- | --- |
 | Teléfono, correo, WhatsApp, redes, menú y servicios | `src/lib/constants.ts` |
 | Colores, letras y botones | `src/styles/site.css` |
-| Encabezado, pie y botón de WhatsApp | `src/components/site/` |
+| Encabezado, pie, botón de WhatsApp, torres con fotos, lista de clientes y cierre de las páginas | `src/components/site/` |
 | Secciones de la portada | `src/components/home/` |
-| Proyectos, servicios y blog (texto) | `src/content/` |
-| Fotos de proyectos | `src/assets/projects/` |
+| Proyectos, servicios y blog | `src/content/`; qué datos lleva cada archivo, en `src/content.config.ts` |
+| Páginas de servicio por comuna | `src/lib/comunas.ts` |
+| Trabajos de «Estimación por trabajos» y comunas del cotizador | `src/components/cotizador/catalog.ts` |
+| Los 10 puntos del checklist | `src/lib/checklist.ts`, y después [rehacer el PDF](#el-pdf-del-checklist) |
+| Fotos de proyectos | `src/assets/projects/`; cuáles muestra cada obra y su portada, en el archivo de la obra en `src/content/projects/` |
+| Fotos de los servicios | `src/lib/servicePhotos.ts` |
 | Fotos de la portada (recortes de las anteriores) | `src/assets/home/` |
 | Logos de clientes | `src/assets/clientes/` |
 | Logo de Innovatech en SVG: completo o solo el símbolo, para fondo claro u oscuro | `src/assets/brand/` |
 | Testimonios | `docs/testimonios-como-agregar.md` |
 
-Las páginas interiores todavía usan el diseño anterior: sus estilos están en `src/styles/global.css`, y su encabezado y pie, en `src/components/layout/`.
-
 El panel `/keystatic` hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
 
 Los datos por confirmar se ven con un recuadro punteado al usar `npm run dev` y en las vistas previas. En el sitio publicado no aparecen.
+
+## El PDF del checklist
+
+`public/recursos/checklist-subcontratistas-innovatech.pdf` es la página del checklist impresa: al imprimirla sale sola la hoja, sin menú ni pie. Si cambias los puntos, rehazlo:
+
+1. Con `npm run dev` andando, abre http://localhost:4321/recursos/checklist-subcontratistas en Chrome.
+2. Imprimir, destino «Guardar como PDF», tamaño carta, con «Gráficos de fondo» marcado. Debe quedar en una sola hoja.
+3. Guárdalo encima del anterior, con el mismo nombre.
+4. La imagen de la hoja que se ve en la página es `src/assets/checklist-hoja.png`: reemplázala por una captura del PDF nuevo, de 850 × 1100 px.
+
+## Los formularios
+
+Contacto, Empresas y Cotizador llegan por correo con [EmailJS](https://www.emailjs.com), con los datos de `src/lib/emailjs.ts`. Si el correo falla, la persona ve un botón de WhatsApp con el mismo mensaje ya escrito. Lo común está en `src/components/forms/` y `src/lib/leadForm.ts`.

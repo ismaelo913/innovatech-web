@@ -1,0 +1,82 @@
+---
+// Solicitud de visita técnica: el formulario corto del cotizador.
+import { SERVICES } from '../../lib/constants';
+import Choices from '../forms/Choices.astro';
+import Field from '../forms/Field.astro';
+import LeadForm from '../forms/LeadForm.astro';
+import { COMUNAS } from './catalog';
+
+// El `id` permite llegar con el servicio elegido: /cotizador#obra-gruesa
+const services = SERVICES.map(({ slug, name, summary }) => ({ id: slug, value: name, label: name, text: summary }));
+---
+
+<LeadForm
+  id="visita"
+  source="cotizador_simple"
+  submit="Solicitar visita técnica"
+  note="Sin costo ni compromiso. Respondemos dentro de 24 horas hábiles. No pedimos anticipo hasta evaluar la obra en terreno contigo."
+  success={{
+    title: '¡Solicitud recibida!',
+    text: 'Te contactaremos dentro de 24 horas hábiles. Coordinaremos una visita técnica en terreno para evaluar tu proyecto y preparar la cotización real.',
+    again: 'Enviar otra cotización',
+  }}
+>
+  <Choices legend="1. ¿Qué tipo de trabajo necesitas?" name="service" options={services} required step />
+
+  <h3 class="paso">2. Detalles del proyecto</h3>
+  <Field form="visita" name="comuna" label="Comuna" type="select" options={COMUNAS} required />
+  <Field
+    form="visita"
+    name="description"
+    label="Descripción del proyecto"
+    type="textarea"
+    hint="Estado actual del espacio, alcance del trabajo, requerimientos especiales."
+  />
+  <Choices
+    legend="¿Cuándo quieres empezar?"
+    name="urgency"
+    options={['Flexible', '1–3 meses', 'Urgente'].map((value) => ({ value, label: value }))}
+    checked="Flexible"
+  />
+
+  <h3 class="paso">3. Datos de contacto</h3>
+  <Field form="visita" name="name" label="Nombre completo" autocomplete="name" required />
+  <div class="par">
+    <Field form="visita" name="phone" label="Teléfono" type="tel" autocomplete="tel" required />
+    <Field form="visita" name="email" label="Correo" type="email" autocomplete="email" required />
+  </div>
+  <Choices
+    legend="Prefiero contacto por"
+    name="contact_preference"
+    options={[
+      { value: 'whatsapp', label: 'WhatsApp' },
+      { value: 'llamada', label: 'Llamada' },
+      { value: 'email', label: 'Correo' },
+    ]}
+    checked="whatsapp"
+  />
+</LeadForm>
+
+<script>
+  import { setUpLeadForm } from '../../lib/leadForm';
+
+  setUpLeadForm('visita', ({ name, phone, email, service, comuna, urgency, contact_preference, description }) => {
+    const text = description || 'Sin descripción';
+    return {
+      email: {
+        name,
+        phone,
+        email,
+        service,
+        message: `Servicio: ${service}\nComuna: ${comuna}\nUrgencia: ${urgency}\nContactar por: ${contact_preference}\n\nDescripción:\n${text}`,
+      },
+      whatsapp: `Hola Innovatech, solicito una visita técnica.\n\n👤 ${name}\n📱 ${phone}\n📧 ${email}\n\n🔧 Servicio: ${service}\n📍 Comuna: ${comuna}\n⏰ Urgencia: ${urgency}\n✉️ Contactar por: ${contact_preference}\n\n📝 Descripción:\n${text}`,
+    };
+  });
+</script>
+
+<style>
+  .paso {
+    margin-top: 16px;
+  }
+</style>

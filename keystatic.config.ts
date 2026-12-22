@@ -67,7 +67,6 @@ export default config({
         }),
         location: fields.text({ label: 'Ubicación', validation: { isRequired: false } }),
         date: fields.date({ label: 'Fecha de ejecución' }),
-        featured: fields.checkbox({ label: 'Proyecto destacado', defaultValue: false }),
         content: fields.markdoc({ label: 'Descripción del proyecto' }),
       },
     }),

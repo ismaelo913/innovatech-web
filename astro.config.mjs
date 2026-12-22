@@ -1,17 +1,17 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import keystatic from '@keystatic/astro';
+import { rehypeTogether } from './src/lib/together.mjs';
 
 /**
  * Fuentes servidas desde el propio dominio, con `font-display: swap`. De dónde
  * sale cada archivo y con qué licencia: src/assets/fonts/README.txt.
  * @param {string} name
  * @param {`--${string}`} cssVariable
- * @param {string[]} fallbacks
+ * @param {string[]} fallbacks La primera, `Reserva …`, está en src/styles/site.css
  * @param {Array<{ file: string, weight: number, style?: 'normal' | 'italic' }>} files
  */
 function localFont(name, cssVariable, fallbacks, files) {
@@ -20,6 +20,7 @@ function localFont(name, cssVariable, fallbacks, files) {
     name,
     cssVariable,
     fallbacks,
+    optimizedFallbacks: false,
     options: {
       variants: /** @type {[any, ...any[]]} */ (
         files.map(({ file, weight, style = 'normal' }) => ({
@@ -32,9 +33,6 @@ function localFont(name, cssVariable, fallbacks, files) {
   };
 }
 
-/** Diseño anterior: un archivo variable que cubre todos los pesos. @param {string} file @param {number[]} weights */
-const variable = (file, weights) => weights.map((weight) => ({ file, weight }));
-
 // https://astro.build/config
 export default defineConfig({
   site: 'https://innovatechconstrucciones.cl',
@@ -44,7 +42,7 @@ export default defineConfig({
   // reportaba como duplicadas / alternativas con canónica.
   trailingSlash: 'never',
   // CSS incrustado en cada página: el navegador no espera una petición aparte
-  // para el primer pintado (~14 KB gzip; Lighthouse estimaba ~200 ms en móvil).
+  // para el primer pintado.
   build: {
     inlineStylesheets: 'always',
   },
@@ -55,31 +53,25 @@ export default defineConfig({
     '/index-b': '/',
   },
   fonts: [
-    // Diseño nuevo: Saira en títulos (cursiva, como la letra del logo) y datos;
-    // Archivo en el texto corrido.
-    localFont('Saira', '--font-saira', ['sans-serif'], [
+    // Saira en títulos (cursiva, como la letra del logo) y datos; Archivo en el
+    // texto corrido.
+    localFont('Saira', '--font-saira', ['Reserva Saira', 'sans-serif'], [
       { file: 'saira-titulos.woff2', weight: 640, style: 'italic' },
       { file: 'saira-500.woff2', weight: 500 },
       { file: 'saira-620.woff2', weight: 620 },
     ]),
-    localFont('Archivo', '--font-archivo', ['sans-serif'], [
+    localFont('Archivo', '--font-archivo', ['Reserva Archivo', 'sans-serif'], [
       { file: 'archivo-400.woff2', weight: 400 },
       { file: 'archivo-600.woff2', weight: 600 },
     ]),
-    // Diseño anterior: se van cuando las páginas interiores cambien.
-    localFont('Inter', '--font-inter', ['sans-serif'], variable('inter-latin.woff2', [400, 500, 600, 700, 800])),
-    localFont('Big Shoulders Display', '--font-big-shoulders', ['sans-serif'], variable('big-shoulders-display-latin.woff2', [700, 800, 900])),
-    localFont('Big Shoulders Stencil Display', '--font-big-shoulders-stencil', ['monospace'], variable('big-shoulders-stencil-display-latin.woff2', [700, 900])),
-    localFont('JetBrains Mono', '--font-jetbrains-mono', ['monospace'], variable('jetbrains-mono-latin.woff2', [500, 700])),
   ],
+  markdown: {
+    rehypePlugins: [rehypeTogether],
+  },
   adapter: vercel(),
-  integrations: [
-    react(),
-    sitemap(),
-    keystatic(),
-  ],
+  // React es solo para el panel /keystatic: el sitio no lo usa.
+  integrations: [react(), sitemap(), keystatic()],
   vite: {
-    plugins: [tailwindcss()],
     // Sin esto, con `npm run dev` no se activan los formularios ni /keystatic:
     // Vite se detiene en un módulo virtual de Keystatic al preparar React.
     optimizeDeps: { exclude: ['@keystatic/astro/internal/keystatic-api.js'] },

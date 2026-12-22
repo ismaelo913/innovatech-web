@@ -1,0 +1,8 @@
+---
+// El correo de contacto. Si no cabe en una línea, se corta después de la arroba.
+import { SITE } from '../../lib/constants';
+
+const [mailbox, domain] = SITE.email.split('@');
+---
+
+{mailbox}@<wbr />{domain}

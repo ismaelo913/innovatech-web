@@ -11,7 +11,13 @@ import inproco from '../../assets/clientes/inproco.png';
 import mipss from '../../assets/clientes/mipss.png';
 import schneider from '../../assets/clientes/schneider.png';
 import sonepar from '../../assets/clientes/sonepar.png';
-import Photo from '../site/Photo.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
 
 // El ancho de cada logo se ajustó a ojo para que todos pesen lo mismo.
 const clients = [
@@ -30,10 +36,7 @@ const clients = [
 
 <section aria-labelledby="clientes">
   <h2 id="clientes">Empresas para las que hemos trabajado</h2>
-  <p>
-    Hemos ejecutado y supervisado obra para minería, distribuidoras eléctricas, constructoras e inmobiliarias en
-    Santiago y regiones.
-  </p>
+  <p>{text}</p>
   <ul role="list">
     {
       clients.map(({ name, logo, width }) => (

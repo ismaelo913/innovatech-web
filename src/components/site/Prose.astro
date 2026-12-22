@@ -1,0 +1,132 @@
+---
+// Texto largo escrito en Markdown: servicios, obras y artículos.
+---
+
+<div class="prosa"><slot /></div>
+
+<style>
+  .prosa {
+    max-width: 35em;
+  }
+
+  .prosa :global(> * + *) {
+    margin-top: 1em;
+  }
+
+  .prosa :global(h2) {
+    margin-top: 1.5em;
+    font-size: min(1.875rem, calc((100vw - 36px) / 9));
+    line-height: 1.08;
+  }
+
+  .prosa :global(h3) {
+    margin-top: 1.7em;
+  }
+
+  .prosa :global(h2 + *),
+  .prosa :global(h3 + *) {
+    margin-top: 0.6em;
+  }
+
+  .prosa :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .prosa :global(:is(p, li, td)) {
+    color: var(--texto);
+  }
+
+  .prosa :global(strong) {
+    color: var(--grafito);
+    font-weight: 600;
+  }
+
+  .prosa :global(a) {
+    color: var(--grafito);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .prosa :global(a:hover) {
+    text-decoration-thickness: 4px;
+  }
+
+  /* Viñeta: un tramo corto de línea, como las derivaciones del cable */
+  .prosa :global(li) {
+    position: relative;
+    padding-left: 1.5em;
+  }
+
+  .prosa :global(ul > li)::before {
+    content: '';
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 0.8em;
+    height: 2px;
+    background: var(--grafito);
+  }
+
+  .prosa :global(li + li) {
+    margin-top: 0.5em;
+  }
+
+  .prosa :global(ol) {
+    list-style: none;
+    counter-reset: paso;
+  }
+
+  .prosa :global(ol > li) {
+    padding-left: 1.9em;
+    counter-increment: paso;
+  }
+
+  .prosa :global(ol > li)::before {
+    content: counter(paso) '.';
+    position: absolute;
+    left: 0;
+    color: var(--grafito);
+    font: 620 1em/1.45 var(--letra-dato);
+  }
+
+  .prosa :global(hr) {
+    margin-top: 2.2em;
+    border: 0;
+    border-top: 1px solid var(--filete);
+  }
+
+  .prosa :global(hr + *) {
+    margin-top: 1.4em;
+  }
+
+  .prosa :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    border-bottom: 1px solid var(--filete);
+    font: 500 1rem/1.3 var(--letra-dato);
+  }
+
+  .prosa :global(:is(th, td)) {
+    padding: 10px 12px 10px 0;
+    border-top: 1px solid var(--filete);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prosa :global(th) {
+    border-top: 0;
+    font-weight: 620;
+  }
+
+  .prosa :global(td:last-child) {
+    padding-right: 0;
+    color: var(--grafito);
+    font-weight: 620;
+  }
+
+  @media (min-width: 760px) {
+    .prosa :global(h2) {
+      font-size: max(1.875rem, calc(38 * var(--u)));
+    }
+  }
+</style>

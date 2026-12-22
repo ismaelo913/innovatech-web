@@ -39,7 +39,7 @@ export const COMUNA_LANDINGS: ComunaLanding[] = [
     description:
       'Montaje eléctrico en Cerrillos: tableros, canalización y baja tensión para bodegas, talleres y proyectos inmobiliarios. Presupuesto por escrito.',
     context:
-      'Cerrillos es uno de los polos industriales históricos de Santiago poniente, con bodegas, talleres y plantas de proceso que conviven con proyectos inmobiliarios nuevos en el ex-aeródromo. La demanda eléctrica va desde habilitaciones industriales hasta instalaciones para edificios en construcción.',
+      'Cerrillos es uno de los polos industriales históricos de Santiago poniente, con bodegas, talleres y plantas de proceso que conviven con proyectos inmobiliarios nuevos en el exaeródromo. La demanda eléctrica va desde habilitaciones industriales hasta instalaciones para edificios en construcción.',
     projectTypes: [
       'Montaje de tableros eléctricos en bodegas y talleres industriales',
       'Canalización y bandejas portacables en naves de proceso',
@@ -89,12 +89,6 @@ export const COMUNA_LANDINGS: ComunaLanding[] = [
     ],
   },
 ];
-
-export function findComunaLanding(serviceSlug: string, comunaSlug: string) {
-  return COMUNA_LANDINGS.find(
-    (l) => l.serviceSlug === serviceSlug && l.comunaSlug === comunaSlug,
-  );
-}
 
 /** Landings de un servicio, para enlazarlas desde su página. */
 export function comunaLandingsFor(serviceSlug: string) {

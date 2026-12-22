@@ -1,5 +1,5 @@
 ---
-// Layout del diseño nuevo: encabezado, contenido, pie y botón de WhatsApp.
+// Todas las páginas: encabezado, contenido, pie y botón de WhatsApp.
 import { Font } from 'astro:assets';
 import Analytics from '@vercel/analytics/astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
@@ -19,18 +19,15 @@ const { cable, ...head } = Astro.props;
 <!doctype html>
 <html lang="es-CL">
   <head>
-    <SiteHead
-      themeColor="#23272a"
-      ogImage="/images/og-innovatech.jpg"
-      ogImageAlt="Innovatech: obra eléctrica y construcción sin el riesgo de siempre"
-      {...head}
-    />
-    <!-- Se precargan solo las letras que se ven al abrir la página. -->
+    <SiteHead {...head} />
+    <!-- Se precargan solo las letras que se ven al abrir la página. En los
+         artículos, también la del índice. -->
     <Font
       cssVariable="--font-saira"
       preload={[
         { weight: 640, style: 'italic' },
         { weight: 620, style: 'normal' },
+        ...(head.article ? [{ weight: 500, style: 'normal' } as const] : []),
       ]}
     />
     <Font cssVariable="--font-archivo" preload={[{ weight: 400 }]} />

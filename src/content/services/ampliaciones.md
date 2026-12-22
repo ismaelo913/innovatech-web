@@ -1,7 +1,6 @@
 ---
 title: Ampliaciones
 description: Segundos pisos, extensiones y nuevas áreas construidas. Amplía tu espacio sin perder lo que ya tienes.
-icon: expand
 order: 4
 features:
   - Segundos pisos en estructura metálica o madera

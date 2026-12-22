@@ -1,21 +1,28 @@
 ---
-// Las tres torres del logo como ventanas a tres obras. Las medidas se tomaron
-// sobre el logo original (dibujo de 161,2 × 186 unidades), así que techos,
-// alturas y traslapes son los de la marca.
+// Fotos de obra con la forma de las torres del logo. Las medidas se tomaron
+// sobre el logo original (dibujo de 161,2 × 186 unidades): techos, alturas y
+// traslapes son los de la marca. Con tres fotos, la silueta es la del logo; con
+// una o dos, las torres se ensanchan para que la foto se vea, pero el techo
+// mantiene su inclinación.
 import type { ImageMetadata } from 'astro';
-import cmp from '../../assets/home/torre-cmp.jpg';
-import tableros from '../../assets/home/torre-tableros.jpg';
-import techumbre from '../../assets/home/torre-techumbre.jpg';
-import Photo from '../site/Photo.astro';
+import Photo from './Photo.astro';
 
-const WIDTH = 161.2;
-const HEIGHT = 186;
-/** Borde crema que separa una torre de la otra. */
-const GAP = 1.5;
-
-interface Tower {
+export interface TowerPhoto {
   photo: ImageMetadata;
   alt: string;
+  /** Parte de la foto que se conserva al recortar, como `object-position`. */
+  focus?: string;
+}
+
+interface Props {
+  /** De una a tres. La primera es la torre principal. */
+  photos: TowerPhoto[];
+  /** Alto del dibujo en pantalla, en vw, para elegir el tamaño del archivo. */
+  height: { phone: number; desktop: number };
+  widths: number[];
+}
+
+interface Shape {
   /** Lados, cumbre [x, y] y alturas donde el techo toca cada lado. */
   left: number;
   right: number;
@@ -23,33 +30,27 @@ interface Tower {
   eaves: [number, number];
 }
 
-// En orden de dibujo: la central queda detrás de las otras dos.
-const towers: Tower[] = [
-  {
-    photo: cmp,
-    alt: 'Montaje de un equipo eléctrico para CMP en la Región de Atacama',
-    left: 47.3,
-    right: 116.5,
-    peak: [81.2, 0],
-    eaves: [24.3, 23],
-  },
-  {
-    photo: techumbre,
-    alt: 'Estructura metálica de una techumbre en construcción',
-    left: 0,
-    right: 66,
-    peak: [35.8, 63],
-    eaves: [88, 82.4],
-  },
-  {
-    photo: tableros,
-    alt: 'Fila de tableros eléctricos con sus mandos y luces indicadoras',
-    left: 98,
-    right: 161.2,
-    peak: [127, 43.6],
-    eaves: [64.4, 65.8],
-  },
-];
+const HEIGHT = 186;
+/** Borde crema que separa una torre de la otra. */
+const GAP = 1.5;
+
+// En orden de dibujo: la principal queda detrás de las otras.
+const layouts: Record<number, Shape[]> = {
+  1: [{ left: 0, right: 124, peak: [60.8, 0], eaves: [43.6, 41.2] }],
+  2: [
+    { left: 0, right: 99, peak: [48.5, 0], eaves: [34.8, 32.9] },
+    { left: 87, right: 161.2, peak: [121.2, 58], eaves: [82.5, 84.1] },
+  ],
+  3: [
+    { left: 47.3, right: 116.5, peak: [81.2, 0], eaves: [24.3, 23] },
+    { left: 0, right: 66, peak: [35.8, 63], eaves: [88, 82.4] },
+    { left: 98, right: 161.2, peak: [127, 43.6], eaves: [64.4, 65.8] },
+  ],
+};
+
+const { photos, height, widths } = Astro.props;
+const layout = layouts[photos.length];
+const WIDTH = Math.max(...layout.map(({ right }) => right));
 
 const pct = (part: number, total: number) => `${((part / total) * 100).toFixed(3)}%`;
 
@@ -58,7 +59,8 @@ function outline(box: { x: number; y: number; w: number; h: number }, points: [n
   return `polygon(${points.map(([x, y]) => `${pct(x - box.x, box.w)} ${pct(y - box.y, box.h)}`).join(',')})`;
 }
 
-const shapes = towers.map(({ photo, alt, left, right, peak: [px, py], eaves: [ly, ry] }) => {
+const shapes = photos.map((photo, i) => {
+  const { left, right, peak: [px, py], eaves: [ly, ry] } = layout[i];
   const inner = { x: left, y: py, w: right - left, h: HEIGHT - py };
 
   // El borde es el mismo contorno corrido GAP unidades hacia afuera.
@@ -70,9 +72,12 @@ const shapes = towers.map(({ photo, alt, left, right, peak: [px, py], eaves: [ly
   const outerPy = py + slopeL * (outerPx - px) - liftL;
   const outer = { x: left - GAP, y: outerPy, w: inner.w + 2 * GAP, h: HEIGHT - outerPy };
 
+  // La foto llena la torre a lo alto: si es apaisada, sobra a los lados.
+  const width = Math.max(inner.w, (inner.h * photo.photo.width) / photo.photo.height) / HEIGHT;
+
   return {
-    photo,
-    alt,
+    ...photo,
+    sizes: `(min-width: 760px) ${(width * height.desktop).toFixed(1)}vw, ${(width * height.phone).toFixed(1)}vw`,
     frame: [
       `left:${pct(outer.x, WIDTH)}`,
       `top:${pct(outer.y, HEIGHT)}`,
@@ -103,10 +108,10 @@ const shapes = towers.map(({ photo, alt, left, right, peak: [px, py], eaves: [ly
 });
 ---
 
-<div class="torres">
-  {shapes.map(({ photo, alt, frame, window }) => (
+<div class="torres" style={`aspect-ratio:${WIDTH} / ${HEIGHT}`}>
+  {shapes.map(({ photo, alt, focus, sizes, frame, window }) => (
     <div style={frame}>
-      <Photo src={photo} alt={alt} widths={[220, 344]} sizes="(min-width: 77.5em) 14.5vw, (min-width: 760px) 17.9vw, 31vw" priority style={window} />
+      <Photo src={photo} alt={alt} widths={widths} sizes={sizes} priority style={`${window}${focus ? `;--foco:${focus}` : ''}`} />
     </div>
   ))}
 </div>
@@ -114,7 +119,6 @@ const shapes = towers.map(({ photo, alt, left, right, peak: [px, py], eaves: [ly
 <style>
   .torres {
     position: relative;
-    aspect-ratio: 161.2 / 186;
   }
 
   .torres div {
@@ -130,7 +134,7 @@ const shapes = towers.map(({ photo, alt, left, right, peak: [px, py], eaves: [ly
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 0;
+    object-position: var(--foco, 50% 0);
   }
 
   @media print {

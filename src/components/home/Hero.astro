@@ -1,13 +1,22 @@
 ---
+import cmp from '../../assets/home/torre-cmp.jpg';
+import tableros from '../../assets/home/torre-tableros.jpg';
+import techumbre from '../../assets/home/torre-techumbre.jpg';
 import { WHATSAPP_URL } from '../../lib/constants';
+import Towers from '../site/Towers.astro';
 import WhatsAppIcon from '../site/WhatsAppIcon.astro';
-import Towers from './Towers.astro';
 
 const promises = [
   'Precio por escrito antes de empezar',
   'Supervisor presente todos los días',
   'Sin anticipo exagerado',
   'Terminamos lo que empezamos',
+];
+
+const photos = [
+  { photo: cmp, alt: 'Montaje de un equipo eléctrico para CMP en la Región de Atacama' },
+  { photo: techumbre, alt: 'Estructura metálica de una techumbre en construcción' },
+  { photo: tableros, alt: 'Fila de tableros eléctricos con sus mandos y luces indicadoras' },
 ];
 ---
 
@@ -25,7 +34,7 @@ const promises = [
         {promises.map((promise) => <li>{promise}</li>)}
       </ul>
     </div>
-    <Towers />
+    <Towers photos={photos} widths={[220, 344]} height={{ phone: 83, desktop: 39 }} />
     <a
       class="btn"
       href={WHATSAPP_URL}

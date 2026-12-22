@@ -1,6 +1,7 @@
 ---
 import logo from '../../assets/brand/logo-on-dark.svg';
-import { NAV_LINKS, SERVICES, SITE } from '../../lib/constants';
+import { NAV_LINKS, PHONE_URL, SERVICES, SITE } from '../../lib/constants';
+import EmailAddress from './EmailAddress.astro';
 
 interface Props {
   /** En el teléfono, el cable de la página sigue por el pie hasta la barra de WhatsApp. */
@@ -9,8 +10,6 @@ interface Props {
 
 const { cable = false } = Astro.props;
 const year = new Date().getFullYear();
-// Si el correo no cabe en una línea, se corta después de la arroba.
-const [mailbox, domain] = SITE.email.split('@');
 ---
 
 <footer class:list={['oscuro', { tronco: cable }]}>
@@ -25,6 +24,7 @@ const [mailbox, domain] = SITE.email.split('@');
     <h2 id="pie-paginas">Páginas</h2>
     <ul>
       {NAV_LINKS.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+      <li><a href="/recursos/checklist-subcontratistas">Checklist</a></li>
     </ul>
   </nav>
   <nav aria-labelledby="pie-servicios">
@@ -37,8 +37,8 @@ const [mailbox, domain] = SITE.email.split('@');
     <h2>Contacto</h2>
     <ul role="list">
       <li>{SITE.address}</li>
-      <li><a href={`tel:${SITE.phone.replaceAll(' ', '')}`}>{SITE.phone}</a></li>
-      <li><a href={`mailto:${SITE.email}`}>{mailbox}@<wbr />{domain}</a></li>
+      <li><a href={PHONE_URL}>{SITE.phone}</a></li>
+      <li><a href={`mailto:${SITE.email}`}><EmailAddress /></a></li>
       <li><a href={SITE.socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
       <li><a href={SITE.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
     </ul>

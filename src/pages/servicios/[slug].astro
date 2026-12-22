@@ -1,26 +1,173 @@
 ---
-import ServiceLayout from '../../layouts/ServiceLayout.astro';
 import { getCollection, render } from 'astro:content';
+import ProjectGrid from '../../components/projects/ProjectGrid.astro';
+import ServiceList from '../../components/services/ServiceList.astro';
+import Closing from '../../components/site/Closing.astro';
+import PageHeader from '../../components/site/PageHeader.astro';
+import Prose from '../../components/site/Prose.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { comunaLandingsFor, SERVICE_PROJECT_CATEGORY } from '../../lib/comunas';
+import { SERVICES, SITE } from '../../lib/constants';
+import { allProjects } from '../../lib/projects';
+import { servicePhotos } from '../../lib/servicePhotos';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
-  return services.map((service) => ({
-    params: { slug: service.id },
-    props: { service },
-  }));
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
 }
 
 const { service } = Astro.props;
 const { Content } = await render(service);
+const { title, description, seoDescription, features } = service.data;
+const slug = service.id;
+const name = SERVICES.find((s) => s.slug === slug)?.name ?? title;
+
+const comunas = comunaLandingsFor(slug);
+const projects = (await allProjects()).filter(({ data }) => data.category === SERVICE_PROJECT_CATEGORY[slug]);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: title,
+  description,
+  serviceType: title,
+  provider: { '@type': 'LocalBusiness', name: SITE.fullName, url: SITE.url },
+  areaServed: {
+    '@type': 'City',
+    name: 'Santiago',
+    containedInPlace: { '@type': 'State', name: 'Región Metropolitana' },
+  },
+  url: new URL(`/servicios/${slug}`, SITE.url).href,
+};
 ---
 
-<ServiceLayout
-  title={service.data.title}
-  description={service.data.description}
-  seoDescription={service.data.seoDescription}
-  icon={service.data.icon}
-  features={service.data.features}
-  slug={service.id}
->
-  <Content />
-</ServiceLayout>
+<SiteLayout title={title} description={seoDescription ?? description} schema={schema} cable>
+  <PageHeader
+    crumbs={[{ label: 'Inicio', href: '/' }, { label: 'Servicios', href: '/servicios' }, { label: name }]}
+    title={name}
+    lead={description}
+    {...servicePhotos(slug)}
+    action={{ label: 'Cotizar este servicio', href: `/cotizador#${slug}` }}
+  />
+
+  <section class="seccion oscuro" aria-labelledby="incluye">
+    <h2 id="incluye">Qué incluye</h2>
+    <ul class="filas dos" role="list">
+      {features.map((feature) => <li>{feature}</li>)}
+    </ul>
+  </section>
+
+  <section class="detalle">
+    <Prose><Content /></Prose>
+  </section>
+
+  {
+    projects.length > 0 && (
+      <section class="obras" aria-labelledby="obras">
+        <h2 id="obras">Obras donde hemos trabajado</h2>
+        <ProjectGrid projects={projects} width={29} />
+      </section>
+    )
+  }
+
+  {
+    comunas.length > 0 && (
+      <section class="seccion" aria-labelledby="comunas">
+        <div>
+          <h2 id="comunas">{name} en tu comuna</h2>
+          <p class="nota">Trabajamos en toda la Región Metropolitana. Revisa lo que ejecutamos en estas comunas:</p>
+        </div>
+        <ul class="filas" role="list">
+          {comunas.map(({ comuna, comunaSlug, projectTypes }) => (
+            <li class="tocable">
+              <h3>
+                <a href={`/servicios/${slug}/${comunaSlug}`}>
+                  {name} en {comuna}
+                </a>
+              </h3>
+              <p>{projectTypes[0]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="seccion" aria-labelledby="otros">
+    <h2 id="otros">Otros servicios</h2>
+    <ServiceList except={slug} />
+  </section>
+
+  <Closing
+    title="¿Te interesa este servicio?"
+    text="Cuéntanos sobre tu proyecto y te orientamos sin compromiso."
+    form={`/cotizador#${slug}`}
+  />
+</SiteLayout>
+
+<style>
+  #incluye + ul {
+    font: 620 1.125rem/1.3 var(--letra-dato);
+  }
+
+  .nota {
+    margin-top: 12px;
+  }
+
+  .detalle {
+    padding: 60px var(--margen) 0;
+  }
+
+  .obras {
+    padding: 64px var(--margen) 0;
+  }
+
+  .obras h2 {
+    margin-bottom: 24px;
+  }
+
+  @media (min-width: 760px) {
+    #incluye + ul {
+      font-size: 1.25rem;
+    }
+
+    .nota {
+      margin-top: calc(18 * var(--u));
+    }
+
+    /* El título del texto va a la izquierda, como en las demás secciones */
+    .detalle {
+      padding-top: calc(110 * var(--u));
+    }
+
+    .detalle :global(.prosa) {
+      display: grid;
+      grid-template-columns: calc(477 * var(--u)) minmax(0, 35em);
+      column-gap: calc(64 * var(--u));
+      max-width: none;
+    }
+
+    .detalle :global(.prosa > *) {
+      grid-column: 2;
+    }
+
+    .detalle :global(.prosa > h2) {
+      grid-row: 1 / span 40;
+      grid-column: 1;
+      font-size: min(max(2.25rem, calc(54 * var(--u))), calc(72 * var(--u)));
+      line-height: 1.02;
+    }
+
+    .detalle :global(.prosa > h2 + *) {
+      margin-top: 0;
+    }
+
+    .obras {
+      padding-top: calc(120 * var(--u));
+    }
+
+    .obras h2 {
+      margin-bottom: calc(44 * var(--u));
+    }
+  }
+</style>

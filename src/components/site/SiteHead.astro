@@ -1,8 +1,6 @@
 ---
-// Contenido común del <head>: título y descripción, redes sociales, íconos,
-// medición y datos estructurados. Lo usan los dos layouts, el nuevo
-// (SiteLayout) y el anterior (BaseLayout), para que nada se duplique mientras
-// las páginas pasan al diseño nuevo. Las fuentes las carga cada layout.
+// Contenido del <head>: título y descripción, redes sociales, íconos, medición
+// y datos estructurados. Las fuentes las carga el layout.
 import { SERVICES, SITE } from '../../lib/constants';
 
 export interface Props {
@@ -16,18 +14,15 @@ export interface Props {
   schema?: Record<string, unknown>;
   /** Artículos del blog: se comparten como og:type "article" con su fecha. */
   article?: { publishedTime: Date };
-  /** Color de la barra del navegador en el teléfono. */
-  themeColor?: string;
 }
 
 const {
   title = SITE.name,
   description = SITE.description,
-  ogImage = '/images/og-default.jpg',
-  ogImageAlt = SITE.fullName,
+  ogImage = '/images/og-innovatech.jpg',
+  ogImageAlt = 'Innovatech: obra eléctrica y construcción sin el riesgo de siempre',
   schema,
   article,
-  themeColor = '#e8730c',
 } = Astro.props;
 
 const pageTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
@@ -103,7 +98,7 @@ const business = {
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=4" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" sizes="any" />
 <link rel="apple-touch-icon" href="/favicon-192.png?v=4" />
-<meta name="theme-color" content={themeColor} />
+<meta name="theme-color" content="#23272a" />
 
 <!-- Microsoft Clarity: se carga cuando la página ya terminó de cargar, para que
      no compita con el contenido. La cola `clarity(...)` existe desde el inicio,

@@ -1,0 +1,153 @@
+---
+// Formulario de contacto o cotización. Se envía por correo (EmailJS) y, si eso
+// falla, ofrece mandar lo mismo por WhatsApp. Cada página arma su mensaje con
+// setUpLeadForm(), de lib/leadForm.ts. Sin JavaScript, abre el correo de quien
+// escribe con los datos puestos.
+import { PHONE_URL, SITE, WHATSAPP_URL } from '../../lib/constants';
+import EmailAddress from '../site/EmailAddress.astro';
+import WhatsAppIcon from '../site/WhatsAppIcon.astro';
+
+interface Props {
+  id: string;
+  /** Nombre del formulario en la medición de contactos. */
+  source: string;
+  submit: string;
+  note: string;
+  success: { title: string; text: string; again?: string };
+}
+
+const { id, source, submit, note, success } = Astro.props;
+---
+
+<div class="envio">
+  <form
+    id={id}
+    data-source={source}
+    action={`mailto:${SITE.email}`}
+    method="post"
+    enctype="text/plain"
+    aria-label={submit}
+  >
+    <!-- Trampa para programas de spam: una persona no la ve -->
+    <div hidden>
+      <label>No completar <input name="_honey" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <slot />
+    <div class="fin">
+      <p class="nota">{note}</p>
+      <button class="btn enviar" type="submit">{submit}</button>
+    </div>
+    <div class="respaldo" tabindex="-1" hidden>
+      <h3>Falta un paso: envíanos el mensaje por WhatsApp</h3>
+      <p>No pudimos enviar el formulario por correo. Tu mensaje ya va escrito: abre WhatsApp y toca Enviar.</p>
+      <p>
+        ¿Prefieres otra vía? Llámanos al <a href={PHONE_URL}>{SITE.phone.replaceAll(' ', '\u00a0')}</a> o escríbenos a{' '}
+        <a href={`mailto:${SITE.email}`}><EmailAddress /></a>.
+      </p>
+      <a
+        class="btn"
+        href={WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-lead-source={`${source}_whatsapp`}
+      >
+        <WhatsAppIcon />Abrir WhatsApp y enviar
+      </a>
+    </div>
+  </form>
+  <div class="listo" tabindex="-1" hidden>
+    <h3>{success.title}</h3>
+    <p>{success.text}</p>
+    <slot name="success" />
+    {success.again && <button type="button">{success.again}</button>}
+  </div>
+</div>
+
+<style>
+  form {
+    display: grid;
+    gap: 22px;
+  }
+
+  /* Datos cortos: en computador van de a dos por fila */
+  form :global(.par) {
+    display: grid;
+    gap: inherit;
+  }
+
+  .nota {
+    font-size: 1rem;
+  }
+
+  .btn {
+    width: 100%;
+    margin-top: 16px;
+    cursor: pointer;
+  }
+
+  .enviar[aria-disabled] {
+    cursor: progress;
+  }
+
+  .respaldo,
+  .listo {
+    border-top: 1px solid var(--filete);
+  }
+
+  .respaldo {
+    padding-top: 18px;
+  }
+
+  .listo {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  .respaldo a:not(.btn) {
+    overflow-wrap: anywhere;
+  }
+
+  :is(.respaldo, .listo):focus {
+    outline: none;
+  }
+
+  h3 {
+    font-size: 1.625rem;
+  }
+
+  h3 + p,
+  p + p {
+    margin-top: 8px;
+  }
+
+  .listo button {
+    min-height: 48px;
+    margin-top: 10px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 1.0625rem/1.4 var(--letra-dato);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+    cursor: pointer;
+  }
+
+  @media (min-width: 760px) {
+    form {
+      gap: 28px;
+    }
+
+    .btn {
+      width: 326px;
+      max-width: 100%;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    form :global(.par) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+  }
+</style>

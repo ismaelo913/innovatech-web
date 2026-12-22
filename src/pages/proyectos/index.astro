@@ -1,76 +1,55 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Container from '../../components/ui/Container.astro';
-import SectionHeading from '../../components/ui/SectionHeading.astro';
-import ProjectFilter from '../../components/projects/ProjectFilter.tsx';
-import CTASection from '../../components/home/CTASection.astro';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
-import { getCollection } from 'astro:content';
-import { responsivePhoto } from '../../lib/projectPhotos';
+import ProjectGrid from '../../components/projects/ProjectGrid.astro';
+import Closing from '../../components/site/Closing.astro';
+import PageHeader from '../../components/site/PageHeader.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { allProjects, CATEGORY_LABELS } from '../../lib/projects';
 
-const rawProjects = (await getCollection('projects')).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
-
-// Portada de cada proyecto (archivos en src/assets/projects)
-const projectImages: Record<string, string> = {
-  'condominio-colina':              'colina-1.jpeg',
-  'condominio-las-condes':          'las-condes-1.jpeg',
-  'techumbre-terminaciones':        'techumbre-1.jpeg',
-  'mina-cmp-copiapo':               'mina-cmp-1.jpeg',
-  'tableros-electricos-armados':    'tableros-1.jpeg',
-  'montaje-electrico-industrial':   'montaje-electrico-1.jpeg',
-};
-
-const categoryLabels: Record<string, string> = {
-  'remodelacion-residencial': 'Remodelación Residencial',
-  'remodelacion-comercial':   'Remodelación Comercial',
-  'obra-gruesa':              'Obra Gruesa',
-  'terminaciones':            'Terminaciones',
-  'ampliacion':               'Ampliación',
-  'montaje-electrico':        'Montaje Eléctrico',
-};
-
-// Serialize projects for the React island
-const projects = await Promise.all(rawProjects.map(async (p) => ({
-  id: p.id,
-  title: p.data.title,
-  category: p.data.category,
-  location: p.data.location || undefined,
-  image: await responsivePhoto(projectImages[p.id] || 'colina-1.jpeg', [400, 800]),
-})));
+// Una sección por categoría; las que todavía no tienen obras no aparecen.
+const projects = await allProjects();
+const groups = Object.entries(CATEGORY_LABELS)
+  .map(([category, label]) => ({ category, label, projects: projects.filter(({ data }) => data.category === category) }))
+  .filter((group) => group.projects.length > 0);
 ---
 
-<BaseLayout
+<SiteLayout
   title="Proyectos"
-  description="Proyectos de construcción ejecutados por Innovatech en Santiago. Calidad que se ve, seguridad que se siente."
-  fonts={['display']}
+  description="Proyectos de construcción ejecutados por Innovatech en Santiago y la Región de Atacama. Calidad que se ve, seguridad que se siente."
+  cable
 >
-  <div class="bg-background border-b-brutal">
-    <Container>
-      <div class="pt-4">
-        <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Proyectos' }]} />
-      </div>
-    </Container>
-  </div>
+  <PageHeader
+    crumbs={[{ label: 'Inicio', href: '/' }, { label: 'Proyectos' }]}
+    title="Obras donde hemos trabajado"
+    lead="Montaje eléctrico para minería e industria, y trabajos de obra y terminaciones en la Región Metropolitana."
+  />
+  {
+    groups.map(({ category, label, projects }) => (
+      <section aria-labelledby={category}>
+        <h2 id={category}>{label}</h2>
+        <ProjectGrid projects={projects} width={29} />
+      </section>
+    ))
+  }
+  <Closing />
+</SiteLayout>
 
-  <section class="py-16 sm:py-20 bg-background border-b-brutal">
-    <Container>
-      <SectionHeading
-        as="h1"
-        label="Portafolio"
-        title="Proyectos que reflejan nuestro compromiso"
-        description="Cada obra es una oportunidad de demostrar que la calidad y la seguridad hacen la diferencia."
-      />
-    </Container>
-  </section>
+<style>
+  section {
+    padding: 48px var(--margen) 0;
+  }
 
-  <section class="py-section">
-    <Container>
-      <h2 class="sr-only">Listado de proyectos</h2>
-      <ProjectFilter client:load projects={projects} categoryLabels={categoryLabels} />
-    </Container>
-  </section>
+  h2 {
+    margin-bottom: 20px;
+  }
 
-  <CTASection />
-</BaseLayout>
+  @media (min-width: 760px) {
+    section {
+      padding-top: calc(80 * var(--u));
+    }
+
+    /* El nombre del grupo ocupa el hueco que deja el techo de la primera torre */
+    h2 {
+      margin-bottom: calc(-10 * var(--u));
+    }
+  }
+</style>

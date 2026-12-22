@@ -1,0 +1,120 @@
+---
+// Una pregunta con sus alternativas a la vista, para elegir una.
+interface Props {
+  legend: string;
+  name: string;
+  options: readonly { value: string; label: string; text?: string; id?: string }[];
+  /** Alternativa marcada de entrada. */
+  checked?: string;
+  required?: boolean;
+  /** La pregunta es un paso del formulario: va grande y colgada del cable. */
+  step?: boolean;
+}
+
+const { legend, name, options, checked, required = false, step = false } = Astro.props;
+const long = options.some(({ text }) => text);
+---
+
+<fieldset class:list={{ larga: long }}>
+  <legend class:list={{ paso: step }}>{legend}</legend>
+  <div>
+    {
+      options.map(({ value, label, text, id }) => (
+        <label id={id}>
+          <input type="radio" name={name} value={value} checked={value === checked} required={required} />
+          <span>
+            <b>{label}</b>
+            {text && <small>{text}</small>}
+          </span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<style>
+  fieldset {
+    min-width: 0;
+    border: 0;
+  }
+
+  legend {
+    font: 620 1.0625rem/1.3 var(--letra-dato);
+  }
+
+  .paso {
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 7px;
+  }
+
+  label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 22px 8px 0;
+    cursor: pointer;
+  }
+
+  /* Falta elegir: como en los demás campos, se marca al intentar enviar */
+  fieldset:has(input:user-invalid) legend {
+    color: #a3260b;
+  }
+
+  input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--grafito);
+  }
+
+  b {
+    font: 500 1.0625rem/1.25 var(--letra-dato);
+  }
+
+  /* Con explicación: una fila por alternativa */
+  .larga div {
+    display: block;
+    margin-top: 14px;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  .larga label {
+    align-items: flex-start;
+    padding: 12px 0;
+    border-top: 1px solid var(--filete);
+    scroll-margin-top: 40vh;
+  }
+
+  .larga b {
+    display: block;
+    font-weight: 620;
+  }
+
+  small {
+    display: block;
+    color: var(--texto);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  label:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 1000px) {
+    .larga div {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+  }
+</style>

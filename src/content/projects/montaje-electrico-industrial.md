@@ -1,12 +1,16 @@
 ---
-title: Montaje Eléctrico Industrial
+title: Montaje eléctrico industrial
 category: montaje-electrico
 location: Región Metropolitana
-featured: false
 date: 2025-10-01
-images:
-  - /images/projects/montaje-electrico-1.jpeg
-  - /images/projects/montaje-electrico-2.jpeg
+cover:
+  file: montaje-electrico-2.jpeg
+  alt: Bandejas portacables y luminarias instaladas en una nave industrial
+photos:
+  - file: montaje-electrico-1.jpeg
+    alt: Bandejas portacables y luminarias instaladas en el cielo de una nave industrial
+  - file: montaje-electrico-2.jpeg
+    alt: Detalle de las bandejas portacables y las luminarias, junto a un pilar
 ---
 
 Montaje de instalaciones eléctricas en faena industrial: bandejas portacables, canalización y conexionado en media y baja tensión.

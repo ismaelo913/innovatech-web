@@ -1,110 +1,137 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Container from '../../components/ui/Container.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Button from '../../components/ui/Button.astro';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
-import ProjectGallery from '../../components/projects/ProjectGallery.tsx';
 import { getCollection, render } from 'astro:content';
-import { responsivePhoto } from '../../lib/projectPhotos';
+import Gallery from '../../components/projects/Gallery.astro';
+import Closing from '../../components/site/Closing.astro';
+import PageHeader from '../../components/site/PageHeader.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { SHOW_PENDING } from '../../lib/pending';
+import { projectPhoto } from '../../lib/projectPhotos';
+import { CATEGORY_LABELS } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
-  return projects.map((project) => ({
-    params: { slug: project.id },
-    props: { project },
-  }));
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
 
 const { project } = Astro.props;
+const { title, client, category, location, pending, date, cover, photos } = project.data;
 const { Content } = await render(project);
 
-const categoryLabels: Record<string, string> = {
-  'remodelacion-residencial': 'Remodelación Residencial',
-  'remodelacion-comercial':   'Remodelación Comercial',
-  'obra-gruesa':              'Obra Gruesa',
-  'terminaciones':            'Terminaciones',
-  'ampliacion':               'Ampliación',
-  'montaje-electrico':        'Montaje Eléctrico',
-};
+// «en la Región Metropolitana», pero «en Colina»
+const place = location && ` en ${location.startsWith('Región') ? 'la ' : ''}${location}`;
 
-// Fotos de cada proyecto (archivos en src/assets/projects)
-const projectImages: Record<string, string[]> = {
-  'condominio-colina': ['colina-1.jpeg', 'colina-2.jpeg', 'colina-3.jpeg'],
-  'condominio-las-condes': ['las-condes-1.jpeg', 'las-condes-2.jpeg', 'las-condes-3.jpeg', 'las-condes-4.jpeg'],
-  'techumbre-terminaciones': ['techumbre-1.jpeg', 'techumbre-2.jpeg'],
-  'mina-cmp-copiapo': Array.from({ length: 10 }, (_, i) => `mina-cmp-${i + 1}.jpeg`),
-  'tableros-electricos-armados': Array.from({ length: 12 }, (_, i) => `tableros-${i + 1}.jpeg`),
-  'montaje-electrico-industrial': ['montaje-electrico-1.jpeg', 'montaje-electrico-2.jpeg'],
-};
-// Un solo srcset por foto sirve a la portada, las miniaturas y el lightbox:
-// cada <img> declara su propio `sizes` y el navegador elige el ancho.
-const images = await Promise.all(
-  (projectImages[project.id] || ['colina-1.jpeg']).map((file) => responsivePhoto(file, [480, 960, 1600])),
-);
-
-const allDetails = [
-  { label: 'Ubicación', value: project.data.location },
-  { label: 'Fecha', value: new Date(project.data.date).toLocaleDateString('es-CL', { year: 'numeric', month: 'long' }) },
-];
-
-const details = allDetails.filter(d => Boolean(d.value));
+const facts = [
+  { label: 'Cliente', value: client },
+  { label: 'Tipo', value: CATEGORY_LABELS[category] },
+  { label: 'Ubicación', value: location, pending },
+  { label: 'Fecha', value: date.toLocaleDateString('es-CL', { year: 'numeric', month: 'long', timeZone: 'UTC' }) },
+].filter(({ value }) => value);
 ---
 
-<BaseLayout title={project.data.title} description={`Proyecto ${project.data.title} ejecutado por Innovatech${project.data.location ? ` en ${project.data.location}` : ''}.`}>
-  {/* Hero */}
-  <section class="py-16 sm:py-20 bg-background border-b-brutal">
-    <Container>
-      <Breadcrumbs items={[
-        { label: 'Inicio', href: '/' },
-        { label: 'Proyectos', href: '/proyectos' },
-        { label: project.data.title },
-      ]} />
-      <Badge variant="primary" class="mb-4">{categoryLabels[project.data.category]}</Badge>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-neutral-950 tracking-tight leading-tight mb-4">
-        {project.data.title}
-      </h1>
-    </Container>
-  </section>
-
-  {/* Project images — React Lightbox Island */}
-  <section class="border-b-brutal">
-    <Container>
-      <div class="my-8">
-        <ProjectGallery client:visible images={images} alt={project.data.title} />
-      </div>
-    </Container>
-  </section>
-
-  {/* Details + Content */}
-  <section class="py-section">
-    <Container>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Sidebar */}
-        <div class="lg:col-span-1 order-2 lg:order-1">
-          <div class="sticky top-28 bg-surface-alt border-brutal p-6 space-y-4">
-            <h2 class="font-bold uppercase text-neutral-950 mb-2">Datos del proyecto</h2>
-            {details.map((d) => (
-              <div>
-                <div class="text-xs text-neutral-600 uppercase tracking-wider">{d.label}</div>
-                <div class="text-sm font-medium text-neutral-900">{d.value}</div>
-              </div>
-            ))}
-            <div class="pt-4">
-              <Button href="/cotizador" size="sm" class="w-full justify-center">
-                Cotizar proyecto similar
-              </Button>
-            </div>
+<SiteLayout
+  title={title}
+  description={`Proyecto ${title} ejecutado por Innovatech${place ?? ''}.`}
+  cable
+>
+  <PageHeader
+    crumbs={[{ label: 'Inicio', href: '/' }, { label: 'Proyectos', href: '/proyectos' }, { label: title }]}
+    title={title}
+    photos={[{ photo: projectPhoto(cover.file), alt: cover.alt, focus: cover.focus }]}
+    action={{ label: 'Cotizar proyecto similar', href: '/cotizador' }}
+  >
+    <div class="relato"><Content /></div>
+    <dl>
+      {
+        facts.map(({ label, value, pending }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>
+              {value} {SHOW_PENDING && pending && <span class="pendiente">{pending}</span>}
+            </dd>
           </div>
-        </div>
+        ))
+      }
+    </dl>
+  </PageHeader>
 
-        {/* Content */}
-        <div class="lg:col-span-2 order-1 lg:order-2">
-          <div class="prose prose-neutral prose-lg max-w-none prose-headings:font-bold prose-headings:tracking-tight">
-            <Content />
-          </div>
-        </div>
-      </div>
-    </Container>
+  <section aria-labelledby="fotos">
+    <h2 id="fotos">Fotos de la obra</h2>
+    <Gallery photos={photos} name={title} />
   </section>
-</BaseLayout>
+
+  <Closing />
+</SiteLayout>
+
+<style>
+  .relato {
+    margin-top: 14px;
+    font-size: 1.125rem;
+  }
+
+  .relato :global(p) {
+    color: var(--grafito);
+  }
+
+  dl {
+    margin-top: 18px;
+    border-bottom: 1px solid var(--filete);
+    font: 500 1.0625rem/1.3 var(--letra-dato);
+  }
+
+  /* Con letra muy grande, el dato pasa abajo de su nombre */
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 9px 0;
+    border-top: 1px solid var(--filete);
+  }
+
+  dt {
+    width: 5.5rem;
+    color: var(--texto);
+  }
+
+  dd {
+    flex: 1 1 8em;
+    min-width: 0;
+    font-weight: 620;
+  }
+
+  /* «abril de 2026» se escribe con minúscula, salvo al empezar */
+  dd::first-letter {
+    text-transform: uppercase;
+  }
+
+  section {
+    padding: 56px var(--margen) 0;
+  }
+
+  h2 {
+    margin-bottom: 20px;
+  }
+
+  @media (min-width: 760px) {
+    .relato {
+      max-width: 34em;
+      margin-top: calc(20 * var(--u));
+      font-size: 1.1em;
+    }
+
+    dl {
+      max-width: calc(600 * var(--u));
+      margin-top: calc(28 * var(--u));
+    }
+
+    dt {
+      width: max(5.5rem, calc(140 * var(--u)));
+    }
+
+    section {
+      padding-top: calc(110 * var(--u));
+    }
+
+    h2 {
+      margin-bottom: calc(32 * var(--u));
+    }
+  }
+</style>

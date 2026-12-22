@@ -33,7 +33,7 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
     <ul role="list">
       {SERVICES.map(({ slug, name, summary }) => (
         <li class:list={['tocable', { grande: main.includes(slug) }]}>
-          <h3><a href={`/servicios/${slug}`}>{name}</a></h3>
+          <h3 class="rama"><a href={`/servicios/${slug}`}>{name}</a></h3>
           <p>{summary}</p>
         </li>
       ))}
@@ -75,16 +75,8 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
     font-size: 1.625rem;
   }
 
-  /* Rama del cable, a la altura de la primera línea del nombre */
-  h3::before {
-    content: '';
-    position: absolute;
-    top: calc(var(--aire) + 0.575em);
-    right: calc(100% + 8px);
-    width: 20px;
-    height: 3px;
-    background: var(--naranja);
-    transform: translateY(-50%);
+  h3 {
+    --rama: calc(var(--aire) + 0.575em);
   }
 
   /* El foco marca la fila entera, no solo el nombre, y la deja completa a la vista */
@@ -212,12 +204,6 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
 
     .grande h3 {
       font-size: max(1.625rem, calc(33 * var(--u)));
-    }
-
-    h3::before {
-      right: calc(100% + 14 * var(--u));
-      width: calc(41 * var(--u) - var(--cable) + 2px);
-      height: 4px;
     }
 
     .btn {
