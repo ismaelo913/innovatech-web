@@ -33,6 +33,20 @@ function localFont(name, cssVariable, fallbacks, files) {
   };
 }
 
+/**
+ * El panel /keystatic, con React, va solo con `npm run dev`: necesita un servidor,
+ * y lo que se publica son puros archivos.
+ * @type {import('astro').AstroIntegration}
+ */
+const panel = {
+  name: 'panel',
+  hooks: {
+    'astro:config:setup': ({ command, updateConfig }) => {
+      if (command === 'dev') updateConfig({ integrations: [react(), keystatic()] });
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://innovatechconstrucciones.cl',
@@ -72,8 +86,7 @@ export default defineConfig({
   // la protección de versiones (Skew Protection) y, con ella, Astro 6.1 deja mal
   // escrito ese import: compila en tu computador, pero falla en Vercel.
   adapter: vercel(),
-  // React es solo para el panel /keystatic: el sitio no lo usa.
-  integrations: [react(), sitemap(), keystatic()],
+  integrations: [sitemap(), panel],
   vite: {
     // Sin esto, con `npm run dev` no se activan los formularios ni /keystatic:
     // Vite se detiene en un módulo virtual de Keystatic al preparar React.

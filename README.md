@@ -1,6 +1,6 @@
 # Sitio web de Innovatech
 
-Sitio de [Innovatech](https://innovatechconstrucciones.cl), construcción y montaje eléctrico en Santiago. Está hecho con [Astro](https://astro.build): genera páginas estáticas y se publica en Vercel. Solo el panel de edición (`/keystatic`) y `api/cotizar.py` corren en servidor.
+Sitio de [Innovatech](https://innovatechconstrucciones.cl), construcción y montaje eléctrico en Santiago. Está hecho con [Astro](https://astro.build): genera páginas estáticas y se publica en Vercel. Lo único que corre en servidor es `api/cotizar.py`, que no usa ninguna página.
 
 ## Ver el sitio en tu computador
 
@@ -14,8 +14,8 @@ npm run dev      # abre http://localhost:4321 y se actualiza al guardar
 Para ver la versión final, igual a la que se publica:
 
 ```sh
-npm run build
-npm run preview
+npm run build      # la primera vez tarda un par de minutos: prepara todas las fotos
+npm run preview    # abre http://localhost:4321
 ```
 
 ## Publicar
@@ -46,7 +46,7 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 | Logo de Innovatech en SVG: completo o solo el símbolo, para fondo claro u oscuro | `src/assets/brand/` |
 | Testimonios | `docs/testimonios-como-agregar.md` |
 
-El panel `/keystatic` hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
+El panel `/keystatic` abre solo con `npm run dev`, y hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
 
 Los datos por confirmar se ven con un recuadro punteado al usar `npm run dev` y en las vistas previas. En el sitio publicado no aparecen.
 
