@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CATALOG } from '../src/components/cotizador/catalog.ts';
-import { amountText } from '../src/components/cotizador/estimate.ts';
+import { ONE } from '../src/components/cotizador/estimate.ts';
 
 const items = CATALOG.flatMap((category) => category.items);
 const article = (name: string) => readFileSync(new URL(`../src/content/blog/${name}.md`, import.meta.url), 'utf8');
@@ -49,8 +49,8 @@ test('cada precio va de menos a más, en pesos enteros', () => {
 
 test('cada unidad que cambia con la cantidad tiene su singular', () => {
   for (const { name, unit } of items) {
-    if (['m²', 'm³', 'kg'].includes(unit)) continue;
-    assert.notEqual(amountText({ count: 1, unit }), `1 ${unit}`, `${name}: agrega el singular de «${unit}» en estimate.ts`);
+    if (['m²', 'm³', 'ml', 'kg'].includes(unit)) continue;
+    assert.ok(ONE[unit], `${name}: agrega el singular de «${unit}» en ONE, de estimate.ts`);
   }
 });
 

@@ -10,7 +10,7 @@ const VISIT = 'Se cotiza en la visita';
 const MAX = 99_999;
 
 /** Unidades que cambian con la cantidad: «1 día», «2 días». Las demás (m², kg) no. */
-const ONE: Record<string, string> = {
+export const ONE: Record<string, string> = {
   días: 'día',
   baños: 'baño',
   puntos: 'punto',
@@ -60,13 +60,18 @@ export function total(jobs: Job[]): { price?: Range; pending: number } {
   return { price: prices.length ? [sum(0), sum(1)] : undefined, pending: jobs.length - prices.length };
 }
 
+/** Lo que un precio por jornada deja fuera, si hay alguno en la lista. */
+const crewNotice = (jobs: Job[]) =>
+  jobs.some(({ price, unit }) => price && unit === 'días') &&
+  'Las jornadas no incluyen materiales, equipos mayores ni retiro de escombros.';
+
 /** Lo que hay que saber del total. Va siempre junto a él. */
 export function noticeText(jobs: Job[]): string {
   const { price, pending } = total(jobs);
   if (!price) return 'La visita no tiene costo. Después recibes el precio por escrito.';
   return [
     'IVA incluido.',
-    jobs.some((job) => job.price && job.unit === 'días') && 'Las jornadas no incluyen materiales, equipos mayores ni retiro de escombros.',
+    crewNotice(jobs),
     pending === 1 && 'Falta sumar un trabajo que se cotiza en la visita.',
     pending > 1 && `Falta sumar ${pending} trabajos que se cotizan en la visita.`,
     'Es una estimación, no una cotización: el precio definitivo queda por escrito después de la visita y puede ser distinto.',
@@ -75,9 +80,12 @@ export function noticeText(jobs: Job[]): string {
     .join(' ');
 }
 
+/** Cómo cierran los mensajes: el total y lo que no cubre. */
 function totalLine(jobs: Job[]) {
-  const { price } = total(jobs);
-  return price && `Estimación: ${rangeText(price)}, IVA incluido.`;
+  const { price, pending } = total(jobs);
+  if (!price) return;
+  const line = `${pending ? 'Estimación parcial' : 'Estimación'}: ${rangeText(price)}, IVA incluido.`;
+  return [line, crewNotice(jobs)].filter(Boolean).join(' ');
 }
 
 const jobLine = (job: Job, i: number) => `${i + 1}. ${job.name}, ${amountText(job)}`;

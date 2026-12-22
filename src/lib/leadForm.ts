@@ -67,12 +67,15 @@ interface Options {
   templateId?: string;
   /** Otros botones de WhatsApp que, si falla el correo, llevan lo mismo que él. */
   links?: Iterable<HTMLAnchorElement>;
+  /** Una vez enviado, los datos siguen en el formulario: si cambia lo que acompaña, se
+      vuelve a enviar sin escribirlos de nuevo. */
+  keepData?: boolean;
 }
 
 export function setUpLeadForm(
   id: string,
   compose: (fields: Fields) => Message,
-  { templateId = EMAILJS_CONFIG.contactTemplateId, links = [] }: Options = {},
+  { templateId = EMAILJS_CONFIG.contactTemplateId, links = [], keepData = false }: Options = {},
 ): void {
   const form = document.getElementById(id) as HTMLFormElement;
   const box = form.parentElement!;
@@ -140,6 +143,7 @@ export function setUpLeadForm(
       if (!isEmailConfigured()) throw new Error('EmailJS sin configurar');
       await inTime(sendEmail(templateId, email));
       trackLead(form.dataset.source!);
+      if (!keepData) form.reset();
       form.hidden = true;
       reveal(done);
     } catch {

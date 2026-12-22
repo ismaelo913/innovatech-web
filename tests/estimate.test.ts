@@ -110,7 +110,7 @@ $216.000 a $420.000
 4. Punto eléctrico nuevo, 4 puntos
 $100.000 a $220.000
 
-Estimación: $586.000 a $1.015.000, IVA incluido.`,
+Estimación parcial: $586.000 a $1.015.000, IVA incluido. Las jornadas no incluyen materiales, equipos mayores ni retiro de escombros.`,
   );
   assert.equal(
     whatsappText([slab(1)]),
@@ -120,6 +120,8 @@ Estimación: $586.000 a $1.015.000, IVA incluido.`,
 Se cotiza en la visita`,
   );
   assert.equal(whatsappText([]), 'Hola, me interesa cotizar un proyecto con Innovatech.');
+  // Sin jornadas ni trabajos por cotizar, el cierre es solo el total
+  assert.match(whatsappText([tiles(12)]), /\n\nEstimación: \$216\.000 a \$420\.000, IVA incluido\.$/);
 });
 
 test('el correo lleva lo mismo, un trabajo por línea', () => {
@@ -130,7 +132,7 @@ test('el correo lleva lo mismo, un trabajo por línea', () => {
 3. Cerámica instalada, 12 m²: $216.000 a $420.000
 4. Punto eléctrico nuevo, 4 puntos: $100.000 a $220.000
 
-Estimación: $586.000 a $1.015.000, IVA incluido.`,
+Estimación parcial: $586.000 a $1.015.000, IVA incluido. Las jornadas no incluyen materiales, equipos mayores ni retiro de escombros.`,
   );
   assert.equal(emailText([slab(20)]), '1. Radier, 20 m²: se cotiza en la visita');
 });

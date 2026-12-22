@@ -16,7 +16,6 @@ import {
   noticeText,
   parseQuantity,
   pesos,
-  thousands,
   total,
   whatsappText,
   type Job,
@@ -26,6 +25,8 @@ import { estimatePdf, type Assets } from './estimatePdf';
 /** Las cantidades se guardan mientras la pestaña siga abierta: al volver de WhatsApp,
     el teléfono puede recargar la página. */
 const STORAGE_KEY = 'cotizador';
+
+const PREPARING = 'Preparando el PDF…';
 
 /** Crea un elemento con su contenido. */
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, ...content: (string | Node)[]) {
@@ -51,12 +52,16 @@ export function setUpCalculator(): void {
   const catalog = CATALOG.flatMap(({ items }) => items);
   const count = (field: HTMLInputElement) => parseQuantity(field.value);
   /** Sin trabajos, el campo queda vacío y no en «0»: quien escribiera 5 podría terminar
-      pidiendo 50. */
-  const write = (field: HTMLInputElement, n: number) => (field.value = n ? thousands(n) : '');
+      pidiendo 50. Y va sin punto de miles: al agregar un cero, «1.5000» se leería 1,5. */
+  const write = (field: HTMLInputElement, n: number) => (field.value = n ? String(n) : '');
   const jobs = (): Job[] =>
     catalog.map((item, i) => ({ ...item, count: count(fields[i]) })).filter((job) => job.count > 0);
 
+  /** Al quitar un trabajo la lista sube: el segundo toque de un doble toque caería en el
+      «Quitar» siguiente o en «Limpiar todo». */
   let removedAt = -Infinity;
+  const isDoubleTap = ({ timeStamp }: Event) => timeStamp - removedAt < 500;
+
   function row(job: Job, i: number) {
     const price = jobPrice(job);
     const lines = price ? [pesos(price[0]), `a ${pesos(price[1])}`] : ['Se cotiza', 'en la visita'];
@@ -66,10 +71,9 @@ export function setUpCalculator(): void {
     const remove = element('button', 'Quitar');
     remove.type = 'button';
     remove.ariaLabel = `Quitar ${job.name}`;
-    remove.addEventListener('click', ({ timeStamp }) => {
-      // La lista sube al quitar uno: el segundo toque de un doble toque caería en el siguiente
-      if (timeStamp - removedAt < 500) return;
-      removedAt = timeStamp;
+    remove.addEventListener('click', (event) => {
+      if (isDoubleTap(event)) return;
+      removedAt = event.timeStamp;
       write(fields[catalog.findIndex(({ name }) => name === job.name)], 0);
       update();
       announce(`Quitaste ${job.name}.`);
@@ -119,9 +123,9 @@ export function setUpCalculator(): void {
     const url = whatsappUrl(SITE.whatsapp, text);
     for (const link of sends) link.href = url;
     setWhatsAppUrl(url);
-    // Lo que ya se envió o se guardó era otra lista
+    // Lo que ya se envió o se guardó era otra lista. El PDF en preparación llevará esta.
     form.dispatchEvent(new Event('input'));
-    result.textContent = '';
+    if (result.textContent !== PREPARING) result.textContent = '';
 
     remember(chosen);
     prepare();
@@ -172,7 +176,8 @@ export function setUpCalculator(): void {
       step(field, event.key === 'ArrowUp' ? 1 : -1);
     });
   }
-  find('.limpiar').addEventListener('click', () => {
+  find('.limpiar').addEventListener('click', (event) => {
+    if (isDoubleTap(event)) return;
     for (const field of fields) write(field, 0);
     update();
     live.textContent = 'Lista vacía.';
@@ -224,7 +229,7 @@ export function setUpCalculator(): void {
       },
       whatsapp: `${whatsappText(jobs())}\n\nNombre: ${name}\nTeléfono: ${phone}\nCorreo: ${email}\nComuna: ${comuna}\nContactar por: ${contact_preference}${notes ? `\nNotas: ${notes}` : ''}`,
     }),
-    { templateId: EMAILJS_CONFIG.cotizadorTemplateId, links: sends },
+    { templateId: EMAILJS_CONFIG.cotizadorTemplateId, links: sends, keepData: true },
   );
 
   // PDF: las letras y el logo se piden al llegar a la estimación con algo elegido, para
@@ -263,9 +268,10 @@ export function setUpCalculator(): void {
   document.getElementById('en-pdf')!.addEventListener('click', async () => {
     if (busy) return;
     busy = true;
-    say('Preparando el PDF…');
+    say(PREPARING);
     try {
       const files = await loadAssets();
+      result.textContent = '';
       // Queda libre un segundo después, para que un doble toque no baje dos. No se espera
       // a la hoja de compartir: algunos teléfonos no avisan que se cerró.
       setTimeout(() => (busy = false), 1000);
@@ -274,7 +280,6 @@ export function setUpCalculator(): void {
       if (!chosen.length) return;
       const pdf = estimatePdf(chosen, files, new Date());
       const file = new File([pdf], 'estimacion-innovatech.pdf', { type: 'application/pdf' });
-      result.textContent = '';
       if (await share(file)) return;
       download(file);
       // Los navegadores que abren algunas aplicaciones no descargan, y no avisan
