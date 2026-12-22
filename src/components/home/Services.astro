@@ -44,7 +44,7 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
       </a>
       <p class="rama tocable">
         <a class="enlace" href="/cotizador">Calcular el precio de tu obra</a>
-        Elige los trabajos y mira al instante entre cuánto y cuánto cuestan.
+        Elige los trabajos y mira al instante entre cuánto y cuánto cuestan, o pide una visita sin costo.
       </p>
     </div>
   </div>
@@ -226,7 +226,7 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
       font-size: max(1.625rem, calc(33 * var(--u)));
     }
 
-    /* El cable llega al centro del botón, que mide 64 px y es lo último de la sección.
+    /* El cable llega al centro del botón, que mide 64 px y va al pie de la sección.
        Si el enlace no cabe al lado, va encima. */
     .acciones {
       display: flex;
@@ -238,6 +238,7 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
 
     .btn {
       display: flex;
+      align-self: flex-start;
       width: 326px;
       max-width: 100%;
     }
@@ -250,6 +251,14 @@ const main = ['electricidad-montaje-electrico', 'obra-gruesa'];
 
     .acciones p::before {
       display: none;
+    }
+  }
+
+  /* Con el enlace encima del botón la sección crece y el codo del cable baja: la lista
+     lo sigue, para que la primera rama lo toque */
+  @media (min-width: 760px) and (max-width: 1199px) {
+    ul {
+      margin-top: 72px;
     }
   }
 
