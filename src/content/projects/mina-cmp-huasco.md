@@ -1,5 +1,5 @@
 ---
-title: Mina CMP Huasco — Planta Pellet
+title: Mina CMP Huasco, Planta Pellet
 client: CMP
 category: montaje-electrico
 room: Eléctrica GIS 110 kV
