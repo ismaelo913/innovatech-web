@@ -63,8 +63,10 @@ export default defineConfig({
   // /index-b era la variante B de un test A/B de la home que nunca llegó a
   // correr (la home es estática y el middleware no se ejecutaba). Google ya
   // conocía la URL, así que se redirige en vez de dejarla en 404.
+  // La obra de CMP está en Huasco: cambió su dirección y la anterior redirige.
   redirects: {
     '/index-b': '/',
+    '/proyectos/mina-cmp-copiapo': '/proyectos/mina-cmp-huasco',
   },
   fonts: [
     // Saira en títulos (cursiva, como la letra del logo) y datos; Archivo en el

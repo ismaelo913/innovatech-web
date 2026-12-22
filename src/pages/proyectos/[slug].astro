@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, client, category, location, pending, date, cover, photos } = project.data;
+const { title, client, category, room, location, pending, date, cover, photos } = project.data;
 const { Content } = await render(project);
 
 // «en la Región Metropolitana», pero «en Colina»
@@ -23,6 +23,7 @@ const place = location && ` en ${location.startsWith('Región') ? 'la ' : ''}${l
 const facts = [
   { label: 'Cliente', value: client },
   { label: 'Tipo', value: CATEGORY_LABELS[category] },
+  { label: 'Sala', value: room },
   { label: 'Ubicación', value: location, pending },
   { label: 'Fecha', value: date.toLocaleDateString('es-CL', { year: 'numeric', month: 'long', timeZone: 'UTC' }) },
 ].filter(({ value, pending }) => value || (SHOW_PENDING && pending));

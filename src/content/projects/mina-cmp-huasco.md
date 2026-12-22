@@ -1,9 +1,9 @@
 ---
-title: Mina CMP Copiapó — Planta Pellet
+title: Mina CMP Huasco — Planta Pellet
 client: CMP
 category: montaje-electrico
-location: Copiapó, Región de Atacama
-pending: ciudad por confirmar
+room: Eléctrica GIS 110 kV
+location: Huasco, Región de Atacama
 date: 2025-12-01
 cover:
   file: mina-cmp-3.jpeg

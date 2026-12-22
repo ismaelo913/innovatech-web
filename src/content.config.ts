@@ -33,6 +33,8 @@ const projects = defineCollection({
       'ampliacion',
       'montaje-electrico',
     ]),
+    // La sala donde se trabajó, si la obra fue en una
+    room: z.string().optional(),
     location: z.string().optional(),
     // Lo que falta confirmar del lugar. Se ve solo en las vistas previas.
     pending: z.string().optional(),

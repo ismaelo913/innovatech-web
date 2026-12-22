@@ -4,7 +4,6 @@
 import cmp from '../../assets/home/mina-cmp.jpg';
 import roof from '../../assets/home/techumbre.jpg';
 import installation from '../../assets/projects/montaje-electrico-1.jpeg';
-import { SHOW_PENDING } from '../../lib/pending';
 import Photo from '../site/Photo.astro';
 ---
 
@@ -26,7 +25,7 @@ import Photo from '../site/Photo.astro';
       />
     </div>
     <div class="ficha">
-      <h3><a href="/proyectos/mina-cmp-copiapo">Mina CMP, Planta Pellet</a></h3>
+      <h3><a href="/proyectos/mina-cmp-huasco">Mina CMP, Planta Pellet</a></h3>
       <p>Trabajos de construcción e instalaciones en planta de procesamiento de pellet minero.</p>
       <dl>
         <div>
@@ -37,19 +36,13 @@ import Photo from '../site/Photo.astro';
           <dt>Tipo</dt>
           <dd>Montaje eléctrico</dd>
         </div>
-        {
-          SHOW_PENDING && (
-            <div>
-              <dt>Equipo</dt>
-              <dd>
-                Sala GIS 110&nbsp;kV <span class="pendiente">por confirmar</span>
-              </dd>
-            </div>
-          )
-        }
+        <div>
+          <dt>Sala</dt>
+          <dd>Eléctrica GIS 110&nbsp;kV</dd>
+        </div>
         <div>
           <dt>Lugar</dt>
-          <dd>Región de Atacama</dd>
+          <dd>Huasco, Región de Atacama</dd>
         </div>
       </dl>
     </div>
