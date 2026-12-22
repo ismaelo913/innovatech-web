@@ -72,6 +72,8 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
   const [count, description] = dialog.querySelectorAll('.cuenta span');
   const total = strip.children.length;
   let current = 0;
+  let still = 0; // El temporizador que espera a que la tira se detenga; en 0, está quieta
+  let steps = 0; // Fotos por pasar, pedidas mientras la tira se movía
 
   /** Dice qué foto está a la vista: su número y, para lectores de pantalla, qué muestra. */
   function tell() {
@@ -83,12 +85,20 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
       podía volver al número anterior. */
   function show(index: number) {
     current = index;
+    steps = 0;
     strip.scrollTo({ left: current * strip.clientWidth, behavior: 'instant' });
     tell();
   }
 
-  /** Pasa a la foto que sigue o a la anterior; de la última vuelve a la primera. */
-  const step = (by: number) => show((current + by + total) % total);
+  /** Pasa las fotos pedidas; de la última vuelve a la primera. */
+  const turn = () => show((((current + steps) % total) + total) % total);
+
+  /** Pide la foto que sigue o la anterior. Si la tira todavía se mueve por el dedo,
+      espera a que se detenga: si no, el toque se pierde o la foto queda a medias. */
+  function step(by: number) {
+    steps += by;
+    if (!still) turn();
+  }
 
   document.querySelectorAll<HTMLAnchorElement>('.galeria a').forEach((link, i) => {
     link.addEventListener('click', (event) => {
@@ -102,14 +112,15 @@ const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
 
   // Al deslizar con el dedo, el contador sigue a la foto que queda a la vista. Va
   // con espera y no con `scrollend`, que Safari trae recién desde la versión 26.2.
-  let still = 0;
   strip.addEventListener('scroll', () => {
     clearTimeout(still);
     still = window.setTimeout(() => {
+      still = 0;
       const seen = Math.round(strip.scrollLeft / strip.clientWidth);
-      if (!dialog.open || seen === current) return;
+      if (!dialog.open || (seen === current && !steps)) return;
       current = seen;
-      tell();
+      if (steps) turn();
+      else tell();
     }, 120);
   });
 
