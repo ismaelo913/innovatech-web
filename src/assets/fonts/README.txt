@@ -1,13 +1,9 @@
 Fuentes servidas desde el propio dominio
 ========================================
 
-Se declaran en `fonts` de astro.config.mjs y las incrusta cada layout con
-<Font />. Todas tienen licencia SIL Open Font License 1.1
+Se declaran en `fonts` de astro.config.mjs y las incrusta el layout con
+<Font />. Tienen licencia SIL Open Font License 1.1
 (https://openfontlicense.org), que permite alojarlas y recortarlas.
-
-
-Diseño nuevo (diciembre de 2026)
---------------------------------
 
   saira-titulos.woff2   Saira cursiva, peso 640, ancho 94 %   títulos
   saira-500.woff2       Saira recta, peso 500                 enlaces y datos
@@ -17,9 +13,13 @@ Diseño nuevo (diciembre de 2026)
 
 Entre las letras libres que se probaron, Saira es la más parecida a la del logo:
 cuadrada, ancha e inclinada. Cada archivo pesa cerca de 11 KB porque trae un
-solo peso y solo los caracteres que usa el español. El navegador descarga solo
-los que la página usa. Hoy ninguna usa archivo-600: queda para una negrita en un
-testimonio y para los artículos cuando pasen al diseño nuevo.
+solo peso y solo los caracteres que usa el español: no traen flechas (→) ni
+vistos (✓). El navegador descarga solo los que la página usa.
+
+Mientras llegan, se ve Arial o Roboto con el ancho corregido, para que la página
+no salte: son las `Reserva …` de src/styles/site.css. La corrección es el ancho
+de la letra dividido por el de Arial, medido con los textos del sitio. Si cambias
+una letra, hay que medirla de nuevo.
 
 Vienen de las fuentes variables de Fontsource (npm: @fontsource-variable/saira y
 @fontsource-variable/archivo). Para rehacer una, con Python y
@@ -33,14 +33,3 @@ Vienen de las fuentes variables de Fontsource (npm: @fontsource-variable/saira y
 
 Para las demás cambian el archivo de origen y el peso (wght=500 wdth=100, etc.;
 Archivo solo tiene wght).
-
-
-Diseño anterior (páginas interiores, hasta que cambien)
--------------------------------------------------------
-
-  inter-latin.woff2                          Inter v20                         (wght 100–900)
-  big-shoulders-display-latin.woff2          Big Shoulders Display v24         (wght 100–900)
-  big-shoulders-stencil-display-latin.woff2  Big Shoulders Stencil Display v30 (wght 100–900)
-  jetbrains-mono-latin.woff2                 JetBrains Mono v24                (wght 400–800)
-
-Son los archivos que entregaba Google Fonts, subconjunto "latin".

@@ -18,13 +18,10 @@
     "@emailjs/browser": "^4.4.1",
     "@keystatic/astro": "^5.0.6",
     "@keystatic/core": "^0.5.50",
-    "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.2.2",
     "@vercel/analytics": "^2.0.1",
     "astro": "^6.1.5",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "tailwindcss": "^4.2.2",
     "three": "^0.169.0"
   },
   "devDependencies": {
