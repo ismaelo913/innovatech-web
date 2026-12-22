@@ -2,6 +2,7 @@
 import { PHONE_URL, SITE, WHATSAPP_URL } from '../../lib/constants';
 import { whatsappUrl } from '../../lib/utils';
 import EmailAddress from './EmailAddress.astro';
+import Together from './Together.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 
 interface Props {
@@ -32,7 +33,7 @@ const {
 <section class:list={['cierre tronco', { lado: from === 'side' }]} aria-labelledby="cierre">
   <div class="texto">
     <h2 id="cierre">{title}</h2>
-    <p>{text}</p>
+    <p><Together text={text} /></p>
     <a
       class="btn"
       href={whatsapp ? whatsappUrl(SITE.whatsapp, whatsapp.message) : WHATSAPP_URL}

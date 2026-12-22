@@ -157,6 +157,12 @@ a {
   color: inherit;
 }
 
+/* Si el clic cae en un elemento de adentro, en Safari (WebKit) el tabulador se
+   queda pegado en el botón. */
+summary * {
+  pointer-events: none;
+}
+
 h1,
 h2 {
   font-family: var(--letra-dato);

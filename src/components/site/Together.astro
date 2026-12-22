@@ -1,10 +1,10 @@
 ---
 // Texto en que «Art. 183-A», «F30-1» o «23 kV» no se parten entre dos líneas.
-import { TERMS } from '../../lib/together.mjs';
+import { holdDash, TERMS } from '../../lib/together.mjs';
 
 interface Props {
   text: string;
 }
 ---
 
-{Astro.props.text.split(TERMS).map((part, i) => (i % 2 ? <span class="junto">{part}</span> : part))}
+{holdDash(Astro.props.text).split(TERMS).map((part, i) => (i % 2 ? <span class="junto">{part}</span> : part))}

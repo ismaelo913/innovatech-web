@@ -15,15 +15,23 @@ const terms = [
 
 export const TERMS = new RegExp(`(${terms.map(({ source }) => source).join('|')})`, 'u');
 
-/** Envuelve cada término en `<span class="junto">`. Plugin de rehype. */
+/**
+ * Una raya entre espacios queda al final de la línea, nunca al comienzo.
+ * @param {string} text
+ */
+export function holdDash(text) {
+  return text.replace(/ (?=[—–] )/g, '\u00a0');
+}
+
+/** Aplica `holdDash` y envuelve cada término en `<span class="junto">`. Plugin de rehype. */
 export function rehypeTogether() {
   /** @param {any} node */
   function walk(node) {
     if (!node.children) return;
     node.children = node.children.flatMap((/** @type {any} */ child) => {
       walk(child);
-      if (child.type !== 'text' || !TERMS.test(child.value)) return child;
-      return child.value.split(TERMS).map((/** @type {string} */ value, /** @type {number} */ i) => {
+      if (child.type !== 'text') return child;
+      return holdDash(child.value).split(TERMS).map((/** @type {string} */ value, /** @type {number} */ i) => {
         const text = { type: 'text', value };
         return i % 2 ? { type: 'element', tagName: 'span', properties: { className: ['junto'] }, children: [text] } : text;
       });

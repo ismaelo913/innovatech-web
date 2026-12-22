@@ -4,6 +4,7 @@ import Closing from '../../components/site/Closing.astro';
 import PageHeader from '../../components/site/PageHeader.astro';
 import Photo from '../../components/site/Photo.astro';
 import PhotoPending from '../../components/site/PhotoPending.astro';
+import Together from '../../components/site/Together.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { SERVICES } from '../../lib/constants';
 import { servicePhotos } from '../../lib/servicePhotos';
@@ -49,7 +50,7 @@ const services = (await getCollection('services'))
           ) : (
             <PhotoPending label="local u oficina terminados" />
           )}
-          <p>{description}</p>
+          <p><Together text={description} /></p>
           <ul class="incluye">
             {features.map((feature) => (
               <li>{feature}</li>
