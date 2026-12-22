@@ -1,6 +1,5 @@
 // Animaciones para /servicios: VanillaTilt 3D en tarjetas — sutil y mate,
-// sin glare (el brillo especular lee como plástico pulido, no concreto/acero;
-// ver home-animations.js para el mismo criterio) — + scroll reveal
+// sin glare (el brillo especular lee como plástico pulido, no concreto/acero)
 import { loadVendor, wantsDesktopMotion } from './load-vendor.js';
 
 {

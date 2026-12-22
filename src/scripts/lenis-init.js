@@ -27,19 +27,13 @@ function setupLenis() {
     touchMultiplier: 2,
     infinite: false,
   });
-  window.__lenis = lenis;
   function raf(time) {
     lenis.raf(time);
     requestAnimationFrame(raf);
   }
   requestAnimationFrame(raf);
-  return lenis;
 }
 
 // Scroll suave solo en escritorio con mouse y sin "reducir movimiento"; en el
-// resto Lenis ni se descarga. window.__lenisReady resuelve con la instancia
-// (o null) para que GSAP ScrollTrigger se sincronice con Lenis cuando exista
-// (ver home-animations.js).
-window.__lenisReady = wantsSmoothScroll
-  ? loadLenis().then(setupLenis).catch(() => null)
-  : Promise.resolve(null);
+// resto Lenis ni se descarga.
+if (wantsSmoothScroll) loadLenis().then(setupLenis).catch(() => {});
