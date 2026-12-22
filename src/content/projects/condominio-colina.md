@@ -17,4 +17,4 @@ photos:
     alt: Paño de pavimento abierto, junto a la vereda
 ---
 
-Ejecución de trabajos en Condominio Colina - Santa Elena.
+Ejecución de trabajos en Condominio Colina, Santa Elena.

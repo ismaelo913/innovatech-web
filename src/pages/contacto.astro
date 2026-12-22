@@ -10,6 +10,9 @@ import { PHONE_URL, SERVICES, SITE } from '../lib/constants';
 import { whatsappUrl } from '../lib/utils';
 
 const services = [...SERVICES.map(({ name }) => name), 'Otro'];
+
+const street = 'Canto General 0400, La Granja, Santiago';
+const map = `https://www.google.com/maps?q=${street.replaceAll(' ', '+')},+Chile`;
 ---
 
 <SiteLayout
@@ -44,7 +47,7 @@ const services = [...SERVICES.map(({ name }) => name), 'Otro'];
       <h2>Respuesta rápida por WhatsApp</h2>
       <p>Escríbenos directamente.</p>
       <a
-        class="enlace"
+        class="whatsapp"
         href={whatsappUrl(SITE.whatsapp, 'Hola, quiero consultar sobre un proyecto de construcción.')}
         target="_blank"
         rel="noopener noreferrer"
@@ -79,24 +82,18 @@ const services = [...SERVICES.map(({ name }) => name), 'Otro'];
     <div>
       <h2 id="titulo-mapa">Dónde estamos</h2>
       <p>
-        Canto General 0400, La Granja, Santiago.
-        <a
-          class="enlace"
-          href="https://www.google.com/maps?q=Canto+General+0400,+La+Granja,+Santiago,+Chile"
-          target="_blank"
-          rel="noopener noreferrer">Abrir en Google Maps</a
-        >
+        {street}. <a class="enlace" href={map} target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a>
       </p>
     </div>
     <!-- El mapa pesa más que toda la página: se descarga solo si alguien lo abre -->
     <details class="plegable">
       <summary>Ver el mapa aquí</summary>
       <iframe
-        src="https://www.google.com/maps?q=Canto+General+0400,+La+Granja,+Santiago,+Chile&output=embed"
+        src={`${map}&output=embed`}
         loading="lazy"
         allowfullscreen
         referrerpolicy="no-referrer-when-downgrade"
-        title="Ubicación Innovatech — Canto General 0400, La Granja, Santiago"></iframe>
+        title={`Ubicación Innovatech — ${street}`}></iframe>
     </details>
   </section>
 </SiteLayout>
@@ -167,11 +164,25 @@ const services = [...SERVICES.map(({ name }) => name), 'Otro'];
     margin-top: 4px;
   }
 
-  .enlace {
+  /* Con borde y sin relleno: el botón naranja de esta página es el de enviar */
+  .whatsapp {
     display: flex;
-    gap: 0.5em;
+    gap: 0.55em;
     align-items: center;
+    justify-content: center;
     width: fit-content;
+    max-width: 100%;
+    min-height: 60px;
+    margin-top: 14px;
+    padding: 8px min(1.3em, 5vw);
+    border: 2px solid var(--grafito);
+    font: 620 1.125rem/1.2 var(--letra-dato);
+    text-decoration: none;
+  }
+
+  .whatsapp:hover {
+    background: var(--grafito);
+    color: var(--crema);
   }
 
   .titulo-form {

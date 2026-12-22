@@ -17,4 +17,4 @@ photos:
     alt: Recorrido de las cañerías nuevas en el piso abierto
 ---
 
-Ejecución de trabajos en Condominio en Las Condes.
+Ejecución de trabajos en un condominio de Las Condes.

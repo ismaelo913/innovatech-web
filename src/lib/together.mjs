@@ -2,11 +2,12 @@
 // components/site/Together.astro; en los textos en Markdown, este plugin.
 
 const terms = [
-  /(?:Art\. |artículo )?183-[A-E]/u,
-  /Ley \d+\.\d+/u,
+  /(?:[Aa]rt\. |artículo )?183-[A-E]/u,
+  /[Aa]rt\. \d+(?: bis)?/u,
+  /(?:Ley|D\.S\.) \d[\d.]*\d/u,
   /F30-1/u,
-  // «23 kV», «80 %», «8–15 m²/día»
-  /(?:\d[\d.,]*–)?\d[\d.,]* (?:%|m²(?:\/día)?|cm|kV|V|UTM)(?![\p{L}\d])/u,
+  // «23 kV», «80 %», «8–15 m²/día», «24 horas»
+  /(?:\d[\d.,]*–)?\d[\d.,]* (?:%|m²(?:\/día)?|cm|kV|V|UTM|horas)(?![\p{L}\d])/u,
   // «CLP $95.000», «CLP $400.000–$900.000»
   /CLP \$[\d.]+(?:–\$[\d.]+)?/u,
   // «2–3», «20–30%»

@@ -1,7 +1,7 @@
 ---
 title: Remodelaciones Comerciales
 description: Oficinas, locales comerciales y espacios corporativos funcionales. Ejecución rápida para minimizar tiempos de detención de tu negocio.
-order: 5
+order: 6
 features:
   - Oficinas corporativas y coworking
   - Locales comerciales y retail

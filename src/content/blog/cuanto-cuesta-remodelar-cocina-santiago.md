@@ -115,7 +115,7 @@ Con esa información, una empresa seria entrega un presupuesto desglosado por pa
 Considera un nivel de inversión más alto cuando:
 
 - La cocina es el espacio central de uso diario y el deterioro afecta la calidad de vida
-- Planeas arrendar o vender la propiedad en los próximos 2–3 años (una cocina bien remodelada puede aumentar el valor de arriendo entre 8–15% según estudios de portales inmobiliarios chilenos)
+- Planeas arrendar o vender la propiedad en los próximos 2–3 años
 - Las instalaciones actuales tienen más de 20 años (ahorro en mantenciones futuras)
 
 ---

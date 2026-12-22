@@ -10,7 +10,7 @@ el teléfono descarga solo la parte que se ve, y no la foto entera.
   torre-tableros.jpg    tableros-10.jpeg             630, 0, 950, 720
   tablero.jpg           tableros-4.jpeg              84, 38, 622, 1030
   mina-cmp.jpg          mina-cmp-3.jpeg              60, 0, 945, 720
-  techumbre.jpg         techumbre-2.jpeg             0, 6, 1015, 956
+  techumbre.jpg         estructura-metalica-2.jpeg   0, 6, 1015, 956
   supervisor.jpg        mina-cmp-7.jpeg              0, 0, 792, 720
 
 Tres recortes calzan con un dibujo. Si se cambia la foto, hay que medirlo de nuevo:

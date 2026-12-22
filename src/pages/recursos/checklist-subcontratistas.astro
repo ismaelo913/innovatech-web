@@ -10,14 +10,14 @@ import { CHECKLIST_MESSAGE, CHECKLIST_PDF } from '../../lib/checklist';
 
 <SiteLayout
   title="Checklist legal para contratar subcontratistas"
-  description="Descarga gratis el checklist con los 10 puntos legales y operativos que conviene revisar antes de contratar subcontratistas de construcción en Chile."
+  description="Descarga gratis el checklist con los 10 puntos legales y operativos que conviene revisar al contratar subcontratistas de construcción en Chile."
   cable
 >
   <PageHeader
     id="descargar"
     crumbs={[{ label: 'Inicio', href: '/' }, { label: 'Recursos' }, { label: 'Checklist para contratar subcontratistas' }]}
     title="Checklist del mandante para contratar subcontratistas"
-    lead="Recurso gratuito para constructoras e inmobiliarias: 10 puntos para verificar antes de firmar, antes de empezar y mientras dura la obra. Basado en el Código del Trabajo, la Ley 20.123 y las buenas prácticas de la construcción."
+    lead="Checklist gratuito de control de obra para constructoras e inmobiliarias: 10 puntos para verificar antes de firmar, antes de empezar y mientras dura la obra."
     action={{ label: 'Descargar gratis en PDF', href: CHECKLIST_PDF, download: true }}
   >
     <Photo
@@ -43,6 +43,11 @@ import { CHECKLIST_MESSAGE, CHECKLIST_PDF } from '../../lib/checklist';
         Si pides la información y retienes cuando corresponde, respondes en segundo lugar: primero le cobran a tu contratista
         (<span class="junto">artículo 183-D</span>).
       </p>
+      <p>
+        El checklist se basa en las normas de subcontratación del Código del Trabajo
+        (<span class="junto">Ley 20.123</span>), la <span class="junto">Ley 16.744</span>, el
+        <span class="junto">D.S. 594</span> y las buenas prácticas de la construcción.
+      </p>
     </div>
   </section>
 
@@ -57,9 +62,11 @@ import { CHECKLIST_MESSAGE, CHECKLIST_PDF } from '../../lib/checklist';
 </SiteLayout>
 
 <style>
-  /* La hoja se asoma por sobre el cable, donde otras páginas tienen las torres */
-  .hoja {
+  /* La hoja se asoma por sobre el cable, donde otras páginas tienen las torres. En
+     el teléfono, solo su parte de arriba: así el botón de descarga queda a la vista. */
+  :global(.figura) > .hoja {
     width: min(70vw, 310px);
+    height: 130px;
     overflow: hidden;
     border: 1px solid var(--filete);
     border-bottom: 0;
@@ -70,8 +77,9 @@ import { CHECKLIST_MESSAGE, CHECKLIST_PDF } from '../../lib/checklist';
   }
 
   @media (min-width: 760px) {
-    .hoja {
+    :global(.figura) > .hoja {
       width: calc(368 * var(--u));
+      height: calc(400 * var(--u));
     }
 
     .importa p {

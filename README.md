@@ -23,7 +23,9 @@ npm run preview    # abre http://localhost:4321
 1. Sube los cambios a una rama. Vercel crea sola una **vista previa** con su propio enlace; el sitio publicado no cambia.
 2. Cuando la vista previa esté bien, fusiona la rama a `master`. Eso publica en innovatechconstrucciones.cl.
 
-Para volver atrás: en Vercel, Deployments, abre una versión anterior y elige «Instant Rollback».
+Para un cambio corto no hace falta instalar nada. En github.com, abre el archivo, toca el lápiz y edita. En «Commit changes» elige «Create a new branch» y después «Create pull request»: ahí Vercel deja el enlace a la vista previa. «Merge pull request» lo publica.
+
+Para volver atrás: en Vercel, Deployments, abre la versión anterior y elige «Instant Rollback». Desde ese momento, lo que fusiones a `master` no sale solo: para retomarlo, promueve («Promote») la versión que quieras publicar.
 
 La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, que está en Vercel (ver `.env.example`).
 
@@ -31,10 +33,13 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 
 | Quiero cambiar | Archivo |
 | --- | --- |
-| Teléfono, correo, WhatsApp, redes, menú y servicios | `src/lib/constants.ts` |
+| Teléfono, correo, WhatsApp, redes, menú y servicios | `src/lib/constants.ts`. Los tres primeros van también en el checklist: [rehaz el PDF](#el-pdf-del-checklist) |
+| Dirección | La calle y el mapa, en `src/pages/contacto.astro`; la ciudad, en `src/lib/constants.ts` y, para Google, en `src/components/site/SiteHead.astro` |
+| Horario | `src/pages/contacto.astro` y, para Google, `src/components/site/SiteHead.astro` |
 | Colores, letras y botones | `src/styles/site.css` |
 | Encabezado, pie, botón de WhatsApp, torres con fotos, lista de clientes y cierre de las páginas | `src/components/site/` |
 | Secciones de la portada | `src/components/home/` |
+| Textos de Empresas, Nosotros, Contacto, Cotizador y la página del checklist | `src/pages/`; los de los dos formularios del Cotizador, en `src/components/cotizador/` |
 | Proyectos, servicios y blog | `src/content/`; qué datos lleva cada archivo, en `src/content.config.ts` |
 | Páginas de servicio por comuna | `src/lib/comunas.ts` |
 | Trabajos de «Estimación por trabajos» y comunas del cotizador | `src/components/cotizador/catalog.ts` |
@@ -52,7 +57,7 @@ Los datos por confirmar se ven con un recuadro punteado al usar `npm run dev` y 
 
 ## El PDF del checklist
 
-`public/recursos/checklist-subcontratistas-innovatech.pdf` es la página del checklist impresa: al imprimirla sale sola la hoja, sin menú ni pie. Si cambias los puntos, rehazlo:
+`public/recursos/checklist-subcontratistas-innovatech.pdf` es la página del checklist impresa: al imprimirla sale sola la hoja, sin menú ni pie. Si cambias los puntos, el teléfono, el WhatsApp o el correo, rehazlo:
 
 1. Con `npm run dev` andando, abre http://localhost:4321/recursos/checklist-subcontratistas en Chrome.
 2. Imprimir, destino «Guardar como PDF», tamaño carta, con «Gráficos de fondo» marcado. Debe quedar en una sola hoja.

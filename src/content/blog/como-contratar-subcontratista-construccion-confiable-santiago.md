@@ -57,7 +57,7 @@ Pide el certificado de la mutualidad o del ISL y la nómina de trabajadores ante
 
 ### 5. EPP propio (Equipos de Protección Personal)
 
-El Decreto Supremo N°594 del Ministerio de Salud y la Ley 16.744 obligan al empleador a proveer EPP a sus trabajadores. Un subcontratista que no llega con cascos, zapatos con punta de acero, guantes y arneses (si hay trabajo en altura), te está dejando un riesgo legal y de seguridad: tú debes vigilar que cumpla (Ley 16.744, art. 66 bis) y, si la obra es de tu empresa, proteger a todos los que trabajan en ella (Art. 183-E del Código del Trabajo).
+El Decreto Supremo N°594 del Ministerio de Salud y la Ley 16.744 obligan al empleador a proveer EPP a sus trabajadores. Un subcontratista que no llega con cascos, zapatos con punta de acero, guantes y arneses (si hay trabajo en altura) te está dejando un riesgo legal y de seguridad: tú debes vigilar que cumpla (Ley 16.744, art. 66 bis) y, si la obra es de tu empresa, proteger a todos los que trabajan en ella (Art. 183-E del Código del Trabajo).
 
 Un subcontratista serio llega equipado. No tienes que proveer nada.
 

@@ -11,7 +11,7 @@ features:
   - Enfierradura y moldajes
 ---
 
-## La base de todo gran proyecto
+## De la excavación a la estructura metálica
 
 La obra gruesa es donde se juega la calidad estructural. Nuestros maestros tienen experiencia en fundaciones, albañilería, hormigón armado y estructura metálica. Trabajamos con la precisión que esta etapa exige.
 

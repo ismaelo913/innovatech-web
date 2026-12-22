@@ -1,6 +1,6 @@
 // Los 10 puntos del checklist para contratar subcontratistas. De aquí salen la
-// página y la hoja que se imprime. Si cambia algo, hay que volver a guardar el
-// PDF (README, «El PDF del checklist»).
+// página y la hoja que se imprime. Si cambia algo aquí, o el teléfono, el WhatsApp
+// o el correo, hay que volver a guardar el PDF (README, «El PDF del checklist»).
 //
 // Lo legal se comprobó en diciembre de 2026 con los textos de la Dirección del
 // Trabajo, la Biblioteca del Congreso, el SII y la Superintendencia de

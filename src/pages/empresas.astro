@@ -32,7 +32,7 @@ const facts = [
 const audiences = [
   {
     title: 'Constructoras y subcontratistas',
-    text: 'Necesitas cuadrillas especializadas para partidas específicas: albañilería, terminaciones, estructura. Llegamos con contrato, mutualidad vigente, EPP propio y supervisor en terreno.',
+    text: 'Necesitas cuadrillas especializadas para partidas específicas: montaje eléctrico, albañilería, terminaciones, estructura. Llegamos con contrato, mutualidad vigente, EPP propio y supervisor en terreno.',
   },
   {
     title: 'Inmobiliarias y jefes de proyecto',
@@ -77,6 +77,7 @@ const capabilities = [
 const documents = [
   { title: 'RUT y giro de construcción', text: 'Actividad vigente en el SII.' },
   { title: 'Contratos de trabajo firmados', text: 'De todos los trabajadores en obra.' },
+  { title: 'Mutualidad vigente', text: 'Seguro de accidentes del trabajo, Ley\u00a016.744.' },
   { title: 'EPP completo y propio', text: 'Casco, zapatos, guantes y arnés.' },
   { title: 'Supervisor propio en terreno', text: 'No depende del mandante para coordinar.' },
   { title: 'Factura electrónica', text: 'Con IVA, para tu contabilidad y crédito fiscal.' },
@@ -117,7 +118,11 @@ const schema = {
   provider: { '@type': 'LocalBusiness', name: SITE.fullName, url: SITE.url, telephone: SITE.phone },
   description:
     'Cuadrillas especializadas para constructoras e inmobiliarias en Santiago. Documentación Art. 183-A, mutualidad, EPP y factura electrónica incluidos.',
-  areaServed: { '@type': 'City', name: 'Santiago' },
+  areaServed: {
+    '@type': 'City',
+    name: 'Santiago',
+    containedInPlace: { '@type': 'State', name: 'Región Metropolitana' },
+  },
 };
 ---
 
@@ -133,6 +138,7 @@ const schema = {
     photos={photos}
     caption="Montaje industrial y tableros en la Región Metropolitana. Montaje para CMP en la Región de Atacama."
     action={{ label: 'Solicitar propuesta', href: '#contacto-empresas' }}
+    link={{ label: 'Descargar el checklist gratuito', href: '/recursos/checklist-subcontratistas#descargar' }}
   />
 
   <ul class="datos" role="list">
@@ -234,7 +240,9 @@ const schema = {
     <FormSection from="above">
       <Fragment slot="intro">
         <h2>Solicita una propuesta</h2>
-        <p class="intro">Cuéntanos el proyecto. Un asesor te responde en menos de 24 horas hábiles.</p>
+        <p class="intro">
+          Cuéntanos el proyecto. Un asesor te responde en menos de <span class="junto">24 horas</span> hábiles.
+        </p>
       </Fragment>
       <LeadForm
         id="empresas"
