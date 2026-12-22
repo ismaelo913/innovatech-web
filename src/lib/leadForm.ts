@@ -51,10 +51,13 @@ function problem({ type, title, validity }: Control) {
   return validity.valueMissing ? 'Falta este dato.' : title;
 }
 
-/** Lleva el foco a un elemento y lo deja al centro de la pantalla. */
+/** Lleva el foco a un elemento y lo deja al centro de la pantalla. Si es más alto
+    que el espacio libre, se ve desde su comienzo. */
 function goTo(element: HTMLElement) {
   element.focus({ preventScroll: true });
-  element.scrollIntoView({ block: 'center' });
+  const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement);
+  const room = innerHeight - parseFloat(scrollPaddingTop) - parseFloat(scrollPaddingBottom);
+  element.scrollIntoView({ block: element.offsetHeight > room ? 'start' : 'center' });
 }
 
 /** Los botones de WhatsApp que siempre están a la vista: la barra del teléfono y
