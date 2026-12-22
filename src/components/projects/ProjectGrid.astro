@@ -23,7 +23,7 @@ const towers = projects.map(({ id, data }, i) => {
     `${(vw * Math.max(1, ((photo.width / photo.height) * height) / 4)).toFixed(1)}vw`;
   const wide = i % 3 === 0 || (i % 3 === 1 && i === projects.length - 1);
   const sizes = `(min-width: 760px) ${covered(width, [4.6, 5.8, 5.1][i % 3])}, ${wide ? covered(92, 4.4) : covered(46, 5.2)}`;
-  return { id, ...data, photo, sizes };
+  return { id, ...data, pending: SHOW_PENDING && data.pending, photo, sizes };
 });
 ---
 
@@ -42,9 +42,9 @@ const towers = projects.map(({ id, data }, i) => {
           <h3>
             <a href={`/proyectos/${id}`}>{holdDash(title)}</a>
           </h3>
-          {location && (
+          {(location || pending) && (
             <p>
-              {location} {SHOW_PENDING && pending && <span class="pendiente">{pending}</span>}
+              {location} {pending && <span class="pendiente">{pending}</span>}
             </p>
           )}
         </div>

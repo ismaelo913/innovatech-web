@@ -1,11 +1,12 @@
-// Fotos de obra del encabezado de cada servicio y dónde se tomaron. Remodelaciones
-// comerciales no tiene: falta la foto de un local u oficina terminados.
+// Fotos de obra del encabezado de cada servicio y dónde se tomaron.
 import type { TowerPhoto } from '../components/site/Towers.astro';
 import { projectPhoto } from './projectPhotos';
 
 interface ServicePhotos {
-  photos: TowerPhoto[];
-  caption: string;
+  photos?: TowerPhoto[];
+  caption?: string;
+  /** Foto que falta. En las vistas previas, un recuadro ocupa su lugar. */
+  missing?: string;
 }
 
 const room: TowerPhoto = {
@@ -42,6 +43,9 @@ const services: Record<string, ServicePhotos> = {
     ],
     caption: 'Estructura de techumbre.',
   },
+  'remodelaciones-comerciales': {
+    missing: 'local u oficina terminados',
+  },
   'remodelaciones-residenciales': {
     photos: [
       { photo: projectPhoto('las-condes-4.jpeg'), alt: 'Cañerías nuevas en el piso abierto, antes de tapar' },
@@ -51,6 +55,6 @@ const services: Record<string, ServicePhotos> = {
   },
 };
 
-export function servicePhotos(slug: string): ServicePhotos | undefined {
-  return services[slug];
+export function servicePhotos(slug: string): ServicePhotos {
+  return services[slug] ?? {};
 }

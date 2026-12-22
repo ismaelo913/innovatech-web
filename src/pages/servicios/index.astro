@@ -16,7 +16,8 @@ const services = (await getCollection('services'))
     name: SERVICES.find(({ slug }) => slug === id)?.name ?? data.title,
     description: data.description,
     features: data.features,
-    photo: servicePhotos(id)?.photos[0],
+    photo: servicePhotos(id).photos?.[0],
+    missing: servicePhotos(id).missing,
   }));
 ---
 
@@ -34,12 +35,12 @@ const services = (await getCollection('services'))
   <!-- Cada servicio cuelga del cable, que termina en el botón de WhatsApp -->
   <ul class="servicios tronco entra" role="list">
     {
-      services.map(({ slug, name, description, features, photo }) => (
+      services.map(({ slug, name, description, features, photo, missing }) => (
         <li class="tocable">
           <h2 class="rama">
             <a href={`/servicios/${slug}`}>{name}</a>
           </h2>
-          {photo ? (
+          {photo && (
             <Photo
               src={photo.photo}
               alt={photo.alt}
@@ -47,9 +48,8 @@ const services = (await getCollection('services'))
               sizes="(min-width: 760px) 34vw, 82vw"
               style={photo.focus && `--foco:${photo.focus}`}
             />
-          ) : (
-            <PhotoPending label="local u oficina terminados" />
           )}
+          {missing && <PhotoPending label={missing} />}
           <p><Together text={description} /></p>
           <ul class="incluye">
             {features.map((feature) => (

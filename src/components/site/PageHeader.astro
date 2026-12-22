@@ -2,8 +2,10 @@
 // Encabezado de las páginas interiores: ruta, título y bajada. Con botón repite la
 // firma de la portada: el cable entra por arriba, pasa bajo las torres del logo
 // (o bajo la figura que traiga la página) y termina en el botón.
+import { SHOW_PENDING } from '../../lib/pending';
 import { holdDash } from '../../lib/together.mjs';
 import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+import PhotoPending from './PhotoPending.astro';
 import Together from './Together.astro';
 import Towers, { type TowerPhoto } from './Towers.astro';
 
@@ -17,12 +19,16 @@ interface Props {
   photos?: TowerPhoto[];
   /** Qué obras se ven en las fotos. */
   caption?: string;
+  /** Foto que falta. En las vistas previas, un recuadro ocupa su lugar. */
+  missing?: string;
   /** Botón al que llega el cable. */
   action?: { label: string; href: string; download?: boolean };
+  /** Enlace para una segunda acción, bajo el botón. */
+  link?: { label: string; href: string };
 }
 
-const { id, crumbs, title, lead, photos, caption, action } = Astro.props;
-const hasFigure = photos || Astro.slots.has('figure');
+const { id, crumbs, title, lead, photos, caption, missing, action, link } = Astro.props;
+const hasFigure = photos || (SHOW_PENDING && missing) || Astro.slots.has('figure');
 ---
 
 <header id={id}>
@@ -43,6 +49,7 @@ const hasFigure = photos || Astro.slots.has('figure');
       hasFigure && (
         <div class="figura">
           {photos && <Towers photos={photos} widths={[240, 360, 540, 800, 1200]} height={{ phone: 76, desktop: 27.8 }} />}
+          {missing && <PhotoPending label={missing} />}
           <slot name="figure" />
         </div>
       )
@@ -55,7 +62,18 @@ const hasFigure = photos || Astro.slots.has('figure');
       )
     }
   </div>
-  {caption && <p class="fotos">{caption}</p>}
+  {
+    (link || caption) && (
+      <div class="bajo">
+        {link && (
+          <a class="enlace" href={link.href}>
+            {link.label}
+          </a>
+        )}
+        {caption && <p class="fotos">{caption}</p>}
+      </div>
+    )
+  }
 </header>
 
 <style>
@@ -104,6 +122,10 @@ const hasFigure = photos || Astro.slots.has('figure');
     height: min(76vw, 340px);
   }
 
+  .figura > :global(.falta) {
+    max-width: 70vw;
+  }
+
   .btn {
     position: relative;
     z-index: 1;
@@ -115,8 +137,16 @@ const hasFigure = photos || Astro.slots.has('figure');
     margin-top: 0;
   }
 
+  .bajo {
+    padding: 0 var(--margen);
+  }
+
+  .enlace {
+    margin-top: 6px;
+  }
+
   .fotos {
-    margin: 12px var(--margen) 0;
+    margin-top: 12px;
     color: var(--grafito);
     font-size: 0.94rem;
     line-height: 1.4;
@@ -209,10 +239,16 @@ const hasFigure = photos || Astro.slots.has('figure');
       margin-top: 0;
     }
 
+    .bajo {
+      display: flex;
+      align-items: flex-start;
+    }
+
     /* Bajo las torres, en los 32 px que el botón ocupa por debajo del cable */
     .fotos {
+      flex: none;
       width: calc(347 * var(--u));
-      margin: calc(var(--cable) / 2 + 12px - 32px) calc(var(--margen) + 79 * var(--u)) 0 auto;
+      margin: calc(var(--cable) / 2 + 12px - 32px) calc(79 * var(--u)) 0 auto;
     }
   }
 

@@ -25,7 +25,7 @@ const facts = [
   { label: 'Tipo', value: CATEGORY_LABELS[category] },
   { label: 'Ubicación', value: location, pending },
   { label: 'Fecha', value: date.toLocaleDateString('es-CL', { year: 'numeric', month: 'long', timeZone: 'UTC' }) },
-].filter(({ value }) => value);
+].filter(({ value, pending }) => value || (SHOW_PENDING && pending));
 ---
 
 <SiteLayout

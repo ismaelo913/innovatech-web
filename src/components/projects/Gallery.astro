@@ -20,6 +20,12 @@ const items = await Promise.all(
     return { src, alt, full: full.src, ratio: src.width / src.height };
   }),
 );
+
+// Alto aproximado de las filas desde 560px, en vw. Si las fotos caben en una sola
+// fila, crecen hasta ocupar el ancho (91vw); desde 760px, sin pasar del tope (40vw).
+const total = items.reduce((sum, { ratio }) => sum + ratio, 0);
+const row = total > 4.3 ? 28 : 91 / total;
+const vw = (ratio: number, height: number) => `${Math.round(ratio * height)}vw`;
 ---
 
 <ul class="galeria" role="list">
@@ -30,8 +36,8 @@ const items = await Promise.all(
           <Photo
             src={src}
             alt={alt}
-            widths={[240, 400, 640, 960]}
-            sizes={`(min-width: 760px) ${Math.round(ratio * 28)}vw, ${ratio > 1 ? 92 : 46}vw`}
+            widths={row > 28 ? [240, 400, 640, 960, 1280] : [240, 400, 640, 960]}
+            sizes={`(min-width: 760px) ${vw(ratio, Math.min(40, row))}, (min-width: 560px) ${vw(ratio, row)}, ${ratio > 0.9 ? 92 : 46}vw`}
           />
         </a>
       </li>
@@ -50,7 +56,10 @@ const items = await Promise.all(
     }
   </ul>
   <div class="mandos">
-    <p class="cuenta" aria-live="polite"></p>
+    <p class="cuenta" aria-live="polite" aria-atomic="true">
+      <span></span>
+      <span class="para-lector"></span>
+    </p>
     <button type="button" data-paso="-1">Anterior</button>
     <button type="button" data-paso="1">Siguiente</button>
     <button type="button" class="cerrar">Cerrar</button>
@@ -60,18 +69,30 @@ const items = await Promise.all(
 <script>
   const dialog = document.querySelector('dialog')!;
   const strip = dialog.querySelector('ul')!;
-  const count = dialog.querySelector('.cuenta')!;
+  const [count, description] = dialog.querySelectorAll('.cuenta span');
   const total = strip.children.length;
   let current = 0;
 
-  function show(index: number, behavior: ScrollBehavior) {
-    current = (index + total) % total;
-    strip.scrollTo({ left: current * strip.clientWidth, behavior });
+  /** Dice qué foto está a la vista: su número y, para lectores de pantalla, qué muestra. */
+  function tell() {
     count.textContent = `${current + 1} de ${total}`;
+    description.textContent = strip.querySelectorAll('img')[current].alt;
+  }
+
+  function show(index: number, behavior: ScrollBehavior) {
+    current = index;
+    strip.scrollTo({ left: current * strip.clientWidth, behavior });
+    tell();
   }
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const step = (by: number) => show(current + by, calm.matches || Math.abs(by) > 1 ? 'instant' : 'smooth');
+
+  /** Pasa a la foto que sigue o a la anterior. Entre la última y la primera salta,
+      para no correr por toda la tira. */
+  function step(by: number) {
+    const next = (current + by + total) % total;
+    show(next, calm.matches || next !== current + by ? 'instant' : 'smooth');
+  }
 
   document.querySelectorAll<HTMLAnchorElement>('.galeria a').forEach((link, i) => {
     link.addEventListener('click', (event) => {
@@ -88,9 +109,10 @@ const items = await Promise.all(
   strip.addEventListener('scroll', () => {
     clearTimeout(still);
     still = window.setTimeout(() => {
-      if (!dialog.open) return;
-      current = Math.round(strip.scrollLeft / strip.clientWidth);
-      count.textContent = `${current + 1} de ${total}`;
+      const seen = Math.round(strip.scrollLeft / strip.clientWidth);
+      if (!dialog.open || seen === current) return;
+      current = seen;
+      tell();
     }, 120);
   });
 
@@ -102,7 +124,8 @@ const items = await Promise.all(
 
   dialog.addEventListener('keydown', (event) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!by) return;
+    // Alt o Cmd con una flecha es «volver atrás» en el navegador
+    if (!by || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault(); // Si no, el navegador mueve la tira otra vez
     step(by);
   });
@@ -111,9 +134,10 @@ const items = await Promise.all(
 </script>
 
 <style>
-  /* Cada foto crece según su proporción: las de una fila quedan de igual alto */
+  /* Cada foto crece según su proporción: las de una fila quedan de igual alto. El
+     tope evita que las últimas, si son pocas, crezcan más que las demás. */
   .galeria {
-    --fila: 190px;
+    --fila: min(208px, 48.5vw);
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -121,12 +145,7 @@ const items = await Promise.all(
 
   .galeria li {
     flex: var(--r) 1 calc(var(--r) * var(--fila));
-  }
-
-  /* Evita que las últimas fotos se estiren más que las demás */
-  .galeria::after {
-    content: '';
-    flex: 1.2 1 0;
+    max-width: calc(var(--r) * var(--fila) * 1.9);
   }
 
   .galeria a,
@@ -223,6 +242,18 @@ const items = await Promise.all(
 
   button:hover {
     text-decoration-thickness: 4px;
+  }
+
+  /* Teléfono acostado y tabletas chicas: las mismas filas que en el computador. Si la
+     pantalla es alta, unas pocas fotos verticales también llenan el ancho. */
+  @media (min-width: 560px) and (max-width: 759px) {
+    .galeria {
+      --fila: 22vw;
+    }
+
+    .galeria li {
+      max-width: calc(var(--r) * max(var(--fila) * 1.9, 60vh));
+    }
   }
 
   @media (min-width: 760px) {

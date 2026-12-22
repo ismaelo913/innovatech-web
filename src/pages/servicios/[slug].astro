@@ -118,6 +118,12 @@ const schema = {
     padding: 60px var(--margen) 0;
   }
 
+  /* Del tamaño de los demás títulos de la página, y no de los de un artículo */
+  .detalle :global(.prosa > h2) {
+    font-size: min(2.25rem, calc((100vw - 72px) / 6.6));
+    line-height: 1.02;
+  }
+
   .obras {
     padding: 64px var(--margen) 0;
   }
@@ -155,7 +161,6 @@ const schema = {
       grid-row: 1 / span 40;
       grid-column: 1;
       font-size: min(max(2.25rem, calc(54 * var(--u))), calc(72 * var(--u)));
-      line-height: 1.02;
     }
 
     .detalle :global(.prosa > h2 + *) {
