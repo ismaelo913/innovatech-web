@@ -25,14 +25,14 @@ export interface CatalogCategory {
 export const CATALOG: CatalogCategory[] = [
   {
     name: 'Cuadrillas',
-    note: 'Precio por jornada. Los materiales van aparte.',
+    note: 'Precio por jornada. Materiales, equipos mayores y retiro de escombros van aparte.',
     items: [
       { name: 'Cuadrilla de obra gruesa', description: 'Maestro albañil + 1 ayudante', unit: 'días', price: [95_000, 130_000] },
       { name: 'Cuadrilla de hormigón', description: 'Maestro hormigonero + 2 ayudantes', unit: 'días', price: [150_000, 210_000] },
       { name: 'Cuadrilla de terminaciones', description: 'Maestro terminaciones + 1 ayudante', unit: 'días', price: [90_000, 125_000] },
       { name: 'Cuadrilla de carpintería', description: 'Maestro carpintero + 1 ayudante', unit: 'días' },
       { name: 'Cuadrilla de montaje de acero', description: 'Soldador certificado + montador estructural', unit: 'días', price: [130_000, 190_000] },
-      { name: 'Supervisor de obra', description: 'Coordinación y control diario de avance', unit: 'días', price: [80_000, 120_000] },
+      { name: 'Supervisor de obra', description: 'Coordinación diaria de obras con 3 o más cuadrillas a la vez', unit: 'días', price: [80_000, 120_000] },
     ],
   },
   {

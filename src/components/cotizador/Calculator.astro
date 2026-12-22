@@ -62,7 +62,7 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
 
   <section class="hoja" aria-labelledby="tu-estimacion" tabindex="-1">
     <h2 class="paso" id="tu-estimacion">2. Tu estimación</h2>
-    <p class="vacia">Aquí aparece el precio apenas elijas un trabajo.</p>
+    <p class="vacia">Aquí se suman los trabajos que elijas. Los que no tienen precio se cotizan en la visita.</p>
     <ul role="list"></ul>
     <button type="button" class="limpiar" hidden>Limpiar todo</button>
     <p class="total" hidden></p>
@@ -297,6 +297,10 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     display: block;
   }
 
+  .hoja :global(.sin) {
+    color: var(--texto);
+  }
+
   .hoja :global(button) {
     min-height: 44px;
     border: 0;
@@ -328,7 +332,6 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
 
   .total :global(span) {
     display: block;
-    white-space: nowrap;
   }
 
   .aviso {
@@ -363,7 +366,9 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     cursor: pointer;
   }
 
+  /* `position`: en alto contraste, el fondo que va detrás del monto lo taparía */
   .ver small {
+    position: relative;
     color: inherit;
     font: 500 min(0.9375rem, 4vw)/1.2 var(--letra-dato);
   }
@@ -393,8 +398,11 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     outline-offset: -6px;
   }
 
+  /* Con los datos del correo abiertos queda la barra de siempre: el «Enviar» de esta
+     parecería el del formulario */
   .resumen.a-la-vista,
-  :global(body:has(.resumen:not([hidden], [hidden] *)) .barra-whatsapp) {
+  .resumen.con-correo.alcanzado,
+  :global(body:has(.resumen:not([hidden], [hidden] *, .con-correo.alcanzado:not(.a-la-vista))) .barra-whatsapp) {
     display: none;
   }
 
@@ -475,6 +483,16 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
   @media print {
     .resumen {
       display: none;
+    }
+
+    /* El total va en la misma hoja que su aviso */
+    .total,
+    .aviso {
+      break-inside: avoid;
+    }
+
+    .total {
+      break-after: avoid;
     }
   }
 </style>

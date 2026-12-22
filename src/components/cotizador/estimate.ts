@@ -27,10 +27,11 @@ export const pesos = (n: number) => `$${thousands(n)}`;
 
 export const rangeText = ([from, to]: Range) => `${pesos(from)} a ${pesos(to)}`;
 
-/** Lo que alguien escribió como cantidad: «2.500» son dos mil quinientos, «12,5» son
-    doce y medio, y de «40 m2» vale el 40. Va en unidades enteras, hacia arriba. */
+/** Lo que alguien escribió como cantidad: «2.500» y «2 500» son dos mil quinientos,
+    «12,5» son doce y medio, y de «40 m2» vale el 40. Va en unidades enteras, hacia arriba. */
 export function parseQuantity(text: string): number {
-  const written = text.match(/\d[\d.,]*/)?.[0] ?? '';
+  const together = text.replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1');
+  const written = together.match(/(?:^\s*[.,])?\d+(?:[.,]\d+)*/)?.[0] ?? '';
   const isGrouped = /^[1-9]\d{0,2}([.,]\d{3})+$/.test(written);
   const decimals = isGrouped ? -1 : Math.max(written.lastIndexOf('.'), written.lastIndexOf(','));
   const digits = (part: string) => part.replace(/\D/g, '');
@@ -65,7 +66,7 @@ export function noticeText(jobs: Job[]): string {
   if (!price) return 'La visita no tiene costo. Después recibes el precio por escrito.';
   return [
     'IVA incluido.',
-    jobs.some((job) => job.price && job.unit === 'días') && 'Las jornadas no incluyen materiales.',
+    jobs.some((job) => job.price && job.unit === 'días') && 'Las jornadas no incluyen materiales, equipos mayores ni retiro de escombros.',
     pending === 1 && 'Falta sumar un trabajo que se cotiza en la visita.',
     pending > 1 && `Falta sumar ${pending} trabajos que se cotizan en la visita.`,
     'Es una estimación, no una cotización: el precio definitivo queda por escrito después de la visita y puede ser distinto.',

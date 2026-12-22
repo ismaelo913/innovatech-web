@@ -12,6 +12,8 @@ En el mercado de la construcción en Santiago, la **cuadrilla** es la unidad bá
 
 Esta guía está dirigida principalmente a mandantes — empresas constructoras, inmobiliarias y jefes de proyecto independientes — aunque también es útil para propietarios con proyectos de mayor envergadura.
 
+*Todos los precios incluyen IVA. Valores de referencia para la Región Metropolitana, 2026.*
+
 ---
 
 ## Los 5 tipos de cuadrilla más demandados en Santiago RM

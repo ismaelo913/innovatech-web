@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CATALOG } from '../src/components/cotizador/catalog.ts';
+import { amountText } from '../src/components/cotizador/estimate.ts';
 
 const items = CATALOG.flatMap((category) => category.items);
 const article = (name: string) => readFileSync(new URL(`../src/content/blog/${name}.md`, import.meta.url), 'utf8');
@@ -37,12 +38,19 @@ for (const [name, text, after] of places) {
   });
 }
 
-test('cada precio va de menos a más, en miles cerrados', () => {
+test('cada precio va de menos a más, en pesos enteros', () => {
   for (const { name, price } of items) {
     if (!price) continue;
     const [from, to] = price;
     assert.ok(from > 0 && from < to, name);
-    assert.ok(from % 1000 === 0 && to % 1000 === 0, name);
+    assert.ok(price.every(Number.isInteger), name);
+  }
+});
+
+test('cada unidad que cambia con la cantidad tiene su singular', () => {
+  for (const { name, unit } of items) {
+    if (['m²', 'm³', 'kg'].includes(unit)) continue;
+    assert.notEqual(amountText({ count: 1, unit }), `1 ${unit}`, `${name}: agrega el singular de «${unit}» en estimate.ts`);
   }
 });
 

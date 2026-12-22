@@ -65,9 +65,9 @@ Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Su precio v
 { name: 'Cerámica instalada', description: '…', unit: 'm²', price: [18_000, 35_000] },
 ```
 
-Un trabajo sin `price` dice «Se cotiza en la visita» y no suma. El total, WhatsApp, el correo y el PDF de la estimación se calculan solos.
+Un trabajo sin `price` dice «Se cotiza en la visita» y no suma. El total, WhatsApp, el correo y el PDF de la estimación se calculan solos. Si la unidad es nueva, agrega su singular en `ONE`, de `estimate.ts`: con «puertas» va «puerta».
 
-Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no.
+Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no. Si los cambias en github.com esa prueba no corre: revisa tú el artículo.
 
 ## El PDF del checklist
 

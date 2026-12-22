@@ -4,8 +4,10 @@ import logoUrl from '../../assets/brand/logo-on-light.svg?url';
 import textUrl from '../../assets/fonts/pdf/archivo-400.ttf?url';
 import dataUrl from '../../assets/fonts/pdf/saira-620.ttf?url';
 import titleUrl from '../../assets/fonts/pdf/saira-titulos.ttf?url';
+import { SITE } from '../../lib/constants';
 import { EMAILJS_CONFIG } from '../../lib/emailjs';
-import { setUpLeadForm, setWhatsAppMessage } from '../../lib/leadForm';
+import { setUpLeadForm, setWhatsAppUrl } from '../../lib/leadForm';
+import { inTime, whatsappUrl } from '../../lib/utils';
 import { CATALOG } from './catalog';
 import {
   amountText,
@@ -39,6 +41,7 @@ export function setUpCalculator(): void {
   const sum = find('.total');
   const send = find('.btn');
   const bar = find('.resumen');
+  const sends = root.querySelectorAll<HTMLAnchorElement>('[data-lead-source=whatsapp_estimacion]');
   const live = find('[aria-live]');
   const others = document.getElementById('otras-salidas')!;
   const form = document.getElementById('estimacion') as HTMLFormElement;
@@ -47,9 +50,13 @@ export function setUpCalculator(): void {
   const fields = [...root.querySelectorAll<HTMLInputElement>('.cantidad input')];
   const catalog = CATALOG.flatMap(({ items }) => items);
   const count = (field: HTMLInputElement) => parseQuantity(field.value);
+  /** Sin trabajos, el campo queda vacío y no en «0»: quien escribiera 5 podría terminar
+      pidiendo 50. */
+  const write = (field: HTMLInputElement, n: number) => (field.value = n ? thousands(n) : '');
   const jobs = (): Job[] =>
     catalog.map((item, i) => ({ ...item, count: count(fields[i]) })).filter((job) => job.count > 0);
 
+  let removedAt = -Infinity;
   function row(job: Job, i: number) {
     const price = jobPrice(job);
     const lines = price ? [pesos(price[0]), `a ${pesos(price[1])}`] : ['Se cotiza', 'en la visita'];
@@ -59,10 +66,13 @@ export function setUpCalculator(): void {
     const remove = element('button', 'Quitar');
     remove.type = 'button';
     remove.ariaLabel = `Quitar ${job.name}`;
-    remove.addEventListener('click', () => {
-      fields[catalog.findIndex(({ name }) => name === job.name)].value = '';
+    remove.addEventListener('click', ({ timeStamp }) => {
+      // La lista sube al quitar uno: el segundo toque de un doble toque caería en el siguiente
+      if (timeStamp - removedAt < 500) return;
+      removedAt = timeStamp;
+      write(fields[catalog.findIndex(({ name }) => name === job.name)], 0);
       update();
-      announce(`${job.name}: quitado.`);
+      announce(`Quitaste ${job.name}.`);
       // Quien usa teclado sigue en la lista; si quedó vacía, vuelve al catálogo
       const rest = list.querySelectorAll('button');
       (rest[Math.min(i, rest.length - 1)] ?? find('summary')).focus();
@@ -70,9 +80,13 @@ export function setUpCalculator(): void {
     return element('li', element('div', element('b', job.name), element('small', amountText(job)), remove), amount);
   }
 
+  let message: string;
   function update() {
     const chosen = jobs();
-    const { price } = total(chosen);
+    const text = whatsappText(chosen);
+    if (text === message) return;
+    message = text;
+    const { price, pending } = total(chosen);
     const some = chosen.length > 0;
 
     fields.forEach((field) => field.closest('li')!.classList.toggle('elegido', count(field) > 0));
@@ -95,30 +109,33 @@ export function setUpCalculator(): void {
     }
 
     bar.hidden = others.hidden = !some;
-    find('.ver small').textContent = price ? 'Tu estimación' : 'Tu lista';
+    find('.ver small').textContent = !price ? 'Tu lista' : pending ? 'Estimación parcial' : 'Tu estimación';
     find('.ver b').replaceChildren(
       ...(price
         ? [element('span', pesos(price[0])), ' ', element('span', `a ${pesos(price[1])}`)]
         : [chosen.length === 1 ? '1 trabajo' : `${chosen.length} trabajos`]),
     );
     send.querySelector('span')!.textContent = some ? 'Enviar por WhatsApp' : 'Cotizar por WhatsApp';
-    setWhatsAppMessage(whatsappText(chosen));
-    // Si el correo había fallado, se puede volver a enviar con la lista nueva
+    const url = whatsappUrl(SITE.whatsapp, text);
+    for (const link of sends) link.href = url;
+    setWhatsAppUrl(url);
+    // Lo que ya se envió o se guardó era otra lista
     form.dispatchEvent(new Event('input'));
+    result.textContent = '';
 
     remember(chosen);
     prepare();
   }
 
   function announce(change: string) {
-    const { price } = total(jobs());
-    live.textContent = price ? `${change} Total: entre ${pesos(price[0])} y ${pesos(price[1])}.` : change;
+    const { price, pending } = total(jobs());
+    const rest = pending ? ', más lo que se cotiza en la visita' : '';
+    live.textContent = price ? `${change} Total: entre ${pesos(price[0])} y ${pesos(price[1])}${rest}.` : change;
   }
 
-  /** Deja la cantidad bien escrita y la anuncia. Sin trabajos, el campo queda vacío y no
-      en «0»: quien escribiera 5 podría terminar pidiendo 50. */
+  /** Deja la cantidad bien escrita y la anuncia. */
   function settle(field: HTMLInputElement) {
-    field.value = count(field) ? thousands(count(field)) : '';
+    write(field, count(field));
     const item = catalog[fields.indexOf(field)];
     announce(`${item.name}: ${amountText({ ...item, count: count(field) })}.`);
   }
@@ -135,20 +152,28 @@ export function setUpCalculator(): void {
   });
   root.addEventListener('input', update);
   for (const field of fields) {
-    // Al tocar un campo, lo que se escribe reemplaza lo que tenía
-    field.addEventListener('focus', () => field.select());
+    // Al tocar un campo, lo que se escribe reemplaza lo que tenía. Safari quita esa
+    // selección al soltar el mouse.
+    field.addEventListener('focus', () => {
+      field.select();
+      field.addEventListener('mouseup', (event) => event.preventDefault(), { once: true });
+    });
     // Al salir del campo no se rehace la lista: si se salió tocando un «Quitar», ese
     // botón ya no existiría al soltar y el toque se perdería.
     field.addEventListener('change', () => settle(field));
     field.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') field.blur();
+      if (event.key === 'Enter') {
+        // En el teléfono se cierra el teclado; en computador se sigue en el campo
+        field.blur();
+        if (!matchMedia('(pointer: coarse)').matches) field.focus();
+      }
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
       event.preventDefault();
       step(field, event.key === 'ArrowUp' ? 1 : -1);
     });
   }
   find('.limpiar').addEventListener('click', () => {
-    for (const field of fields) field.value = '';
+    for (const field of fields) write(field, 0);
     update();
     live.textContent = 'Lista vacía.';
     find('summary').focus();
@@ -160,19 +185,19 @@ export function setUpCalculator(): void {
     bringToView(find('.hoja'), 'start');
   });
 
-  // La barra le deja el lugar al botón de enviar: `a-la-vista`, mientras se ve;
-  // `alcanzado`, desde que se llega a él. Los 56 px son lo que tapan el encabezado y la barra.
+  // La barra le deja el lugar al botón de enviar: `a-la-vista`, mientras se ve al menos
+  // la mitad; `alcanzado`, desde que se llega a él. El encabezado tapa 56 px, y la barra igual.
   function watch(state: string, rootMargin: string) {
     const observer = new IntersectionObserver(
-      ([{ isIntersecting }]) => {
-        bar.classList.toggle(state, isIntersecting);
+      (changes) => {
+        bar.classList.toggle(state, changes.pop()!.isIntersecting);
         prepare();
       },
       { rootMargin },
     );
     observer.observe(send);
   }
-  watch('a-la-vista', '-56px 0px');
+  watch('a-la-vista', '-88px 0px -56px');
   watch('alcanzado', '99999px 0px -56px');
 
   // Correo: los datos de contacto aparecen al pedirlo
@@ -181,7 +206,8 @@ export function setUpCalculator(): void {
   toggle.addEventListener('click', () => {
     contact.hidden = !contact.hidden;
     toggle.ariaExpanded = String(!contact.hidden);
-    if (!contact.hidden) bringToView(contact, 'nearest');
+    bar.classList.toggle('con-correo', !contact.hidden);
+    if (!contact.hidden) bringToView(toggle, 'start');
   });
   setUpLeadForm(
     'estimacion',
@@ -198,7 +224,7 @@ export function setUpCalculator(): void {
       },
       whatsapp: `${whatsappText(jobs())}\n\nNombre: ${name}\nTeléfono: ${phone}\nCorreo: ${email}\nComuna: ${comuna}\nContactar por: ${contact_preference}${notes ? `\nNotas: ${notes}` : ''}`,
     }),
-    { templateId: EMAILJS_CONFIG.cotizadorTemplateId },
+    { templateId: EMAILJS_CONFIG.cotizadorTemplateId, links: sends },
   );
 
   // PDF: las letras y el logo se piden al llegar a la estimación con algo elegido, para
@@ -219,7 +245,7 @@ export function setUpCalculator(): void {
         logo: await logo.text(),
       };
     }
-    assets ??= load();
+    assets ??= inTime(load());
     // Si falla, el próximo intento los pide de nuevo
     assets.catch(() => (assets = undefined));
     return assets;
@@ -229,17 +255,33 @@ export function setUpCalculator(): void {
   }
 
   const result = document.getElementById('aviso-pdf')!;
+  function say(text: string) {
+    result.textContent = text;
+    bringToView(result, 'nearest');
+  }
+  let busy = false;
   document.getElementById('en-pdf')!.addEventListener('click', async () => {
-    result.textContent = '';
+    if (busy) return;
+    busy = true;
+    say('Preparando el PDF…');
     try {
-      const pdf = estimatePdf(jobs(), await loadAssets(), new Date());
+      const files = await loadAssets();
+      // Queda libre un segundo después, para que un doble toque no baje dos. No se espera
+      // a la hoja de compartir: algunos teléfonos no avisan que se cerró.
+      setTimeout(() => (busy = false), 1000);
+      // La lista se lee ahora, por si cambió en la espera
+      const chosen = jobs();
+      if (!chosen.length) return;
+      const pdf = estimatePdf(chosen, files, new Date());
       const file = new File([pdf], 'estimacion-innovatech.pdf', { type: 'application/pdf' });
+      result.textContent = '';
       if (await share(file)) return;
       download(file);
       // Los navegadores que abren algunas aplicaciones no descargan, y no avisan
-      result.textContent = `Listo. Búscalo en tus descargas: ${file.name}. Si no aparece, envía la estimación por WhatsApp: lleva lo mismo.`;
+      say('Listo. Es el archivo más nuevo de tus descargas. Si no aparece, envía la estimación por WhatsApp: lleva lo mismo.');
     } catch {
-      result.textContent = 'No se pudo crear el PDF. Envía la estimación por WhatsApp: lleva lo mismo.';
+      busy = false;
+      say('No se pudo crear el PDF. Envía la estimación por WhatsApp: lleva lo mismo.');
     }
   });
 
@@ -250,18 +292,26 @@ export function setUpCalculator(): void {
       // Sin permiso para guardar, la lista dura lo que dure la página
     }
   }
-  try {
-    const saved = new Map<string, number>(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]'));
-    catalog.forEach(({ name }, i) => {
-      if (saved.has(name)) fields[i].value = thousands(saved.get(name)!);
-    });
-  } catch {
-    // Nada guardado, o no se puede leer
+  /** Repone la lista guardada. Al volver atrás manda ella: el navegador puede reponer en
+      los campos cantidades de una visita anterior. */
+  function restore() {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const counts = new Map<string, number>(JSON.parse(saved));
+        catalog.forEach(({ name }, i) => {
+          const n = counts.get(name) ?? 0;
+          // Lo que ya está bien no se toca: puede estar a medio escribir
+          if (count(fields[i]) !== n) write(fields[i], n);
+        });
+      }
+    } catch {
+      // No se puede leer: vale lo que haya en los campos
+    }
+    update();
   }
-
-  update();
-  // Al volver atrás, el navegador puede reponer las cantidades cuando la página ya cargó
-  addEventListener('pageshow', update);
+  restore();
+  addEventListener('pageshow', restore);
 }
 
 /** Mueve la página hasta un elemento, sin animación para quien la tiene desactivada. */

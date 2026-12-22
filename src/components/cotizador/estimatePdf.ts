@@ -57,14 +57,22 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     first.fill(path, color, RIGHT - 131, 33, 131 / 1066);
   }
 
+  const notice: Style = { ...small, size: 10.5 };
+  const noticeLines = wrap(noticeText(jobs), notice, 440);
+  /** Lo que ocupan el total y su aviso. */
+  const ending = (price ? 51 : 9) + noticeLines.length * 15;
+
   for (const job of jobs) {
+    const name = wrap(job.name, strong, AMOUNT - JOB - 16);
     const description = wrap(job.description, small, AMOUNT - JOB - 16);
-    const height = 29 + description.length * 12;
-    reserve(height);
+    const more = (name.length - 1) * 14;
+    const height = 29 + more + description.length * 12;
+    // El último trabajo va en la misma hoja que el total, para que no quede solo
+    reserve(job === jobs.at(-1) ? height + ending : height);
     page.line(`M${JOB} ${y}L${RIGHT} ${y}`, RULE, 0.7);
     page.line(`M${LEFT} ${y + 14}L${JOB - 8} ${y + 14}`, ORANGE, 2.2);
-    page.text(job.name, JOB, y + 18, strong);
-    description.forEach((line, i) => page.text(line, JOB, y + 31 + i * 12, small));
+    name.forEach((line, i) => page.text(line, JOB, y + 18 + i * 14, strong));
+    description.forEach((line, i) => page.text(line, JOB, y + 31 + more + i * 12, small));
     page.text(amountText(job), AMOUNT, y + 18, strong);
     const price = jobPrice(job);
     if (price) page.text(unitPrice(job), AMOUNT, y + 31, small);
@@ -75,9 +83,6 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     y += height;
   }
 
-  const notice: Style = { ...small, size: 10.5 };
-  const lines = wrap(noticeText(jobs), notice, 440);
-  reserve(60 + lines.length * 15);
   page.line(`M${JOB} ${y}L${RIGHT} ${y}`, INK, 2);
   y += 20;
   if (price) {
@@ -87,7 +92,7 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     page.text(text, JOB, y + 22, { ...title, size: 30 * fit, spacing: -0.54 * fit });
     y += 42;
   }
-  lines.forEach((line, i) => page.text(line, JOB, y + 4 + i * 15, notice));
+  noticeLines.forEach((line, i) => page.text(line, JOB, y + 4 + i * 15, notice));
 
   // Contacto, al pie de la última hoja
   page.fill('M40 695L280 695L280 752L40 752Z', ORANGE);

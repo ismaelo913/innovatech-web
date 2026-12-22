@@ -44,8 +44,24 @@ test('una lista corta cabe en una hoja y la completa sigue en otra', () => {
   assert.ok(pages(make(all))! > 1);
 });
 
+test('el total no queda solo en la última hoja: va con el último trabajo', () => {
+  for (let count = 1; count <= all.length; count++) {
+    const sheets = [...make(all.slice(0, count)).matchAll(/stream\n([\s\S]*?)\nendstream/g)]
+      .map(([, content]) => drawn(content))
+      .filter((lines) => lines.length);
+    assert.ok(sheets.at(-1)!.includes(all[count - 1].name), `con ${count} trabajos`);
+  }
+});
+
+test('un nombre largo sigue en otra línea, sin llegar a la cantidad', () => {
+  const name = 'Remodelación de cocina con muebles, cubierta y artefactos';
+  const lines = drawn(make([{ ...all[0], name }]));
+  assert.ok(!lines.includes(name));
+  assert.ok(lines.join(' ').includes(name));
+});
+
 test('sin precios no hay total que mostrar', () => {
-  const lines = drawn(make(all.filter(({ price }) => !price).slice(0, 3)));
+  const lines = drawn(make(all.slice(0, 3).map((job) => ({ ...job, price: undefined }))));
   assert.ok(!lines.some((line) => line.startsWith('Entre ')));
   assert.ok(lines.includes('Se cotiza'));
 });
