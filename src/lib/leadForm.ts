@@ -1,7 +1,7 @@
 // Envío de los formularios (components/forms/LeadForm.astro): por correo con
 // EmailJS y, si falla, por WhatsApp con el mismo contenido ya escrito.
 import { trackLead } from './analytics';
-import { SITE } from './constants';
+import { SITE, WHATSAPP_URL } from './constants';
 import { EMAILJS_CONFIG, isEmailConfigured } from './emailjs';
 import { whatsappUrl } from './utils';
 
@@ -17,9 +17,12 @@ interface Message {
 
 interface Options {
   templateId?: string;
-  /** Devuelve `false` para no enviar todavía. */
-  check?: () => boolean;
+  /** Revisa lo que no es un campo. Si falta algo, lo dice en la página y devuelve
+      el elemento donde se corrige. */
+  check?: () => HTMLElement | undefined;
 }
+
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 /** Con mala señal, el envío puede quedar esperando sin avisar. Pasado este
     tiempo se da por fallado y se ofrece WhatsApp. */
@@ -41,6 +44,25 @@ async function sendEmail(templateId: string, params: Message['email']) {
   if (!response.ok) throw new Error(`EmailJS respondió ${response.status}`);
 }
 
+/** Qué hay que corregir en un campo, o nada si está bien. */
+function problem({ type, title, validity }: Control) {
+  if (validity.valid) return '';
+  if (type === 'radio' || type === 'select-one') return 'Elige una opción.';
+  return validity.valueMissing ? 'Falta este dato.' : title;
+}
+
+/** Lleva el foco a un elemento y lo deja al centro de la pantalla. */
+function goTo(element: HTMLElement) {
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: 'center' });
+}
+
+/** Los botones de WhatsApp que siempre están a la vista: la barra del teléfono y
+    el del encabezado. */
+const fixedLinks = document.querySelectorAll<HTMLAnchorElement>(
+  '[data-lead-source=whatsapp_barra], [data-lead-source=whatsapp_encabezado]',
+);
+
 export function setUpLeadForm(
   id: string,
   compose: (fields: Fields) => Message,
@@ -51,27 +73,63 @@ export function setUpLeadForm(
   const button = form.querySelector<HTMLButtonElement>('.enviar')!;
   const fallback = form.querySelector<HTMLElement>('.respaldo')!;
   const done = box.querySelector<HTMLElement>('.listo')!;
+  const status = box.querySelector('[role=status]')!;
 
   const read = () => Object.fromEntries(new FormData(form)) as Fields;
 
   function reveal(element: HTMLElement) {
     element.hidden = false;
-    element.focus({ preventScroll: true });
-    element.scrollIntoView({ block: 'center' });
+    goTo(element);
+  }
+
+  // Lo que falta se dice junto a cada campo. El globo del navegador muestra solo
+  // el primero y se cierra solo.
+  form.noValidate = true;
+  const note = (field: Control) => field.closest('.campo, fieldset')?.querySelector('.error');
+  const controls = [...form.querySelectorAll<Control>('input, select, textarea')].filter(note);
+
+  function review(field: Control) {
+    const text = problem(field);
+    note(field)!.textContent = text;
+    field.ariaInvalid = String(text !== '');
+    return text;
+  }
+
+  controls.forEach((field) => (field.ariaInvalid = 'false'));
+  // Los avisos salen al enviar y se van apenas el dato queda bien. Si salieran al
+  // dejar un campo, correrían lo de abajo justo cuando la persona toca un botón, y
+  // el toque se perdería.
+  for (const type of ['input', 'change']) {
+    form.addEventListener(type, ({ target }) => {
+      const same = controls.filter(({ name }) => name === (target as Control).name);
+      if (same[0]?.ariaInvalid === 'true') same.forEach(review);
+    });
+  }
+
+  /** Vuelve a como estaba antes de una falla: con el botón de enviar y con el
+      mensaje de siempre en WhatsApp. */
+  function clearFailure() {
+    if (fallback.hidden) return;
+    for (const link of fixedLinks) link.href = WHATSAPP_URL;
+    fallback.hidden = true;
+    form.querySelector<HTMLElement>('.fin')!.hidden = false;
   }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (button.ariaDisabled) return;
-    if (check && !check()) return;
+    const wrong = controls.filter(review);
+    const first = check?.() ?? wrong[0];
+    if (first) return goTo(first);
 
     const fields = read();
     if (fields._honey) return;
     const { email } = compose(fields);
     const label = button.textContent;
 
+    clearFailure();
     button.ariaDisabled = 'true';
-    button.textContent = 'Enviando…';
+    button.textContent = status.textContent = 'Enviando…';
     try {
       if (!isEmailConfigured()) throw new Error('EmailJS sin configurar');
       await Promise.race([
@@ -86,20 +144,19 @@ export function setUpLeadForm(
       // El correo no salió: los datos siguen en el formulario y WhatsApp queda
       // con el mensaje listo. Se lee de nuevo, por si alguien corrigió algo
       // mientras se enviaba.
-      fallback.querySelector<HTMLAnchorElement>('a.btn')!.href = whatsappUrl(SITE.whatsapp, compose(read()).whatsapp);
+      const url = whatsappUrl(SITE.whatsapp, compose(read()).whatsapp);
+      for (const link of [fallback.querySelector<HTMLAnchorElement>('a.btn')!, ...fixedLinks]) link.href = url;
       form.querySelector<HTMLElement>('.fin')!.hidden = true;
       reveal(fallback);
     } finally {
       button.ariaDisabled = null;
       button.textContent = label;
+      status.textContent = '';
     }
   });
 
   // Si cambia algo después de la falla, se puede volver a enviar por correo.
-  form.addEventListener('input', () => {
-    fallback.hidden = true;
-    form.querySelector<HTMLElement>('.fin')!.hidden = false;
-  });
+  form.addEventListener('input', clearFailure);
 
   done.querySelector('button')?.addEventListener('click', () => {
     done.hidden = true;

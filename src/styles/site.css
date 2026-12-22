@@ -465,6 +465,26 @@ p {
   }
 }
 
+/* Lo que falta o hay que corregir en un formulario */
+.error {
+  color: #a3260b;
+  font-weight: 600;
+}
+
+.error:empty {
+  display: none;
+}
+
+/* Lo oyen los lectores de pantalla, pero no se ve */
+.para-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Dato que falta confirmar: visible solo en las vistas previas */
 .pendiente {
   display: inline-block;

@@ -1,5 +1,6 @@
 ---
 // Un campo con su nombre a la vista: texto, correo, teléfono, lista o texto largo.
+// Lo que haya que corregir lo escribe lib/leadForm.ts en `.error`.
 interface Props {
   /** Distingue los campos cuando hay más de un formulario en la página. */
   form: string;
@@ -15,13 +16,20 @@ interface Props {
 
 const { form, name, label, type = 'text', options = [], required = false, autocomplete, hint } = Astro.props;
 
+// Lo mínimo para poder responderle a la persona. `title` dice cómo se corrige.
+const FORMATS: Partial<Record<string, { pattern: string; title: string }>> = {
+  tel: { pattern: '(\\D*\\d){8,}\\D*', title: 'Escribe el teléfono completo, como 9 1234 5678.' },
+  email: { pattern: '.+@.+\\..+', title: 'Escribe el correo completo, como nombre@empresa.cl.' },
+};
+
 const id = `${form}-${name}`;
 const attrs = {
   id,
   name,
   required,
   autocomplete,
-  'aria-describedby': hint && `${id}-ayuda`,
+  'aria-describedby': hint ? `${id}-ayuda ${id}-error` : `${id}-error`,
+  ...FORMATS[type],
 };
 ---
 
@@ -42,6 +50,7 @@ const attrs = {
       <input {...attrs} type={type} />
     )
   }
+  <p class="error" id={`${id}-error`}></p>
 </div>
 
 <style>
@@ -106,9 +115,12 @@ const attrs = {
     outline-offset: 0;
   }
 
-  /* Marca lo que falta solo después de intentar enviar o de salir del campo */
-  :is(input, select, textarea):user-invalid {
+  :is(input, select, textarea)[aria-invalid='true'] {
     border-color: #a3260b;
     box-shadow: inset 0 0 0 1px #a3260b;
+  }
+
+  .error {
+    margin-top: 6px;
   }
 </style>

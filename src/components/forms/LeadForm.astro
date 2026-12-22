@@ -5,6 +5,7 @@
 // escribe con los datos puestos.
 import { PHONE_URL, SITE, WHATSAPP_URL } from '../../lib/constants';
 import EmailAddress from '../site/EmailAddress.astro';
+import Together from '../site/Together.astro';
 import WhatsAppIcon from '../site/WhatsAppIcon.astro';
 
 interface Props {
@@ -34,7 +35,7 @@ const { id, source, submit, note, success } = Astro.props;
     </div>
     <slot />
     <div class="fin">
-      <p class="nota">{note}</p>
+      <p class="nota"><Together text={note} /></p>
       <button class="btn enviar" type="submit">{submit}</button>
     </div>
     <div class="respaldo" tabindex="-1" hidden>
@@ -57,10 +58,11 @@ const { id, source, submit, note, success } = Astro.props;
   </form>
   <div class="listo" tabindex="-1" hidden>
     <h3>{success.title}</h3>
-    <p>{success.text}</p>
+    <p><Together text={success.text} /></p>
     <slot name="success" />
     {success.again && <button type="button">{success.again}</button>}
   </div>
+  <p class="para-lector" role="status"></p>
 </div>
 
 <style>

@@ -15,8 +15,9 @@ const { legend, name, options, checked, required = false, step = false } = Astro
 const long = options.some(({ text }) => text);
 ---
 
-<fieldset class:list={{ larga: long }}>
+<fieldset class:list={{ larga: long }} aria-describedby={required ? `${name}-error` : undefined}>
   <legend class:list={{ paso: step }}>{legend}</legend>
+  {required && <p class="error" id={`${name}-error`}></p>}
   <div>
     {
       options.map(({ value, label, text, id }) => (
@@ -62,9 +63,14 @@ const long = options.some(({ text }) => text);
     cursor: pointer;
   }
 
-  /* Falta elegir: como en los demás campos, se marca al intentar enviar */
-  fieldset:has(input:user-invalid) legend {
+  fieldset:has([aria-invalid='true']) legend {
     color: #a3260b;
+  }
+
+  .error {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
   }
 
   input {
