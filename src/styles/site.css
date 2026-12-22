@@ -513,6 +513,11 @@ p {
 }
 
 @media print {
+  /* En papel no va el botón fijo de WhatsApp, ni el espacio que ocupa */
+  :root {
+    --barra: 0px;
+  }
+
   /* Se conserva el fondo; sin él, la letra clara no se leería */
   .oscuro {
     -webkit-print-color-adjust: exact;
