@@ -1,0 +1,296 @@
+/* Innovatech: colores, letras y piezas que comparten todas las páginas del
+   diseño nuevo. Lo propio de cada sección vive en su componente. */
+
+:root {
+  /* Grafito y naranja salen del logo; el crema es el que ya tenía el sitio. */
+  --grafito: #23272a;
+  --crema: #faf8f5;
+  --naranja: #f67914; /* Solo el cable y los botones de cotizar. Como letra sobre crema no se lee (2,6:1). */
+  --texto: #434a4f; /* Texto secundario sobre crema, 8,5:1 */
+  --texto-claro: #c9cccb; /* Texto secundario sobre grafito, 9,3:1 */
+  --filete: #d8d2c9;
+  --filete-oscuro: #4a5054;
+
+  --letra-dato: var(--font-saira);
+  --letra-texto: var(--font-archivo);
+
+  /* `--u` es una unidad del dibujo: en 1440 px de ancho vale 1 px. Así el cable,
+     las torres y los títulos crecen y se achican juntos. */
+  --u: 1px;
+  --margen: 18px;
+  --cable: 10px;
+  --cable-x: var(--margen); /* Borde izquierdo del cable cuando baja por la página */
+  --encabezado: 56px;
+  --barra: max(60px, 3rem); /* Botón fijo de WhatsApp en el teléfono */
+}
+
+@media (min-width: 760px) {
+  :root {
+    --u: clamp(0.53px, calc(100vw / 1440), 1.2px);
+    --margen: max(calc(64 * var(--u)), calc((100% - 1312 * var(--u)) / 2));
+    --cable-x: calc(var(--margen) + 541 * var(--u));
+    --encabezado: 76px;
+    --barra: 0px;
+  }
+}
+
+/* El grosor del cable va en píxeles enteros: con decimales, los tramos que se
+   juntan quedan corridos. */
+@media (min-width: 1000px) {
+  :root {
+    --cable: 12px;
+  }
+}
+
+@media (min-width: 1340px) {
+  :root {
+    --cable: 14px;
+  }
+}
+
+@media (min-width: 1700px) {
+  :root {
+    --cable: 20px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Lo que se enfoca con el teclado no queda tapado por el encabezado ni la barra */
+  scroll-padding-block: calc(var(--encabezado) + 16px) calc(var(--barra) + 16px);
+}
+
+body {
+  background: var(--crema);
+  color: var(--grafito);
+  font: 400 1.0625rem / 1.45 var(--letra-texto);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 760px) {
+  body {
+    font-size: clamp(1.0625rem, 0.9rem + 0.35vw, 1.1875rem);
+  }
+}
+
+img,
+picture,
+svg {
+  display: block;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2 {
+  font-family: var(--letra-dato);
+  font-style: italic;
+  font-weight: 640;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+/* Los topes son para quien usa letra grande en su equipo: la palabra más larga
+   sigue cabiendo en su columna. */
+h2 {
+  font-size: min(2.25rem, calc((100vw - 72px) / 6.6));
+  line-height: 1.02;
+}
+
+@media (min-width: 760px) {
+  h2 {
+    font-size: min(max(2.25rem, calc(54 * var(--u))), calc(72 * var(--u)));
+  }
+}
+
+h3 {
+  font-family: var(--letra-dato);
+  font-size: 1.375rem;
+  font-weight: 620;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Si aun así no caben, se cortan con guion. Con la letra normal no se cumple. */
+@media (max-width: 19.9em), (min-width: 760px) and (max-width: 47.4em) {
+  h1,
+  h2,
+  h3,
+  footer {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 3 3;
+  }
+}
+
+p {
+  color: var(--texto);
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--grafito);
+  outline-offset: 3px;
+}
+
+/* Secciones con fondo grafito */
+.oscuro {
+  background: var(--grafito);
+  color: var(--crema);
+}
+
+.oscuro p {
+  color: var(--texto-claro);
+}
+
+.oscuro :focus-visible {
+  outline-color: var(--crema);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 2px solid transparent; /* Aparece en el modo de alto contraste */
+  background: var(--naranja);
+  color: var(--grafito);
+  font: 620 1.3125rem / 1.1 var(--letra-dato);
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: #ff9440;
+}
+
+.enlace {
+  display: inline-block;
+  padding: 0.6em 0;
+  color: inherit;
+  font: 500 1.0625rem / 1.4 var(--letra-dato);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  text-wrap: balance;
+}
+
+.enlace:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* Bloque que se toca entero: un servicio, una obra, un contacto. Con mouse, su
+   enlace se subraya al pasar por encima; al tacto va subrayado siempre. */
+.tocable {
+  position: relative;
+}
+
+.tocable a {
+  text-decoration: none;
+}
+
+.tocable a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tocable a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: none) {
+  .tocable a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+  }
+}
+
+/* Cable que baja por una sección, de borde a borde. Los tramos que se juntan se
+   montan siempre 1 o 2 px: justos, con zoom se vería la unión. */
+.tronco {
+  position: relative;
+}
+
+.tronco::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto -1px var(--cable-x);
+  width: var(--cable);
+  background: var(--naranja);
+}
+
+/* Lo que no debe partirse entre dos líneas, como «Art. 183-A» */
+.junto {
+  white-space: nowrap;
+}
+
+/* Dato que falta confirmar: visible solo en las vistas previas */
+.pendiente {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1.5px dashed currentColor;
+  background: none;
+  color: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.saltar {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+  padding: 14px 18px;
+  background: var(--crema);
+  color: var(--grafito);
+  font: 620 1.0625rem / 1.2 var(--letra-dato);
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
+@media print {
+  /* Se conserva el fondo; sin él, la letra clara no se leería */
+  .oscuro {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .tocable {
+    break-inside: avoid;
+  }
+
+  .saltar {
+    display: none;
+  }
+}

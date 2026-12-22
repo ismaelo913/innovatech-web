@@ -1,43 +1,49 @@
-# Astro Starter Kit: Minimal
+# Sitio web de Innovatech
+
+Sitio de [Innovatech](https://innovatechconstrucciones.cl), construcción y montaje eléctrico en Santiago. Está hecho con [Astro](https://astro.build): genera páginas estáticas y se publica en Vercel. Solo el panel de edición (`/keystatic`) y `api/cotizar.py` corren en servidor.
+
+## Ver el sitio en tu computador
+
+Necesitas [Node](https://nodejs.org) 22.12 o superior. En la carpeta del proyecto:
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install      # solo la primera vez
+npm run dev      # abre http://localhost:4321 y se actualiza al guardar
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Para ver la versión final, igual a la que se publica:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run build
+npm run preview
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Publicar
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+1. Sube los cambios a una rama. Vercel crea sola una **vista previa** con su propio enlace; el sitio publicado no cambia.
+2. Cuando la vista previa esté bien, fusiona la rama a `master`. Eso publica en innovatechconstrucciones.cl.
 
-Any static assets, like images, can be placed in the `public/` directory.
+Para volver atrás: en Vercel, Deployments, abre una versión anterior y elige «Instant Rollback».
 
-## 🧞 Commands
+La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, que está en Vercel (ver `.env.example`).
 
-All commands are run from the root of the project, from a terminal:
+## Dónde está cada cosa
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+| Quiero cambiar | Archivo |
+| --- | --- |
+| Teléfono, correo, WhatsApp, redes, menú y servicios | `src/lib/constants.ts` |
+| Colores, letras y botones | `src/styles/site.css` |
+| Encabezado, pie y botón de WhatsApp | `src/components/site/` |
+| Secciones de la portada | `src/components/home/` |
+| Proyectos, servicios y blog (texto) | `src/content/` |
+| Fotos de proyectos | `src/assets/projects/` |
+| Fotos de la portada (recortes de las anteriores) | `src/assets/home/` |
+| Logos de clientes | `src/assets/clientes/` |
+| Logo de Innovatech en SVG: completo o solo el símbolo, para fondo claro u oscuro | `src/assets/brand/` |
+| Testimonios | `docs/testimonios-como-agregar.md` |
 
-## 👀 Want to learn more?
+Las páginas interiores todavía usan el diseño anterior: sus estilos están en `src/styles/global.css`, y su encabezado y pie, en `src/components/layout/`.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+El panel `/keystatic` hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
+
+Los datos por confirmar se ven con un recuadro punteado al usar `npm run dev` y en las vistas previas. En el sitio publicado no aparecen.

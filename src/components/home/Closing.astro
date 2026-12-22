@@ -1,0 +1,123 @@
+---
+import { SITE, WHATSAPP_URL } from '../../lib/constants';
+import WhatsAppIcon from '../site/WhatsAppIcon.astro';
+
+// Si el correo no cabe en una línea, se corta después de la arroba.
+const [mailbox, domain] = SITE.email.split('@');
+---
+
+<!-- El cable termina en el botón de WhatsApp; en el teléfono sigue hasta la barra fija -->
+<section class="cierre tronco" aria-labelledby="cierre">
+  <div class="texto">
+    <h2 id="cierre">Hablemos de tu próximo proyecto</h2>
+    <p>
+      Cuéntanos qué necesitas y te orientamos sin compromiso. Nos gusta construir relaciones antes de construir obras.
+    </p>
+    <a class="btn" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-lead-source="whatsapp_cierre">
+      <WhatsAppIcon />Cotizar por WhatsApp
+    </a>
+  </div>
+  <ul role="list">
+    <li class="tocable"><a href="/cotizador">Cotizar con el formulario</a></li>
+    <li class="tocable"><a href={`tel:${SITE.phone.replaceAll(' ', '')}`}>{SITE.phone}</a></li>
+    <li class="tocable"><a href={`mailto:${SITE.email}`}>{mailbox}@<wbr />{domain}</a></li>
+  </ul>
+</section>
+
+<style>
+  .cierre {
+    padding: 52px var(--margen) 40px 54px;
+  }
+
+  h2 {
+    font-size: min(2.5rem, calc((100vw - 72px) / 6.2));
+  }
+
+  p {
+    margin-top: 14px;
+  }
+
+  .btn {
+    display: none;
+  }
+
+  ul {
+    margin-top: 24px;
+    border-bottom: 1px solid var(--filete);
+    font: 620 1.125rem/1.3 var(--letra-dato);
+  }
+
+  li {
+    border-top: 1px solid var(--filete);
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 8px);
+    width: 20px;
+    height: 3px;
+    background: var(--naranja);
+    transform: translateY(-50%);
+  }
+
+  li a {
+    display: block;
+    padding: 14px 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 760px) {
+    .cierre {
+      display: grid;
+      grid-template-columns: calc(477 * var(--u)) minmax(0, 1fr);
+      column-gap: calc(119 * var(--u));
+      padding: calc(104 * var(--u)) var(--margen);
+    }
+
+    /* Sigue el cable de la sección anterior y dobla hasta el centro del botón,
+       que es lo último de la sección y mide 64 px de alto. */
+    .cierre::before {
+      bottom: calc(104 * var(--u) + 32px - var(--cable) / 2);
+      width: calc(57 * var(--u));
+      border: solid var(--naranja);
+      border-width: 0 0 var(--cable) var(--cable);
+      border-bottom-left-radius: calc(36 * var(--u) + var(--cable) / 2);
+      background: none;
+    }
+
+    .texto {
+      grid-column: 2;
+      align-self: end;
+    }
+
+    h2 {
+      font-size: max(2.5rem, calc(76 * var(--u)));
+      line-height: 0.98;
+    }
+
+    p {
+      max-width: 34em;
+      margin-top: calc(24 * var(--u));
+    }
+
+    .btn {
+      position: relative;
+      display: flex;
+      width: 326px;
+      max-width: 100%;
+      margin-top: calc(40 * var(--u));
+    }
+
+    ul {
+      grid-area: 1 / 1;
+      align-self: end;
+      margin: 0;
+    }
+
+    li::before {
+      display: none;
+    }
+  }
+</style>

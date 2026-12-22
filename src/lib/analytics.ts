@@ -1,6 +1,6 @@
 // Conversiones para Google Analytics 4. Se envían solo si la etiqueta de GA4
 // está cargada (PUBLIC_GA4_MEASUREMENT_ID configurada en Vercel, ver
-// BaseLayout.astro); si no, estas funciones no hacen nada.
+// SiteHead.astro); si no, estas funciones no hacen nada.
 //
 // `generate_lead` es el evento recomendado de GA4 para contactos: en GA4
 // (Administrar → Eventos) hay que marcarlo como evento clave para verlo como

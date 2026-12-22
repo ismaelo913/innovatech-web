@@ -1,0 +1,120 @@
+---
+// Clientes. Los logos van en una sola tinta; src/assets/clientes tiene cada uno
+// recortado y con fondo transparente.
+import cmp from '../../assets/clientes/cmp.png';
+import codelco from '../../assets/clientes/codelco.png';
+import concreta from '../../assets/clientes/concreta.png';
+import eaton from '../../assets/clientes/eaton.png';
+import eecol from '../../assets/clientes/eecol.png';
+import gpr from '../../assets/clientes/gpr.png';
+import inproco from '../../assets/clientes/inproco.png';
+import mipss from '../../assets/clientes/mipss.png';
+import schneider from '../../assets/clientes/schneider.png';
+import sonepar from '../../assets/clientes/sonepar.png';
+import Photo from '../site/Photo.astro';
+
+// El ancho de cada logo se ajustó a ojo para que todos pesen lo mismo.
+const clients = [
+  { name: 'CMP', logo: cmp, width: 106 },
+  { name: 'Codelco, División El Teniente', logo: codelco, width: 112 },
+  { name: 'Schneider Electric', logo: schneider, width: 142 },
+  { name: 'Eaton', logo: eaton, width: 146 },
+  { name: 'Sonepar', logo: sonepar, width: 178 },
+  { name: 'EECOL Electric', logo: eecol, width: 110 },
+  { name: 'Concreta Constructora', logo: concreta, width: 170 },
+  { name: 'GPR Constructora e Inmobiliaria', logo: gpr, width: 132 },
+  { name: 'Inproco', logo: inproco, width: 154 },
+  { name: 'MIPSS', logo: mipss, width: 68 },
+];
+---
+
+<section aria-labelledby="clientes">
+  <h2 id="clientes">Empresas para las que hemos trabajado</h2>
+  <p>
+    Hemos ejecutado y supervisado obra para minería, distribuidoras eléctricas, constructoras e inmobiliarias en
+    Santiago y regiones.
+  </p>
+  <ul role="list">
+    {
+      clients.map(({ name, logo, width }) => (
+        <li>
+          <Photo
+            src={logo}
+            alt={name}
+            widths={[width, width * 2, width * 3]}
+            sizes={`${width}px`}
+            style={`width:min(100%, ${width}px * var(--escala))`}
+          />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    --escala: 0.88;
+    padding: 64px var(--margen) 0;
+  }
+
+  h2 {
+    margin-right: -4px; /* Así cabe en dos líneas en un teléfono de 360 px */
+  }
+
+  p {
+    max-width: 60ch;
+    margin-top: 12px;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    margin-top: 24px;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    min-width: 0; /* Un logo que no carga no ensancha la página */
+    height: 112px;
+    border-top: 1px solid var(--filete);
+  }
+
+  @media (min-width: 760px) {
+    section {
+      --escala: 0.72;
+      padding-top: calc(110 * var(--u));
+    }
+
+    p {
+      margin-top: 14px;
+    }
+
+    ul {
+      grid-template-columns: repeat(5, 1fr);
+      column-gap: 0;
+      margin-top: calc(44 * var(--u));
+    }
+
+    li {
+      height: max(112px, calc(150 * var(--u)));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    section {
+      --escala: 1;
+    }
+  }
+
+  /* Alto contraste: los logos son grafito y necesitan fondo claro */
+  @media (forced-colors: active) {
+    section :global(img) {
+      forced-color-adjust: none;
+      background: var(--crema);
+      outline: 6px solid var(--crema);
+    }
+  }
+</style>

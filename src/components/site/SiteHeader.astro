@@ -1,0 +1,256 @@
+---
+import logo from '../../assets/brand/logo-on-dark.svg';
+import { NAV_LINKS, SITE, WHATSAPP_URL } from '../../lib/constants';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : undefined);
+// En la barra ancha el inicio es el logo.
+const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
+---
+
+<header class="oscuro">
+  <a class="logo" href="/" aria-label={`${SITE.name}, ir al inicio`}>
+    <img src={logo.src} alt="" width={logo.width} height={logo.height} />
+  </a>
+
+  <nav class="ancho" aria-label="Principal">
+    <ul>
+      {wideLinks.map((link) => (
+        <li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <a
+    class="cotizar"
+    href={WHATSAPP_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Cotizar por WhatsApp"
+    data-lead-source="whatsapp_encabezado"
+  >
+    <WhatsAppIcon />Cotizar
+  </a>
+
+  <details class="menu">
+    <summary><span class="abrir">Menú</span><span class="cerrar">Cerrar</span></summary>
+    <nav aria-label="Menú">
+      <ul>
+        {NAV_LINKS.map((link) => (
+          <li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>
+        ))}
+        <li><a href="/cotizador">Cotizar con el formulario</a></li>
+      </ul>
+    </nav>
+  </details>
+</header>
+
+<script>
+  // El menú funciona sin JavaScript; esto lo cierra con Escape, al tocar o
+  // enfocar algo de afuera y al salir de la página. Va `pointerdown` porque
+  // Safari en iPhone no siempre avisa con `click` lo que se toca fuera de un enlace.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary')!.focus();
+  });
+  for (const type of ['pointerdown', 'focusin']) {
+    document.addEventListener(type, (event) => {
+      if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+    });
+  }
+  window.addEventListener('pagehide', () => (menu.open = false));
+</script>
+
+<style>
+  header {
+    position: relative;
+    z-index: 30;
+    overflow-anchor: none; /* Al cerrar el menú, la página no salta */
+    display: flex;
+    align-items: center;
+    height: var(--encabezado);
+    padding-left: var(--margen);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    margin-right: auto;
+  }
+
+  .logo img {
+    width: auto;
+    height: 40px;
+  }
+
+  .logo:focus-visible {
+    outline: none;
+  }
+
+  .logo:focus-visible img {
+    outline: 3px solid var(--crema);
+    outline-offset: 3px;
+  }
+
+  .ancho,
+  .cotizar,
+  .cerrar,
+  .menu[open] .abrir {
+    display: none;
+  }
+
+  .menu[open] .cerrar {
+    display: inline;
+  }
+
+  .menu a,
+  .ancho a {
+    text-decoration: none;
+    text-underline-offset: 0.4em;
+  }
+
+  .menu a:hover,
+  .ancho a:hover,
+  a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    height: var(--encabezado);
+    padding: 0 var(--margen);
+    font: 620 1.0625rem/1 var(--letra-dato);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .menu nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100vh - var(--encabezado) - var(--barra));
+    padding: 0 var(--margen) 14px;
+    overflow-y: auto;
+    border-top: 1px solid var(--filete-oscuro);
+    background: var(--grafito);
+  }
+
+  .menu li + li {
+    border-top: 1px solid var(--filete-oscuro);
+  }
+
+  .menu nav a {
+    display: block;
+    padding: 14px 0;
+    font: 500 1.25rem/1.2 var(--letra-dato);
+  }
+
+  .menu nav a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* Teléfono de lado: en dos columnas se ven todos los enlaces */
+  @media (min-width: 560px) and (max-height: 500px) {
+    .menu nav {
+      border-top: 0;
+    }
+
+    .menu ul {
+      columns: 2;
+      column-gap: 32px;
+    }
+
+    .menu li {
+      border-top: 1px solid var(--filete-oscuro);
+      break-inside: avoid;
+    }
+  }
+
+  @media (min-width: 760px) {
+    header {
+      position: sticky;
+      top: 0;
+      gap: 24px;
+      padding-right: var(--margen);
+      /* Al pasar por una sección oscura se ve dónde termina el encabezado */
+      box-shadow: 0 1px 0 var(--filete-oscuro);
+    }
+
+    .logo img {
+      height: 54px;
+    }
+
+    .cotizar {
+      display: flex;
+      gap: 0.55em;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 2px solid var(--crema);
+      font: 620 1.0625rem/1 var(--letra-dato);
+      text-decoration: none;
+    }
+
+    .cotizar:hover {
+      background: var(--crema);
+      color: var(--grafito);
+    }
+
+    .menu {
+      margin-right: -18px;
+    }
+
+    summary {
+      padding: 0 18px;
+    }
+  }
+
+  /* 1100 px. En em, para que con letra grande quede el menú y no se corte nada. */
+  @media (min-width: 68.75em) {
+    .ancho {
+      display: block;
+      margin-right: 16px;
+    }
+
+    .ancho ul {
+      display: flex;
+      gap: clamp(18px, 2.3vw, 34px);
+    }
+
+    .ancho a {
+      display: block;
+      padding: 12px 0;
+      font: 500 1.03rem/1.4 var(--letra-dato);
+    }
+
+    .menu {
+      display: none;
+    }
+  }
+
+  /* Alto contraste: el logo es crema y necesita fondo oscuro */
+  @media (forced-colors: active) {
+    .logo img {
+      forced-color-adjust: none;
+      background: var(--grafito);
+      outline: 6px solid var(--grafito);
+    }
+
+    .logo:focus-visible img {
+      outline: 3px solid CanvasText;
+    }
+  }
+</style>

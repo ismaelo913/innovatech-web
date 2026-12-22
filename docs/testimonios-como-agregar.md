@@ -1,7 +1,7 @@
 # Testimonios — cómo agregar uno
 
 Los testimonios viven en `src/content/testimonials/`, que hoy **no existe a
-propósito**. `TestimonialsSection.astro` no renderiza nada si no hay
+propósito**. `Testimonials.astro` no renderiza nada si no hay
 archivos ahí, así que el sitio funciona perfectamente sin testimonios hasta
 que existan citas reales.
 

@@ -1,0 +1,141 @@
+---
+// Contenido común del <head>: título y descripción, redes sociales, íconos,
+// medición y datos estructurados. Lo usan los dos layouts, el nuevo
+// (SiteLayout) y el anterior (BaseLayout), para que nada se duplique mientras
+// las páginas pasan al diseño nuevo. Las fuentes las carga cada layout.
+import { SERVICES, SITE } from '../../lib/constants';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** Imagen para compartir (WhatsApp, LinkedIn): ruta desde la raíz, 1200 × 630. */
+  ogImage?: string;
+  /** Qué se ve en esa imagen. */
+  ogImageAlt?: string;
+  /** Datos estructurados propios de la página, además de los de la empresa. */
+  schema?: Record<string, unknown>;
+  /** Artículos del blog: se comparten como og:type "article" con su fecha. */
+  article?: { publishedTime: Date };
+  /** Color de la barra del navegador en el teléfono. */
+  themeColor?: string;
+}
+
+const {
+  title = SITE.name,
+  description = SITE.description,
+  ogImage = '/images/og-default.jpg',
+  ogImageAlt = SITE.fullName,
+  schema,
+  article,
+  themeColor = '#e8730c',
+} = Astro.props;
+
+const pageTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url);
+const ga4Id = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'GeneralContractor', 'Electrician'],
+  name: SITE.fullName,
+  alternateName: SITE.name,
+  description: SITE.description,
+  url: SITE.url,
+  telephone: SITE.phone,
+  email: SITE.email,
+  sameAs: [SITE.socials.linkedin, SITE.socials.instagram],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Santiago',
+    addressRegion: 'Región Metropolitana',
+    addressCountry: 'CL',
+  },
+  areaServed: ['Santiago', 'Región Metropolitana'],
+  image: new URL('/images/logo/logo-full.jpeg', SITE.url).href,
+  logo: new URL('/images/logo/logo-square.png', SITE.url).href,
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '08:00',
+      closes: '18:00',
+    },
+  ],
+  slogan: SITE.tagline,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios de Construcción',
+    itemListElement: SERVICES.map((service) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: service.name },
+    })),
+  },
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+
+<meta property="og:type" content={article ? 'article' : 'website'} />
+{article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={new URL(ogImage, SITE.url)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAlt} />
+<meta property="og:site_name" content={SITE.fullName} />
+<meta property="og:locale" content="es_CL" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+
+<!-- Google Search pide un ícono cuadrado de 48×48 px o múltiplo de 48. -->
+<link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=4" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=4" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" sizes="any" />
+<link rel="apple-touch-icon" href="/favicon-192.png?v=4" />
+<meta name="theme-color" content={themeColor} />
+
+<!-- Microsoft Clarity: se carga cuando la página ya terminó de cargar, para que
+     no compita con el contenido. La cola `clarity(...)` existe desde el inicio,
+     así que las llamadas previas no se pierden. -->
+<script is:inline>
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    function load(){
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    }
+    function idle(){ c.requestIdleCallback ? c.requestIdleCallback(load, { timeout: 3000 }) : setTimeout(load, 1); }
+    if (l.readyState === 'complete') idle(); else c.addEventListener('load', idle);
+  })(window, document, "clarity", "script", "wkz71eh3u9");
+</script>
+
+<!-- Google Analytics 4: solo si PUBLIC_GA4_MEASUREMENT_ID está definido en
+     Vercel (Project Settings → Environment Variables). -->
+{ga4Id && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+    <script is:inline define:vars={{ gaId: ga4Id }}>
+      window.dataLayer = window.dataLayer || [];
+      // En window y no como `function gtag()`: define:vars envuelve este script
+      // en una función, y los eventos de conversión (src/lib/analytics.ts)
+      // necesitan llamar a gtag desde afuera.
+      window.gtag = function gtag(){ dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', gaId);
+    </script>
+  </>
+)}
+
+{schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+<script is:inline type="application/ld+json" set:html={JSON.stringify(business)} />

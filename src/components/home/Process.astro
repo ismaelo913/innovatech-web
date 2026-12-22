@@ -1,0 +1,131 @@
+---
+import supervisor from '../../assets/home/supervisor.jpg';
+import Photo from '../site/Photo.astro';
+
+const points = [
+  {
+    title: 'Precio por escrito',
+    text: 'Presupuesto formal desglosado por partidas antes de firmar cualquier contrato. Anticipo máximo de 30&nbsp;% y sin sorpresas a mitad de obra.',
+  },
+  {
+    title: 'Cumplimiento legal',
+    text: 'Cumplimos al 100&nbsp;% las normas laborales de subcontrato en Chile (<span class="junto">Art. 183-A</span> y siguientes del Código del Trabajo).',
+  },
+  {
+    title: 'Supervisor en obra',
+    text: 'Un profesional a cargo de coordinar, liderar y reportar el avance todos los días.',
+  },
+];
+---
+
+<section aria-labelledby="proceso">
+  <h2 id="proceso">Cómo trabajamos</h2>
+  <Photo
+    class="foto"
+    src={supervisor}
+    alt="Supervisor en terreno revisando un equipo eléctrico, junto a otro técnico"
+    widths={[480, 792]}
+    sizes="(min-width: 760px) max(58vw, 602px), 100vw"
+  />
+  <!-- En el teléfono, el cable sale del equipo de la foto y sigue hasta el final -->
+  <ul class="tronco" role="list">
+    {
+      points.map(({ title, text }) => (
+        <li>
+          <h3>{title}</h3>
+          <p set:html={text} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    padding-top: 64px;
+  }
+
+  h2 {
+    padding: 0 var(--margen) 22px;
+  }
+
+  .foto :global(img) {
+    width: 100%;
+  }
+
+  ul {
+    padding: 14px var(--margen) 30px 54px;
+  }
+
+  li {
+    padding: 16px 0;
+  }
+
+  li + li {
+    border-top: 1px solid var(--filete);
+  }
+
+  li p {
+    margin-top: 4px;
+  }
+
+  /* Teléfono de lado: la foto cabe entera en la pantalla */
+  @media (min-width: 35em) and (max-width: 759.98px) and (orientation: landscape) {
+    .foto :global(img) {
+      height: calc(100svh - var(--barra));
+      object-fit: cover;
+      object-position: 50% 25%;
+    }
+  }
+
+  @media (min-width: 760px) {
+    section {
+      display: grid;
+      grid-template-columns: calc(477 * var(--u)) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: calc(64 * var(--u));
+      padding: calc(110 * var(--u)) 0 0 var(--margen);
+    }
+
+    h2 {
+      padding: 0;
+    }
+
+    .foto {
+      grid-area: 1 / 2 / 3;
+      position: relative;
+      min-height: calc(600 * var(--u));
+    }
+
+    .foto :global(img) {
+      position: absolute;
+      height: 100%;
+      object-fit: cover;
+      object-position: 100% 40%;
+    }
+
+    ul {
+      align-self: end;
+      padding: calc(40 * var(--u)) 0;
+    }
+
+    ul::before {
+      display: none;
+    }
+
+    li {
+      padding: calc(20 * var(--u)) 0;
+      border-top: 1px solid var(--filete);
+    }
+
+    h3 {
+      font-size: 1.4375rem;
+    }
+  }
+
+  @media (min-width: 1921px) {
+    section {
+      padding-right: var(--margen);
+    }
+  }
+</style>

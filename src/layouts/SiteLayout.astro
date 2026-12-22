@@ -1,0 +1,60 @@
+---
+// Layout del diseño nuevo: encabezado, contenido, pie y botón de WhatsApp.
+import { Font } from 'astro:assets';
+import Analytics from '@vercel/analytics/astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import SiteHead, { type Props as HeadProps } from '../components/site/SiteHead.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import WhatsAppBar from '../components/site/WhatsAppBar.astro';
+import '../styles/site.css';
+
+interface Props extends HeadProps {
+  /** En el teléfono, el cable de la página sigue por el pie hasta la barra de WhatsApp. */
+  cable?: boolean;
+}
+
+const { cable, ...head } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <SiteHead
+      themeColor="#23272a"
+      ogImage="/images/og-innovatech.jpg"
+      ogImageAlt="Innovatech: obra eléctrica y construcción sin el riesgo de siempre"
+      {...head}
+    />
+    <!-- Se precargan solo las letras que se ven al abrir la página. -->
+    <Font
+      cssVariable="--font-saira"
+      preload={[
+        { weight: 640, style: 'italic' },
+        { weight: 620, style: 'normal' },
+      ]}
+    />
+    <Font cssVariable="--font-archivo" preload={[{ weight: 400 }]} />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <SiteHeader />
+    <WhatsAppBar />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter cable={cable} />
+    <Analytics />
+
+    <!-- Contactos en GA4: clics a WhatsApp, teléfono y correo (no hace nada si GA4 no está cargado) -->
+    <script>
+      import { trackContactLinks } from '../lib/analytics';
+      trackContactLinks();
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

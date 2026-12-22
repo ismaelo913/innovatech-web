@@ -7,17 +7,14 @@ import vercel from '@astrojs/vercel';
 import keystatic from '@keystatic/astro';
 
 /**
- * Fuente servida desde el propio dominio. Los archivos de src/assets/fonts
- * son los mismos que entregaba Google Fonts (variables, subconjunto latin;
- * ver el README de esa carpeta) y los pesos replican los que se le pedían,
- * así que el sitio se ve igual pero sin depender de fonts.googleapis.com.
+ * Fuentes servidas desde el propio dominio, con `font-display: swap`. De dónde
+ * sale cada archivo y con qué licencia: src/assets/fonts/README.txt.
  * @param {string} name
  * @param {`--${string}`} cssVariable
- * @param {string} file
- * @param {number[]} weights
  * @param {string[]} fallbacks
+ * @param {Array<{ file: string, weight: number, style?: 'normal' | 'italic' }>} files
  */
-function localFont(name, cssVariable, file, weights, fallbacks) {
+function localFont(name, cssVariable, fallbacks, files) {
   return {
     provider: fontProviders.local(),
     name,
@@ -25,11 +22,18 @@ function localFont(name, cssVariable, file, weights, fallbacks) {
     fallbacks,
     options: {
       variants: /** @type {[any, ...any[]]} */ (
-        weights.map((weight) => ({ weight, style: 'normal', src: [`./src/assets/fonts/${file}`] }))
+        files.map(({ file, weight, style = 'normal' }) => ({
+          weight,
+          style,
+          src: [`./src/assets/fonts/${file}`],
+        }))
       ),
     },
   };
 }
+
+/** Diseño anterior: un archivo variable que cubre todos los pesos. @param {string} file @param {number[]} weights */
+const variable = (file, weights) => weights.map((weight) => ({ file, weight }));
 
 // https://astro.build/config
 export default defineConfig({
@@ -51,10 +55,22 @@ export default defineConfig({
     '/index-b': '/',
   },
   fonts: [
-    localFont('Inter', '--font-inter', 'inter-latin.woff2', [400, 500, 600, 700, 800], ['sans-serif']),
-    localFont('Big Shoulders Display', '--font-big-shoulders', 'big-shoulders-display-latin.woff2', [700, 800, 900], ['sans-serif']),
-    localFont('Big Shoulders Stencil Display', '--font-big-shoulders-stencil', 'big-shoulders-stencil-display-latin.woff2', [700, 900], ['monospace']),
-    localFont('JetBrains Mono', '--font-jetbrains-mono', 'jetbrains-mono-latin.woff2', [500, 700], ['monospace']),
+    // Diseño nuevo: Saira en títulos (cursiva, como la letra del logo) y datos;
+    // Archivo en el texto corrido.
+    localFont('Saira', '--font-saira', ['sans-serif'], [
+      { file: 'saira-titulos.woff2', weight: 640, style: 'italic' },
+      { file: 'saira-500.woff2', weight: 500 },
+      { file: 'saira-620.woff2', weight: 620 },
+    ]),
+    localFont('Archivo', '--font-archivo', ['sans-serif'], [
+      { file: 'archivo-400.woff2', weight: 400 },
+      { file: 'archivo-600.woff2', weight: 600 },
+    ]),
+    // Diseño anterior: se van cuando las páginas interiores cambien.
+    localFont('Inter', '--font-inter', ['sans-serif'], variable('inter-latin.woff2', [400, 500, 600, 700, 800])),
+    localFont('Big Shoulders Display', '--font-big-shoulders', ['sans-serif'], variable('big-shoulders-display-latin.woff2', [700, 800, 900])),
+    localFont('Big Shoulders Stencil Display', '--font-big-shoulders-stencil', ['monospace'], variable('big-shoulders-stencil-display-latin.woff2', [700, 900])),
+    localFont('JetBrains Mono', '--font-jetbrains-mono', ['monospace'], variable('jetbrains-mono-latin.woff2', [500, 700])),
   ],
   adapter: vercel(),
   integrations: [
@@ -64,5 +80,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Sin esto, con `npm run dev` no se activan los formularios ni /keystatic:
+    // Vite se detiene en un módulo virtual de Keystatic al preparar React.
+    optimizeDeps: { exclude: ['@keystatic/astro/internal/keystatic-api.js'] },
   },
 });
