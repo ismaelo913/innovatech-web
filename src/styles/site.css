@@ -418,6 +418,7 @@ p {
   inset: -1px auto -1px var(--cable-x);
   width: var(--cable);
   background: var(--naranja);
+  pointer-events: none; /* es un dibujo: lo que queda debajo se puede tocar */
 }
 
 /* El cable entra por la derecha, corre por arriba de la sección y dobla hacia abajo */
@@ -512,6 +513,11 @@ p {
 }
 
 @media print {
+  /* En papel no va el botón fijo de WhatsApp, ni el espacio que ocupa */
+  :root {
+    --barra: 0px;
+  }
+
   /* Se conserva el fondo; sin él, la letra clara no se leería */
   .oscuro {
     -webkit-print-color-adjust: exact;

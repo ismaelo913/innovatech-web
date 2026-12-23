@@ -1,5 +1,6 @@
 ---
-import Estimate from '../components/cotizador/Estimate.astro';
+import Calculator from '../components/cotizador/Calculator.astro';
+import SendOptions from '../components/cotizador/SendOptions.astro';
 import VisitRequest from '../components/cotizador/VisitRequest.astro';
 import FormSection from '../components/forms/FormSection.astro';
 import Breadcrumbs from '../components/site/Breadcrumbs.astro';
@@ -26,29 +27,33 @@ const steps = [
 ---
 
 <SiteLayout
-  title="Cotizador"
-  description="Solicita una cotización para tu proyecto de construcción con Innovatech. Calidad que se ve, seguridad que se siente."
+  title="Cotizador: calcula el precio de tu obra"
+  description="Elige los trabajos y mira entre cuánto y cuánto cuestan, con IVA incluido. Los que no tienen precio se cotizan en una visita sin costo en Santiago."
 >
   <FormSection from="header">
     <Fragment slot="intro">
       <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Cotizador' }]} />
-      <h1>Solicita tu cotización</h1>
+      <h1>Calcula el precio de tu obra</h1>
       <p class="bajada">
-        Cuéntanos tu proyecto o arma una lista trabajo por trabajo. La cotización real siempre se entrega tras la
-        visita en terreno.
+        Elige los trabajos, pon las cantidades y mira al instante entre cuánto y cuánto cuestan. O pide una visita sin
+        costo: el precio final queda por escrito.
       </p>
     </Fragment>
 
     <div class="modos" role="tablist" aria-label="Forma de cotizar">
-      <button type="button" role="tab" id="modo-visita" aria-controls="panel-visita" aria-selected="true">
-        Solicitar visita
+      <button type="button" role="tab" id="modo-precio" aria-controls="panel-precio" aria-selected="true">
+        Calcular precio
       </button>
-      <button type="button" role="tab" id="modo-estimacion" aria-controls="panel-estimacion" aria-selected="false" tabindex="-1">
-        Estimación por trabajos
+      <button type="button" role="tab" id="modo-visita" aria-controls="panel-visita" aria-selected="false" tabindex="-1">
+        Solicitar visita
       </button>
     </div>
 
-    <div id="panel-visita" role="tabpanel" aria-labelledby="modo-visita">
+    <div id="panel-precio" role="tabpanel" aria-labelledby="modo-precio">
+      <Calculator />
+    </div>
+
+    <div id="panel-visita" role="tabpanel" aria-labelledby="modo-visita" hidden>
       <h2>Solicitud de visita técnica</h2>
       <p class="explica">
         Cuéntanos tu proyecto. Coordinamos una visita en terreno sin costo para evaluar el alcance y entregarte una
@@ -57,14 +62,7 @@ const steps = [
       <VisitRequest />
     </div>
 
-    <div id="panel-estimacion" role="tabpanel" aria-labelledby="modo-estimacion" hidden>
-      <h2>Estimación por trabajos</h2>
-      <p class="explica">
-        Elige los trabajos del catálogo (cuadrillas, remodelaciones, terminaciones, obra gruesa y más) y arma tu lista. Te
-        enviamos el precio por escrito después de la visita en terreno.
-      </p>
-      <Estimate />
-    </div>
+    <SendOptions slot="below" />
 
     <Fragment slot="after">
       <h2>¿Qué pasa después de contactarnos?</h2>
@@ -85,42 +83,51 @@ const steps = [
   </FormSection>
 </SiteLayout>
 
-<script>
-  // Los dos formularios siguen en la página: cambiar de uno a otro no borra nada
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+<!-- Va escrito en la página, y no en un archivo aparte, para que quien llega a pedir una
+     visita (/cotizador#visita) no alcance a ver la otra pestaña. -->
+<script is:inline>
+  {
+    const tabs = [...document.querySelectorAll('[role=tab]')];
 
-  function select(tab: HTMLButtonElement) {
-    for (const other of tabs) {
-      const active = other === tab;
-      other.ariaSelected = String(active);
-      other.tabIndex = active ? 0 : -1;
-      document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !active;
+    // Las dos partes siguen en la página: cambiar de una a otra no borra nada
+    const select = (tab) => {
+      for (const other of tabs) {
+        const active = other === tab;
+        other.ariaSelected = String(active);
+        other.tabIndex = active ? 0 : -1;
+        document.getElementById(other.getAttribute('aria-controls')).hidden = !active;
+      }
+    };
+    const choose = (tab) => {
+      select(tab);
+      // Al recargar o volver atrás se abre la misma pestaña
+      history.replaceState(history.state, '', tab.id === 'modo-visita' ? '#visita' : location.pathname + location.search);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(tab));
+      tab.addEventListener('keydown', ({ key }) => {
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+        const next = tabs[(i + 1) % tabs.length];
+        choose(next);
+        next.focus();
+      });
+    });
+
+    // Desde la página de un servicio (/cotizador#obra-gruesa) se llega con él elegido
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && document.getElementById('panel-visita').contains(target)) {
+      select(document.getElementById('modo-visita'));
+      const option = target.matches('label') && target.querySelector('input');
+      if (option) option.checked = true;
     }
   }
+</script>
 
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => select(tab));
-    tab.addEventListener('keydown', ({ key }) => {
-      if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
-      const next = tabs[(i + 1) % tabs.length];
-      select(next);
-      next.focus();
-    });
-  });
+<script>
+  import { setUpCalculator } from '../components/cotizador/calculator';
 
-  // Al volver atrás con trabajos ya elegidos, se abre la estimación y no la visita
-  addEventListener('pageshow', ({ persisted }) => {
-    if (persisted) return;
-    const estimate = document.getElementById('modo-estimacion') as HTMLButtonElement;
-    const quantities = document.querySelectorAll<HTMLInputElement>('#panel-estimacion input[type=number]');
-    if ([...quantities].some(({ value }) => value)) select(estimate);
-  });
-
-  // Desde la página de un servicio se llega con ese servicio elegido
-  if (location.hash.length > 1) {
-    const option = document.getElementById(location.hash.slice(1))?.querySelector<HTMLInputElement>('input[type=radio]');
-    if (option) option.checked = true;
-  }
+  setUpCalculator();
 </script>
 
 <style>
@@ -131,11 +138,27 @@ const steps = [
     margin-bottom: 30px;
   }
 
-  /* Sin JavaScript no hay cómo cambiar de formulario: queda la solicitud de visita */
+  /* Sin JavaScript no hay cómo cambiar de pestaña: van la lista de precios y, debajo, la
+     solicitud de visita. */
   @media (scripting: none) {
     .modos {
       display: none;
     }
+
+    #panel-visita {
+      display: block !important;
+      margin-top: 44px;
+    }
+  }
+
+  /* Quien llega a pedir una visita ve también las pestañas */
+  #panel-visita :global(#visita) {
+    scroll-margin-top: 260px;
+  }
+
+  /* El correo y el PDF son de la estimación */
+  :global(.columna:has(#panel-precio[hidden]) #otras-salidas) {
+    display: none;
   }
 
   [role='tab'] {

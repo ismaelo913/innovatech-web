@@ -173,4 +173,12 @@ const year = new Date().getFullYear();
       outline-offset: 9px;
     }
   }
+
+  /* En papel no hay que apuntar: va más bajo y entero en una hoja */
+  @media print {
+    footer {
+      --aire: 4px;
+      break-inside: avoid;
+    }
+  }
 </style>

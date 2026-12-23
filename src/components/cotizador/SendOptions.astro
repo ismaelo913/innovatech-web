@@ -1,0 +1,93 @@
+---
+// Las otras dos salidas de la estimación, bajo el botón de WhatsApp: mandarla por correo
+// con los datos de contacto o guardarla en PDF. Aparecen cuando hay trabajos elegidos.
+import Choices from '../forms/Choices.astro';
+import Field from '../forms/Field.astro';
+import LeadForm from '../forms/LeadForm.astro';
+import { COMUNAS } from './catalog';
+---
+
+<div id="otras-salidas" hidden>
+  <div class="otras">
+    <button type="button" class="enlace" id="por-correo" aria-expanded="false" aria-controls="datos-correo">
+      Enviar por correo
+    </button>
+    <button type="button" class="enlace" id="en-pdf">Guardar en PDF</button>
+  </div>
+  <p role="status" id="aviso-pdf"></p>
+
+  <div id="datos-correo" hidden>
+    <h2>Tus datos, para responderte</h2>
+    <LeadForm
+      id="estimacion"
+      source="cotizador_avanzado"
+      submit="Enviar estimación"
+      note="Va con todos los trabajos que elegiste. Te contactamos en menos de 24 horas hábiles para afinar los detalles y coordinar la visita en terreno."
+      success={{
+        title: '¡Estimación enviada!',
+        text: 'Te contactaremos dentro de 24 horas hábiles. Coordinaremos una visita técnica en terreno para evaluar tu proyecto y preparar la cotización real.',
+        again: 'Enviar otra cotización',
+      }}
+    >
+      <Field form="estimacion" name="name" label="Nombre completo" autocomplete="name" required />
+      <div class="par">
+        <Field form="estimacion" name="phone" label="Teléfono" type="tel" autocomplete="tel" required />
+        <Field form="estimacion" name="email" label="Correo" type="email" autocomplete="email" required />
+      </div>
+      <Field form="estimacion" name="comuna" label="Comuna" type="select" options={COMUNAS} required />
+      <Field
+        form="estimacion"
+        name="notes"
+        label="Notas adicionales"
+        type="textarea"
+        hint="Plazos, condiciones especiales, referencias del lugar."
+      />
+      <Choices
+        legend="Prefiero contacto por"
+        name="contact_preference"
+        options={[
+          { value: 'whatsapp', label: 'WhatsApp' },
+          { value: 'llamada', label: 'Llamada' },
+          { value: 'email', label: 'Correo' },
+        ]}
+        checked="whatsapp"
+      />
+    </LeadForm>
+  </div>
+</div>
+
+<style>
+  .otras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-top: 10px;
+  }
+
+  .enlace {
+    min-height: 48px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    scroll-margin-top: -8px; /* al abrir el correo, sin un borde del botón grande encima */
+  }
+
+  #aviso-pdf {
+    font-size: 1rem;
+  }
+
+  #datos-correo {
+    margin-top: 28px;
+  }
+
+  h2 {
+    margin-bottom: 18px;
+    font: 620 1.375rem/1.15 var(--letra-dato);
+    letter-spacing: 0;
+  }
+
+  /* Enviado: ya no se piden datos */
+  :global(#datos-correo:has(.listo:not([hidden])) > h2) {
+    display: none;
+  }
+</style>

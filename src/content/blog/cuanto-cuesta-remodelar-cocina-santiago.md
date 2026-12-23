@@ -65,15 +65,17 @@ Remodelación integral con cambios estructurales o de distribución:
 
 | Partida | Precio referencial |
 |---------|-------------------|
-| Cuadrilla terminaciones (día: maestro + ayudante) | CLP $95.000 – $130.000 |
+| Cuadrilla terminaciones (día: maestro + ayudante) | CLP $90.000 – $125.000 |
 | Cerámica básica instalada | CLP $18.000 – $35.000 / m² |
 | Porcelanato premium instalado | CLP $35.000 – $65.000 / m² |
 | Mesón granito instalado | CLP $85.000 – $160.000 / ml |
 | Mesón cuarzo instalado | CLP $160.000 – $300.000 / ml |
 | Muebles de cocina económicos | CLP $180.000 – $320.000 / ml |
 | Muebles de cocina a medida | CLP $350.000 – $800.000 / ml |
-| Punto eléctrico nuevo | CLP $25.000 – $55.000 |
+| Punto eléctrico nuevo (solo mano de obra) | CLP $25.000 – $55.000 |
 | Grifería instalada (básica) | CLP $80.000 – $200.000 |
+
+*El precio por m² de cerámica y porcelanato no incluye sacar el revestimiento anterior.*
 
 ---
 
@@ -89,7 +91,7 @@ Muros con humedad, piso irregular o instalaciones eléctricas sin tierra (sin ne
 
 ### 3. Los materiales de terminación
 
-La diferencia entre un cerámico de CLP $7.000/m² y un porcelanato importado de CLP $22.000/m² puede representar **CLP $1.500.000–$4.000.000 adicionales** en una cocina de 12 m² de muro. Es el ítem más fácil de ajustar al presupuesto disponible.
+La diferencia entre un cerámico de CLP $7.000/m² y un porcelanato importado de CLP $22.000/m² se repite en cada metro cuadrado. Con los precios instalados de la tabla, el porcelanato puede sumar **hasta CLP $564.000** en una cocina de 12 m² de muro. Es el ítem más fácil de ajustar al presupuesto disponible.
 
 ### 4. La empresa o maestro que ejecuta la obra
 
@@ -124,4 +126,4 @@ Considera un nivel de inversión más alto cuando:
 
 En Innovatech realizamos visitas técnicas gratuitas en toda la Región Metropolitana. Evaluamos el estado actual, definimos el alcance contigo y entregamos un presupuesto formal desglosado por partidas.
 
-[Solicitar visita técnica](/cotizador)
+[Solicitar visita técnica](/cotizador#visita)

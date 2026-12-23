@@ -1,8 +1,9 @@
 ---
 // Un formulario con el cable de la página, que baja junto a los campos y termina
 // en el botón de enviar. La presentación (título, datos de contacto) va a la
-// izquierda en computador y arriba en el teléfono. Lo que va en `after` queda
-// debajo de la presentación en computador y después del formulario en el teléfono.
+// izquierda en computador y arriba en el teléfono. Lo que va en `below` queda bajo el
+// botón, ya sin cable. Lo que va en `after`, debajo de la presentación en computador y
+// después del formulario en el teléfono.
 interface Props {
   /** De dónde viene el cable: del encabezado del sitio (el formulario abre la
       página) o de la sección de arriba. */
@@ -14,7 +15,10 @@ const { from } = Astro.props;
 
 <section class={from === 'header' ? 'primera' : 'sigue'}>
   <div class="presenta"><slot name="intro" /></div>
-  <div class="campos"><slot /></div>
+  <div class="columna">
+    <div class="campos"><slot /></div>
+    <slot name="below" />
+  </div>
   {Astro.slots.has('after') && <div class="despues"><slot name="after" /></div>}
 </section>
 
@@ -147,9 +151,12 @@ const { from } = Astro.props;
       margin-top: calc(20 * var(--u));
     }
 
-    .campos {
+    .columna {
       grid-area: 1 / 2 / 3;
       align-self: start;
+    }
+
+    .campos {
       margin: 0;
       padding: 0;
     }

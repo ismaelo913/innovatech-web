@@ -8,8 +8,9 @@ import WhatsAppIcon from './WhatsAppIcon.astro';
 interface Props {
   title?: string;
   text?: string;
-  /** Página del formulario, para llegar con un servicio ya elegido. */
-  form?: string;
+  /** Servicio que queda elegido en el formulario de visita. Sin él, el enlace lleva a
+      calcular el precio. */
+  service?: string;
   /** De dónde viene el cable: de la sección de arriba o del borde derecho de la pantalla. */
   from?: 'above' | 'side';
   /** Enlace al checklist, para quien contrata subcontratistas. */
@@ -22,7 +23,7 @@ interface Props {
 const {
   title = 'Hablemos de tu próximo proyecto',
   text = 'Cuéntanos qué necesitas y te orientamos sin compromiso. Nos gusta construir relaciones antes de construir obras.',
-  form = '/cotizador',
+  service,
   from = 'side',
   checklist = true,
   whatsapp,
@@ -59,7 +60,15 @@ const {
         </li>
       )
     }
-    <li class="rama tocable"><a href={form}>Cotizar con el formulario</a></li>
+    <li class="rama tocable">
+      {
+        service ? (
+          <a href={`/cotizador#${service}`}>Cotizar con el formulario</a>
+        ) : (
+          <a href="/cotizador">Calcular el precio de tu obra</a>
+        )
+      }
+    </li>
     <li class="rama tocable"><a href={PHONE_URL}>{SITE.phone}</a></li>
     <li class="rama tocable"><a href={`mailto:${SITE.email}`}><EmailAddress /></a></li>
     {

@@ -4,7 +4,10 @@ import PageHeader from '../components/site/PageHeader.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { NAV_LINKS, SITE, WHATSAPP_URL } from '../lib/constants';
 
-const links = [...NAV_LINKS.filter(({ href }) => href !== '/'), { label: 'Cotiza tu proyecto', href: '/cotizador' }];
+const links = [
+  ...NAV_LINKS.filter(({ href }) => href !== '/'),
+  { label: 'Calcular el precio de tu obra', href: '/cotizador' },
+];
 ---
 
 <SiteLayout

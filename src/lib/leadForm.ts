@@ -3,7 +3,7 @@
 import { trackLead } from './analytics';
 import { SITE, WHATSAPP_URL } from './constants';
 import { EMAILJS_CONFIG, isEmailConfigured } from './emailjs';
-import { whatsappUrl } from './utils';
+import { inTime, whatsappUrl } from './utils';
 
 /** Lo que escribió la persona, según el `name` de cada campo. */
 export type Fields = Record<string, string>;
@@ -15,18 +15,7 @@ interface Message {
   whatsapp: string;
 }
 
-interface Options {
-  templateId?: string;
-  /** Revisa lo que no es un campo. Si falta algo, lo dice en la página y devuelve
-      el elemento donde se corrige. */
-  check?: () => HTMLElement | undefined;
-}
-
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-
-/** Con mala señal, el envío puede quedar esperando sin avisar. Pasado este
-    tiempo se da por fallado y se ofrece WhatsApp. */
-const TIMEOUT = 15_000;
 
 /** La misma petición que hace la librería de EmailJS, sin cargarla:
     https://www.emailjs.com/docs/rest-api/send/ */
@@ -60,16 +49,33 @@ function goTo(element: HTMLElement) {
   element.scrollIntoView({ block: element.offsetHeight > room ? 'start' : 'center' });
 }
 
-/** Los botones de WhatsApp que siempre están a la vista: la barra del teléfono y
-    el del encabezado. */
+/** Los botones de WhatsApp que siempre están a la vista: la barra del teléfono y el
+    del encabezado. */
 const fixedLinks = document.querySelectorAll<HTMLAnchorElement>(
   '[data-lead-source=whatsapp_barra], [data-lead-source=whatsapp_encabezado]',
 );
+/** Lo que mandan esos botones mientras no haya fallado un correo. */
+let usualUrl = WHATSAPP_URL;
+
+/** Cambia lo que mandan esos botones. */
+export function setWhatsAppUrl(url: string): void {
+  usualUrl = url;
+  for (const link of fixedLinks) link.href = url;
+}
+
+interface Options {
+  templateId?: string;
+  /** Otros botones de WhatsApp que, si falla el correo, llevan lo mismo que él. */
+  links?: Iterable<HTMLAnchorElement>;
+  /** Una vez enviado, los datos siguen en el formulario: si cambia lo que acompaña, se
+      vuelve a enviar sin escribirlos de nuevo. */
+  keepData?: boolean;
+}
 
 export function setUpLeadForm(
   id: string,
   compose: (fields: Fields) => Message,
-  { templateId = EMAILJS_CONFIG.contactTemplateId, check }: Options = {},
+  { templateId = EMAILJS_CONFIG.contactTemplateId, links = [], keepData = false }: Options = {},
 ): void {
   const form = document.getElementById(id) as HTMLFormElement;
   const box = form.parentElement!;
@@ -77,6 +83,7 @@ export function setUpLeadForm(
   const fallback = form.querySelector<HTMLElement>('.respaldo')!;
   const done = box.querySelector<HTMLElement>('.listo')!;
   const status = box.querySelector('[role=status]')!;
+  const otherLinks = [...fixedLinks, ...links];
 
   const read = () => Object.fromEntries(new FormData(form)) as Fields;
 
@@ -113,7 +120,7 @@ export function setUpLeadForm(
       mensaje de siempre en WhatsApp. */
   function clearFailure() {
     if (fallback.hidden) return;
-    for (const link of fixedLinks) link.href = WHATSAPP_URL;
+    for (const link of otherLinks) link.href = usualUrl;
     fallback.hidden = true;
     form.querySelector<HTMLElement>('.fin')!.hidden = false;
   }
@@ -121,9 +128,8 @@ export function setUpLeadForm(
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (button.ariaDisabled) return;
-    const wrong = controls.filter(review);
-    const first = check?.() ?? wrong[0];
-    if (first) return goTo(first);
+    const [wrong] = controls.filter(review);
+    if (wrong) return goTo(wrong);
 
     const fields = read();
     if (fields._honey) return;
@@ -135,20 +141,17 @@ export function setUpLeadForm(
     button.textContent = status.textContent = 'Enviando…';
     try {
       if (!isEmailConfigured()) throw new Error('EmailJS sin configurar');
-      await Promise.race([
-        sendEmail(templateId, email),
-        new Promise((_, reject) => setTimeout(reject, TIMEOUT)),
-      ]);
+      await inTime(sendEmail(templateId, email));
       trackLead(form.dataset.source!);
+      if (!keepData) form.reset();
       form.hidden = true;
-      form.reset();
       reveal(done);
     } catch {
       // El correo no salió: los datos siguen en el formulario y WhatsApp queda
       // con el mensaje listo. Se lee de nuevo, por si alguien corrigió algo
       // mientras se enviaba.
       const url = whatsappUrl(SITE.whatsapp, compose(read()).whatsapp);
-      for (const link of [fallback.querySelector<HTMLAnchorElement>('a.btn')!, ...fixedLinks]) link.href = url;
+      for (const link of [fallback.querySelector<HTMLAnchorElement>('a.btn')!, ...otherLinks]) link.href = url;
       form.querySelector<HTMLElement>('.fin')!.hidden = true;
       reveal(fallback);
     } finally {
@@ -158,12 +161,20 @@ export function setUpLeadForm(
     }
   });
 
-  // Si cambia algo después de la falla, se puede volver a enviar por correo.
-  form.addEventListener('input', clearFailure);
-
-  done.querySelector('button')?.addEventListener('click', () => {
+  function reopen() {
     done.hidden = true;
     form.hidden = false;
-    form.querySelector<HTMLElement>('summary, input:not([name="_honey"]), select')?.focus();
+  }
+  // Si cambia algo después de una falla o de un envío, se puede volver a enviar por
+  // correo sin escribir los datos de nuevo.
+  form.addEventListener('input', () => {
+    clearFailure();
+    reopen();
+  });
+
+  done.querySelector('button')?.addEventListener('click', () => {
+    form.reset();
+    reopen();
+    form.querySelector<HTMLElement>('input:not([name="_honey"]), select')?.focus();
   });
 }

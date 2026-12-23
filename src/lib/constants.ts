@@ -1,4 +1,4 @@
-import { whatsappUrl } from './utils';
+import { whatsappUrl } from './utils.ts';
 
 export const SITE = {
   name: 'Innovatech',
@@ -20,8 +20,10 @@ export const SITE = {
   },
 } as const;
 
-/** WhatsApp con el mensaje escrito que ya usaba el botón del sitio. */
-export const WHATSAPP_URL = whatsappUrl(SITE.whatsapp, 'Hola, me interesa cotizar un proyecto con Innovatech.');
+/** El mensaje escrito que ya usaba el botón de WhatsApp del sitio. */
+export const WHATSAPP_MESSAGE = 'Hola, me interesa cotizar un proyecto con Innovatech.';
+
+export const WHATSAPP_URL = whatsappUrl(SITE.whatsapp, WHATSAPP_MESSAGE);
 
 export const PHONE_URL = `tel:${SITE.phone.replaceAll(' ', '')}`;
 
