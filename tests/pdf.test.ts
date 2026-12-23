@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { CATALOG } from '../src/components/cotizador/catalog.ts';
 import {
   amountText,
+  coverage,
   jobPrice,
   noticeText,
   pesos,
@@ -13,6 +14,7 @@ import {
 } from '../src/components/cotizador/estimate.ts';
 import { estimatePdf } from '../src/components/cotizador/estimatePdf.ts';
 import { readFont } from '../src/lib/pdf.ts';
+import { capital } from '../src/lib/utils.ts';
 
 const asset = (path: string) => readFileSync(new URL(`../src/assets/${path}`, import.meta.url));
 const font = (name: string) => new Uint8Array(asset(`fonts/pdf/${name}.ttf`)).buffer;
@@ -39,16 +41,28 @@ const drawn = (pdf: string) =>
 
 test('trae cada trabajo con su cantidad y su precio, y el mismo total de la página', () => {
   const lines = drawn(make(all));
+  const text = lines.join(' ');
   for (const job of all) {
-    assert.ok(lines.includes(job.name), job.name);
+    assert.ok(text.includes(job.name), job.name);
     assert.ok(lines.includes(amountText(job)), job.name);
     const price = jobPrice(job);
     if (price) assert.ok(lines.includes(`a ${pesos(price[1])}`), job.name);
   }
   const [from, to] = total(all).price!;
   assert.ok(lines.includes(`Entre ${pesos(from)} y ${pesos(to)}`));
-  assert.ok(lines.join(' ').includes(noticeText(all)));
+  assert.ok(text.includes(noticeText(all)));
   assert.ok(lines.includes('22 de diciembre de 2026'));
+});
+
+test('cada trabajo se puede dibujar con y sin materiales', () => {
+  for (const withMaterials of [true, false]) {
+    const jobs = all.map((job) => ({ ...job, withMaterials }));
+    const text = drawn(make(jobs)).join(' ');
+    for (const job of jobs) {
+      const said = coverage(job);
+      if (said) assert.ok(text.includes(capital(said)), `${job.name}: ${said}`);
+    }
+  }
 });
 
 /** Un trabajo de ejemplo: cambiar los del catálogo no toca las pruebas que lo usan. */
@@ -88,7 +102,7 @@ test('el total no queda solo en la última hoja: va con el último trabajo', () 
     const sheets = [...make(all.slice(0, count)).matchAll(/stream\n([\s\S]*?)\nendstream/g)]
       .map(([, content]) => drawn(content))
       .filter((lines) => lines.length);
-    assert.ok(sheets.at(-1)!.includes(all[count - 1].name), `con ${count} trabajos`);
+    assert.ok(sheets.at(-1)!.join(' ').includes(all[count - 1].name), `con ${count} trabajos`);
   }
 });
 

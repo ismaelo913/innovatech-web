@@ -244,10 +244,13 @@ export function setUpCalculator(): void {
   // Correo: los datos de contacto aparecen al pedirlo
   const toggle = document.getElementById('por-correo')!;
   const contact = document.getElementById('datos-correo')!;
+  function showContact(open: boolean) {
+    contact.hidden = !open;
+    toggle.ariaExpanded = String(open);
+    bar.classList.toggle('con-correo', open);
+  }
   toggle.addEventListener('click', () => {
-    contact.hidden = !contact.hidden;
-    toggle.ariaExpanded = String(!contact.hidden);
-    bar.classList.toggle('con-correo', !contact.hidden);
+    showContact(contact.hidden);
     if (!contact.hidden) bringToView(toggle, 'start');
   });
   setUpLeadForm(
@@ -355,42 +358,52 @@ export function setUpCalculator(): void {
     update();
   }
   restore();
-  keepPlace(root.querySelectorAll('details'));
   addEventListener('pageshow', restore);
-}
 
-/** Al recargar o volver atrás, la persona queda donde estaba. No basta con el navegador: Safari
-    repone la altura antes de que vuelva la lista, con la página todavía corta. */
-function keepPlace(categories: NodeListOf<HTMLDetailsElement>) {
-  // Cada visita a la página recuerda la suya
-  const visit: number = history.state ?? Date.now();
-  history.replaceState(visit, '');
-  const key = `${STORAGE_KEY}-${visit}`;
+  /** Al recargar o volver atrás, la persona queda donde estaba. No basta con el navegador:
+      Safari repone la altura antes de que vuelva la lista, con la página todavía corta. */
+  function keepPlace() {
+    const categories = [...root.querySelectorAll('details')];
+    // Cada visita a la página recuerda la suya. Un enlace a esta misma página parte otra,
+    // aunque el navegador siga en la misma entrada del historial.
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    const visit: number = (entry?.type !== 'navigate' && history.state) || Date.now();
+    history.replaceState(visit, '');
+    const key = `${STORAGE_KEY}-${visit}`;
 
-  let place: { y: number; open: boolean[] } | undefined;
-  try {
-    place = JSON.parse(sessionStorage.getItem(key)!) ?? undefined;
-  } catch {
-    // No se puede leer: parte arriba
-  }
-  // Con las mismas categorías abiertas, la página vuelve a medir lo mismo. En una visita nueva
-  // se abren las que ya tienen algo elegido.
-  categories.forEach((category, i) => {
-    category.open = place ? place.open[i] : category.open || category.matches('.elegido');
-  });
-  if (place) scrollTo(0, place.y);
-
-  function save() {
-    const open = [...categories].map((category) => category.open);
+    let place: { y: number; open: boolean[]; contact: boolean } | undefined;
     try {
-      sessionStorage.setItem(key, JSON.stringify({ y: scrollY, open }));
+      place = JSON.parse(sessionStorage.getItem(key)!) ?? undefined;
     } catch {
-      // Sin permiso para guardar, queda lo que haga el navegador
+      // No se puede leer: parte arriba
     }
+    // Con lo mismo abierto, la página vuelve a medir lo mismo. En una visita nueva se abren
+    // las categorías que ya tienen algo elegido.
+    categories.forEach((category, i) => {
+      category.open = place ? place.open[i] : category.open || category.matches('.elegido');
+    });
+    if (place) {
+      showContact(place.contact);
+      // Firefox puede estar ya a esa altura: sin moverse antes, la correría lo que creció la página
+      scrollTo(0, 0);
+      scrollTo(0, place.y);
+    }
+
+    function save() {
+      const open = categories.map((category) => category.open);
+      // Una vez enviada la estimación, el formulario no vuelve abierto y vacío
+      const writing = !contact.hidden && !form.hidden;
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ y: scrollY, open, contact: writing }));
+      } catch {
+        // Sin permiso para guardar, queda lo que haga el navegador
+      }
+    }
+    addEventListener('pagehide', save);
+    // Mientras se usa otra aplicación, el teléfono puede cerrar la página sin más aviso que este
+    document.addEventListener('visibilitychange', save);
   }
-  addEventListener('pagehide', save);
-  // Mientras se usa otra aplicación, el teléfono puede cerrar la página sin más aviso que este
-  document.addEventListener('visibilitychange', save);
+  keepPlace();
 }
 
 /** Mueve la página hasta un elemento, sin animación para quien la tiene desactivada. */
