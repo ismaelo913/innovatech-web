@@ -7,14 +7,16 @@ import titleUrl from '../../assets/fonts/pdf/saira-titulos.ttf?url';
 import { SITE } from '../../lib/constants';
 import { EMAILJS_CONFIG } from '../../lib/emailjs';
 import { setUpLeadForm, setWhatsAppUrl } from '../../lib/leadForm';
-import { inTime, whatsappUrl } from '../../lib/utils';
+import { capital, inTime, whatsappUrl } from '../../lib/utils';
 import { CATALOG } from './catalog';
 import {
   amountText,
+  coverage,
   emailText,
   jobPrice,
   noticeText,
   parseQuantity,
+  pendingNote,
   pesos,
   total,
   unitText,
@@ -23,7 +25,7 @@ import {
 } from './estimate';
 import { estimatePdf, type Assets } from './estimatePdf';
 
-/** Las cantidades se guardan mientras la pestaña siga abierta: al volver de WhatsApp,
+/** La lista se guarda mientras la pestaña siga abierta: al volver de WhatsApp,
     el teléfono puede recargar la página. */
 const STORAGE_KEY = 'cotizador';
 
@@ -50,13 +52,22 @@ export function setUpCalculator(): void {
 
   // Los campos van en el mismo orden que el catálogo
   const fields = [...root.querySelectorAll<HTMLInputElement>('.cantidad input')];
+  /** «Incluir materiales» de cada trabajo. El que no lleva materiales no la tiene. */
+  const options = fields.map((field) => field.closest('li')!.querySelector<HTMLInputElement>('.materiales input'));
   const catalog = CATALOG.flatMap(({ items }) => items);
   const count = (field: HTMLInputElement) => parseQuantity(field.value);
   /** Sin trabajos, el campo queda vacío y no en «0»: quien escribiera 5 podría terminar
       pidiendo 50. Y va sin punto de miles: al agregar un cero, «1.5000» se leería 1,5. */
   const write = (field: HTMLInputElement, n: number) => (field.value = n ? String(n) : '');
-  const jobs = (): Job[] =>
-    catalog.map((item, i) => ({ ...item, count: count(fields[i]) })).filter((job) => job.count > 0);
+  const readAll = (): Job[] =>
+    catalog.map((item, i) => ({ ...item, count: count(fields[i]), withMaterials: !!options[i]?.checked }));
+  const jobs = () => readAll().filter((job) => job.count > 0);
+  /** Saca un trabajo de la lista. Si se vuelve a elegir, parte como la primera vez. */
+  function clear(i: number) {
+    write(fields[i], 0);
+    const option = options[i];
+    if (option) option.checked = option.defaultChecked;
+  }
 
   // Al quitar un trabajo la lista sube y, si queda vacía, la página vuelve al catálogo: el
   // segundo toque de un doble toque caería en otro botón. Por medio segundo no cuenta.
@@ -82,30 +93,35 @@ export function setUpCalculator(): void {
     remove.ariaLabel = `Quitar ${job.name}`;
     remove.addEventListener('click', ({ timeStamp }) => {
       removedAt = timeStamp;
-      write(fields[catalog.findIndex(({ name }) => name === job.name)], 0);
+      clear(catalog.findIndex(({ name }) => name === job.name));
       update();
       announce(`Quitaste ${job.name}.`);
       // Quien usa teclado sigue en la lista; si quedó vacía, vuelve al catálogo
       const rest = list.querySelectorAll('button');
       (rest[Math.min(i, rest.length - 1)] ?? find('summary')).focus();
     });
-    return element('li', element('div', element('b', job.name), element('small', amountText(job)), remove), amount);
+    const about = element('div', element('b', job.name), element('small', amountText(job)), remove);
+    const covers = coverage(job);
+    if (covers) about.append(element('p', capital(covers)));
+    return element('li', about, amount);
   }
 
   let message: string;
   function update() {
-    const chosen = jobs();
+    const all = readAll();
+    const chosen = all.filter((job) => job.count > 0);
     const text = whatsappText(chosen);
     if (text === message) return;
     message = text;
-    const { price, pending } = total(chosen);
+    const { price, partial } = total(chosen);
     const some = chosen.length > 0;
 
-    fields.forEach((field, i) => {
-      const n = count(field);
-      const item = field.closest('li')!;
-      item.classList.toggle('elegido', n > 0);
-      item.querySelector('.cantidad > span')!.textContent = unitText({ count: n, unit: catalog[i].unit });
+    all.forEach((job, i) => {
+      const item = fields[i].closest('li')!;
+      item.classList.toggle('elegido', job.count > 0);
+      item.querySelector('.cantidad > span')!.textContent = unitText(job);
+      const note = item.querySelector('.falta');
+      if (note) note.textContent = pendingNote(job) ?? '';
     });
     for (const category of root.querySelectorAll('details')) {
       const picked = category.querySelectorAll('li.elegido').length;
@@ -126,7 +142,7 @@ export function setUpCalculator(): void {
     }
 
     bar.hidden = others.hidden = !some;
-    find('.ver small').textContent = !price ? 'Tu lista' : pending ? 'Estimación parcial' : 'Tu estimación';
+    find('.ver small').textContent = !price ? 'Tu lista' : partial ? 'Estimación parcial' : 'Tu estimación';
     find('.ver b').replaceChildren(
       ...(price
         ? [element('span', pesos(price[0])), ' ', element('span', `a ${pesos(price[1])}`)]
@@ -145,8 +161,8 @@ export function setUpCalculator(): void {
   }
 
   function announce(change: string) {
-    const { price, pending } = total(jobs());
-    const rest = pending ? ', más lo que se cotiza en la visita' : '';
+    const { price, partial } = total(jobs());
+    const rest = partial ? ', más lo que se cotiza en la visita' : '';
     live.textContent = price ? `${change} Total: entre ${pesos(price[0])} y ${pesos(price[1])}${rest}.` : change;
   }
 
@@ -189,9 +205,12 @@ export function setUpCalculator(): void {
       step(field, event.key === 'ArrowUp' ? 1 : -1);
     });
   }
+  options.forEach((option, i) => {
+    option?.addEventListener('change', () => announce(`${catalog[i].name}, ${coverage(readAll()[i])}.`));
+  });
   find('.limpiar').addEventListener('click', ({ timeStamp }) => {
     removedAt = timeStamp;
-    for (const field of fields) write(field, 0);
+    fields.forEach((_, i) => clear(i));
     update();
     live.textContent = 'Lista vacía.';
     find('summary').focus();
@@ -305,7 +324,7 @@ export function setUpCalculator(): void {
 
   function remember(chosen: Job[]) {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chosen.map(({ name, count }) => [name, count])));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chosen.map(({ name, count, withMaterials }) => [name, count, withMaterials])));
     } catch {
       // Sin permiso para guardar, la lista dura lo que dure la página
     }
@@ -316,11 +335,14 @@ export function setUpCalculator(): void {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const counts = new Map<string, number>(JSON.parse(saved));
+        const kept: [name: string, count: number, withMaterials: boolean][] = JSON.parse(saved);
         catalog.forEach(({ name }, i) => {
-          const n = counts.get(name) ?? 0;
+          const job = kept.find(([other]) => other === name);
+          if (!job) return clear(i);
           // Lo que ya está bien no se toca: puede estar a medio escribir
-          if (count(fields[i]) !== n) write(fields[i], n);
+          if (count(fields[i]) !== job[1]) write(fields[i], job[1]);
+          const option = options[i];
+          if (option) option.checked = job[2];
         });
       }
     } catch {

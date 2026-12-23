@@ -3,8 +3,8 @@
 import { WHATSAPP_MESSAGE } from '../../lib/constants.ts';
 import type { CatalogItem, Range } from './catalog.ts';
 
-/** Un trabajo elegido, con su cantidad. */
-export type Job = CatalogItem & { count: number };
+/** Un trabajo elegido: cuánto, y si va con los materiales o solo la mano de obra. */
+export type Job = CatalogItem & { count: number; withMaterials: boolean };
 
 const VISIT = 'Se cotiza en la visita';
 const MAX = 99_999;
@@ -50,34 +50,90 @@ export const unitText = ({ count, unit }: Amount) => (count === 1 && ONE[unit]) 
 /** «3 días» */
 export const amountText = (amount: Amount) => `${thousands(amount.count)} ${unitText(amount)}`;
 
+/** Si un trabajo parte con los materiales al elegirlo: con lo que tenga precio. Sin precio,
+    parte con ellos, salvo las jornadas, que son mano de obra. */
+export const startsWithMaterials = ({ labor, unit, materials }: CatalogItem) =>
+  materials !== false && !labor && unit !== 'días';
+
+/** El precio de cada unidad según lo elegido. */
+const rate = ({ labor, complete, withMaterials }: Job) => (withMaterials ? (complete ?? labor) : labor);
+
+/** Con los materiales, pero sin su precio: se suma la mano de obra y ellos quedan para la visita. */
+const lacksMaterials = ({ labor, complete, withMaterials }: Job) => withMaterials && !complete && !!labor;
+
+const perUnit = (price: Range, unit: string) => `${rangeText(price)} por ${ONE[unit] ?? unit}`;
+
 /** «$18.000 a $35.000 por m²» */
-export const unitPrice = ({ price, unit }: Pick<Job, 'price' | 'unit'>) =>
-  price ? `${rangeText(price)} por ${ONE[unit] ?? unit}` : VISIT;
+export function unitPrice(job: Job): string {
+  const price = rate(job);
+  return price ? perUnit(price, job.unit) : VISIT;
+}
+
+const LABOR_ONLY = 'solo mano de obra';
+const materialsText = ({ materials }: CatalogItem) => `con ${materials || 'materiales'}`;
+
+/** Los precios de un trabajo en la lista, cada uno con lo que cubre. Que una jornada es
+    solo mano de obra lo dice la nota de las cuadrillas. */
+export function listPrices(item: CatalogItem): { price: string; covers?: string }[] {
+  const { labor, complete, unit } = item;
+  const lines = [];
+  if (labor) lines.push({ price: perUnit(labor, unit), covers: unit === 'días' ? undefined : LABOR_ONLY });
+  if (complete) lines.push({ price: perUnit(complete, unit), covers: materialsText(item) });
+  return lines.length ? lines : [{ price: VISIT }];
+}
 
 /** Lo que cuesta un trabajo con su cantidad. */
-export const jobPrice = ({ price, count }: Job): Range | undefined => price && [price[0] * count, price[1] * count];
+export function jobPrice(job: Job): Range | undefined {
+  const price = rate(job);
+  return price && [price[0] * job.count, price[1] * job.count];
+}
 
-/** Entre cuánto y cuánto suman los trabajos con precio, y cuántos quedan para la visita. */
-export function total(jobs: Job[]): { price?: Range; pending: number } {
+/** Qué cubre el precio de un trabajo. Va siempre junto a él. */
+export function coverage(job: Job): string | undefined {
+  if (job.materials === false) return;
+  if (lacksMaterials(job)) return '+ materiales por cotizar';
+  return job.withMaterials ? materialsText(job) : LABOR_ONLY;
+}
+
+/** Lo que pasa con el precio de un trabajo al poner o quitar los materiales, si uno de los
+    dos no lo tiene. */
+export function pendingNote(job: Job): string | undefined {
+  if (lacksMaterials(job)) return 'Los materiales se cotizan en la visita';
+  if (job.complete && !rate(job)) return 'Sin materiales, se cotiza en la visita';
+}
+
+/** Entre cuánto y cuánto suman los trabajos con precio, y si falta algo por cotizar. */
+export function total(jobs: Job[]): { price?: Range; partial: boolean } {
   const prices = jobs.map(jobPrice).filter((price) => price !== undefined);
   const sum = (end: 0 | 1) => prices.reduce((all, price) => all + price[end], 0);
-  return { price: prices.length ? [sum(0), sum(1)] : undefined, pending: jobs.length - prices.length };
+  return {
+    price: prices.length ? [sum(0), sum(1)] : undefined,
+    partial: prices.length < jobs.length || jobs.some(lacksMaterials),
+  };
 }
 
 /** Lo que un precio por jornada deja fuera, si hay alguno en la lista. */
 const crewNotice = (jobs: Job[]) =>
-  jobs.some(({ price, unit }) => price && unit === 'días') &&
-  'Las jornadas no incluyen materiales, equipos mayores ni retiro de escombros.';
+  jobs.some((job) => job.unit === 'días' && rate(job)) &&
+  'Las jornadas no incluyen equipos mayores ni retiro de escombros.';
+
+/** Lo que el total todavía no suma. */
+function missingNotice(jobs: Job[]) {
+  const unpriced = jobs.filter((job) => !rate(job)).length;
+  const materials = jobs.some(lacksMaterials);
+  if (!unpriced && !materials) return;
+  const what = [unpriced === 1 ? 'un trabajo' : unpriced && `${unpriced} trabajos`, materials && 'materiales'];
+  const verb = unpriced === 1 && !materials ? 'se cotiza' : 'se cotizan';
+  return `Falta sumar ${what.filter(Boolean).join(' y ')} que ${verb} en la visita.`;
+}
 
 /** Lo que hay que saber del total. Va siempre junto a él. */
 export function noticeText(jobs: Job[]): string {
-  const { price, pending } = total(jobs);
-  if (!price) return 'La visita no tiene costo. Después recibes el precio por escrito.';
+  if (!total(jobs).price) return 'La visita no tiene costo. Después recibes el precio por escrito.';
   return [
     'IVA incluido.',
     crewNotice(jobs),
-    pending === 1 && 'Falta sumar un trabajo que se cotiza en la visita.',
-    pending > 1 && `Falta sumar ${pending} trabajos que se cotizan en la visita.`,
+    missingNotice(jobs),
     'Es una estimación, no una cotización: el precio definitivo queda por escrito después de la visita y puede ser distinto.',
   ]
     .filter(Boolean)
@@ -86,22 +142,26 @@ export function noticeText(jobs: Job[]): string {
 
 /** Cómo cierran los mensajes: el total y lo que no cubre. */
 function totalLine(jobs: Job[]) {
-  const { price, pending } = total(jobs);
+  const { price, partial } = total(jobs);
   if (!price) return;
-  const line = `${pending ? 'Estimación parcial' : 'Estimación'}: ${rangeText(price)}, IVA incluido.`;
+  const line = `${partial ? 'Estimación parcial' : 'Estimación'}: ${rangeText(price)}, IVA incluido.`;
   return [line, crewNotice(jobs)].filter(Boolean).join(' ');
 }
 
 const jobLine = (job: Job, i: number) => `${i + 1}. ${job.name}, ${amountText(job)}`;
 
+/** «$216.000 a $420.000, con cerámica básica» */
+function priceLine(job: Job) {
+  const price = jobPrice(job);
+  const covers = coverage(job);
+  return [price ? rangeText(price) : VISIT, covers].filter(Boolean).join(covers?.startsWith('+') ? ' ' : ', ');
+}
+
 /** El mensaje que se manda por WhatsApp: el de siempre y, debajo, cada trabajo. */
 export const whatsappText = (jobs: Job[]) =>
   [
     WHATSAPP_MESSAGE,
-    ...jobs.map((job, i) => {
-      const price = jobPrice(job);
-      return `${jobLine(job, i)}\n${price ? rangeText(price) : VISIT}`;
-    }),
+    ...jobs.map((job, i) => `${jobLine(job, i)}\n${priceLine(job)}`),
     totalLine(jobs),
   ]
     .filter(Boolean)
@@ -110,12 +170,7 @@ export const whatsappText = (jobs: Job[]) =>
 /** La misma lista para el correo, un trabajo por línea. */
 export const emailText = (jobs: Job[]) =>
   [
-    jobs
-      .map((job, i) => {
-        const price = jobPrice(job);
-        return `${jobLine(job, i)}: ${price ? rangeText(price) : VISIT.toLowerCase()}`;
-      })
-      .join('\n'),
+    jobs.map((job, i) => `${jobLine(job, i)}: ${priceLine(job).replace(VISIT, VISIT.toLowerCase())}`).join('\n'),
     totalLine(jobs),
   ]
     .filter(Boolean)

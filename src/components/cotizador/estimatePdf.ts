@@ -2,8 +2,18 @@
 // por la izquierda, saca una rama a cada trabajo y termina en WhatsApp.
 import { SITE } from '../../lib/constants.ts';
 import { Page, readFont, textWidth, wrap, writePdf, type Style } from '../../lib/pdf.ts';
-import { whatsappUrl } from '../../lib/utils.ts';
-import { amountText, jobPrice, noticeText, pesos, total, unitPrice, whatsappText, type Job } from './estimate.ts';
+import { capital, whatsappUrl } from '../../lib/utils.ts';
+import {
+  amountText,
+  coverage,
+  jobPrice,
+  noticeText,
+  pesos,
+  total,
+  unitPrice,
+  whatsappText,
+  type Job,
+} from './estimate.ts';
 
 export interface Assets {
   /** Archivos TTF de src/assets/fonts/pdf: títulos, datos y texto corrido. */
@@ -66,7 +76,9 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     const name = wrap(job.name, strong, AMOUNT - JOB - 16);
     const description = wrap(job.description, small, AMOUNT - JOB - 16);
     const more = (name.length - 1) * 14;
-    const height = 29 + more + description.length * 12;
+    const price = jobPrice(job);
+    const details = [price && unitPrice(job), coverage(job)].filter((line) => line !== undefined);
+    const height = 29 + Math.max(more + description.length * 12, details.length * 12);
     // El último trabajo va en la misma hoja que el total, para que no quede solo
     reserve(job === jobs.at(-1) ? height + ending : height);
     page.line(`M${JOB} ${y}L${RIGHT} ${y}`, RULE, 0.7);
@@ -74,8 +86,7 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     name.forEach((line, i) => page.text(line, JOB, y + 18 + i * 14, strong));
     description.forEach((line, i) => page.text(line, JOB, y + 31 + more + i * 12, small));
     page.text(amountText(job), AMOUNT, y + 18, strong);
-    const price = jobPrice(job);
-    if (price) page.text(unitPrice(job), AMOUNT, y + 31, small);
+    details.forEach((line, i) => page.text(capital(line), AMOUNT, y + 31 + i * 12, small));
     const [from, to] = price ? [pesos(price[0]), `a ${pesos(price[1])}`] : ['Se cotiza', 'en la visita'];
     const amount = price ? strong : { ...strong, color: GREY };
     page.text(from, RIGHT, y + 18, amount, 'right');

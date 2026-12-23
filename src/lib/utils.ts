@@ -9,3 +9,6 @@ export function whatsappUrl(phone: string, message?: string): string {
 export function inTime<T>(request: Promise<T>): Promise<T> {
   return Promise.race([request, new Promise<never>((_, reject) => setTimeout(reject, 15_000))]);
 }
+
+/** «solo mano de obra» → «Solo mano de obra» */
+export const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

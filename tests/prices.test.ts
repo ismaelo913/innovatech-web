@@ -20,30 +20,42 @@ function published(text: string, after: string) {
   return [from, to].map((value) => Number(value.replaceAll('.', '')));
 }
 
-const places: [job: string, text: string, after: string][] = [
-  ['Cuadrilla de obra gruesa', crews, '### 1. Cuadrilla de albañilería'],
-  ['Cuadrilla de hormigón', crews, '### 2. Cuadrilla de hormigón'],
-  ['Cuadrilla de terminaciones', crews, '### 3. Cuadrilla de terminaciones'],
-  ['Cuadrilla de terminaciones', kitchen, '| Cuadrilla terminaciones'],
-  ['Cuadrilla de montaje de acero', crews, '### 4. Cuadrilla de estructura metálica'],
-  ['Supervisor de obra', crews, '### 5. Supervisor de obra'],
-  ['Cerámica instalada', kitchen, '| Cerámica básica instalada'],
-  ['Porcelanato instalado', kitchen, '| Porcelanato premium instalado'],
-  ['Punto eléctrico nuevo', kitchen, '| Punto eléctrico nuevo'],
+const places: [job: string, price: 'labor' | 'complete', text: string, after: string][] = [
+  ['Cuadrilla de obra gruesa', 'labor', crews, '### 1. Cuadrilla de albañilería'],
+  ['Cuadrilla de hormigón', 'labor', crews, '### 2. Cuadrilla de hormigón'],
+  ['Cuadrilla de terminaciones', 'labor', crews, '### 3. Cuadrilla de terminaciones'],
+  ['Cuadrilla de terminaciones', 'labor', kitchen, '| Cuadrilla terminaciones'],
+  ['Cuadrilla de montaje de acero', 'labor', crews, '### 4. Cuadrilla de estructura metálica'],
+  ['Supervisor de obra', 'labor', crews, '### 5. Supervisor de obra'],
+  ['Cerámica instalada', 'complete', kitchen, '| Cerámica básica instalada'],
+  ['Porcelanato instalado', 'complete', kitchen, '| Porcelanato premium instalado'],
+  ['Punto eléctrico nuevo', 'labor', kitchen, '| Punto eléctrico nuevo (solo mano de obra)'],
 ];
 
-for (const [name, text, after] of places) {
+const job = (name: string) => items.find((item) => item.name === name)!;
+
+for (const [name, price, text, after] of places) {
   test(`${name}: el Cotizador dice lo mismo que «${after}»`, () => {
-    assert.deepEqual(items.find((item) => item.name === name)?.price, published(text, after));
+    assert.deepEqual(job(name)[price], published(text, after));
   });
 }
 
+test('la diferencia entre cerámica y porcelanato del artículo sale de sus precios', () => {
+  const [, most, meters] = kitchen.match(/hasta CLP \$([\d.]+)\*\* en una cocina de (\d+) m² de muro/) ?? [];
+  const more = job('Porcelanato instalado').complete![1] - job('Cerámica instalada').complete![0];
+  assert.equal(most?.replaceAll('.', ''), String(more * Number(meters)));
+});
+
 test('cada precio va de menos a más, en pesos enteros', () => {
-  for (const { name, price } of items) {
-    if (!price) continue;
-    const [from, to] = price;
-    assert.ok(from > 0 && from < to, name);
-    assert.ok(price.every(Number.isInteger), name);
+  for (const { name, labor, complete } of items) {
+    for (const price of [labor, complete]) {
+      if (!price) continue;
+      const [from, to] = price;
+      assert.ok(from > 0 && from < to, name);
+      assert.ok(price.every(Number.isInteger), name);
+    }
+    // Con los materiales no puede costar menos que la mano de obra sola
+    if (labor && complete) assert.ok(complete[0] >= labor[0] && complete[1] >= labor[1], name);
   }
 });
 

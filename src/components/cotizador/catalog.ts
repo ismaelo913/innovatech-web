@@ -7,12 +7,17 @@ export type Range = readonly [from: number, to: number];
 
 export interface CatalogItem {
   name: string;
-  /** Qué incluye. */
+  /** Qué se hace. */
   description: string;
   /** En qué se cuenta, en plural. El singular está en estimate.ts. */
   unit: string;
-  /** Precio de cada unidad. Sin precio, el trabajo se cotiza en la visita. */
-  price?: Range;
+  /** Qué materiales van en `complete`, si conviene decirlo: «cerámica básica». Con `false`,
+      el trabajo no lleva materiales y no se ofrece incluirlos. */
+  materials?: string | false;
+  /** Precio de cada unidad, solo la mano de obra. */
+  labor?: Range;
+  /** Precio de cada unidad con los materiales. Lo que no tiene precio se cotiza en la visita. */
+  complete?: Range;
 }
 
 export interface CatalogCategory {
@@ -27,12 +32,12 @@ export const CATALOG: CatalogCategory[] = [
     name: 'Cuadrillas',
     note: 'Precio por jornada. Materiales, equipos mayores y retiro de escombros van aparte.',
     items: [
-      { name: 'Cuadrilla de obra gruesa', description: 'Maestro albañil + 1 ayudante', unit: 'días', price: [95_000, 130_000] },
-      { name: 'Cuadrilla de hormigón', description: 'Maestro hormigonero + 2 ayudantes', unit: 'días', price: [150_000, 210_000] },
-      { name: 'Cuadrilla de terminaciones', description: 'Maestro terminaciones + 1 ayudante', unit: 'días', price: [90_000, 125_000] },
+      { name: 'Cuadrilla de obra gruesa', description: 'Maestro albañil + 1 ayudante', unit: 'días', labor: [95_000, 130_000] },
+      { name: 'Cuadrilla de hormigón', description: 'Maestro hormigonero + 2 ayudantes', unit: 'días', labor: [150_000, 210_000] },
+      { name: 'Cuadrilla de terminaciones', description: 'Maestro terminaciones + 1 ayudante', unit: 'días', labor: [90_000, 125_000] },
       { name: 'Cuadrilla de carpintería', description: 'Maestro carpintero + 1 ayudante', unit: 'días' },
-      { name: 'Cuadrilla de montaje de acero', description: 'Soldador certificado + montador estructural', unit: 'días', price: [130_000, 190_000] },
-      { name: 'Supervisor de obra', description: 'Coordinación diaria de obras con 3 o más cuadrillas a la vez', unit: 'días', price: [80_000, 120_000] },
+      { name: 'Cuadrilla de montaje de acero', description: 'Soldador certificado + montador estructural', unit: 'días', labor: [130_000, 190_000] },
+      { name: 'Supervisor de obra', description: 'Coordinación diaria de obras con 3 o más cuadrillas a la vez', unit: 'días', materials: false, labor: [80_000, 120_000] },
     ],
   },
   {
@@ -49,8 +54,9 @@ export const CATALOG: CatalogCategory[] = [
     items: [
       { name: 'Pintura interior', description: 'Preparación de superficie + 2 manos látex', unit: 'm²' },
       { name: 'Pintura exterior', description: 'Limpieza + sellador + 2 manos', unit: 'm²' },
-      { name: 'Cerámica instalada', description: 'En piso o muro, con cerámica básica, fraguado y sellado', unit: 'm²', price: [18_000, 35_000] },
-      { name: 'Porcelanato instalado', description: 'En piso o muro, con el porcelanato, fraguado y sellado', unit: 'm²', price: [35_000, 65_000] },
+      { name: 'Cerámica instalada', description: 'En piso o muro, con fraguado y sellado. Sacar lo anterior va aparte', unit: 'm²', materials: 'cerámica básica', complete: [18_000, 35_000] },
+      { name: 'Porcelanato instalado', description: 'En piso o muro, con fraguado y sellado. Sacar lo anterior va aparte', unit: 'm²', complete: [35_000, 65_000] },
+      { name: 'Retiro de cerámica o porcelanato', description: 'Sacar lo anterior, en piso o muro', unit: 'm²', materials: false },
       { name: 'Instalación de piso flotante', description: 'Con zócalo y nivelación de base', unit: 'm²' },
       { name: 'Cielo americano (metalcon)', description: 'Estructura + planchas + empaste + pintura', unit: 'm²' },
       { name: 'Revestimiento de muros', description: 'Estuco delgado o revestimiento decorativo', unit: 'm²' },
@@ -59,7 +65,7 @@ export const CATALOG: CatalogCategory[] = [
   {
     name: 'Electricidad',
     items: [
-      { name: 'Punto eléctrico nuevo', description: 'Enchufe, interruptor o luz', unit: 'puntos', price: [25_000, 55_000] },
+      { name: 'Punto eléctrico nuevo', description: 'Enchufe, interruptor o luz', unit: 'puntos', labor: [25_000, 55_000] },
       { name: 'Circuito eléctrico nuevo', description: 'Desde el tablero, con su automático', unit: 'circuitos' },
       { name: 'Tablero eléctrico', description: 'De casa o local, con automáticos y diferencial', unit: 'tableros' },
       { name: 'Instalación de luminaria', description: 'Sin la lámpara', unit: 'luminarias' },

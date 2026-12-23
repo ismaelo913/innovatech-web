@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CATALOG } from '../src/components/cotizador/catalog.ts';
-import { amountText, noticeText, pesos, total, type Job } from '../src/components/cotizador/estimate.ts';
+import {
+  amountText,
+  jobPrice,
+  noticeText,
+  pesos,
+  startsWithMaterials,
+  total,
+  type Job,
+} from '../src/components/cotizador/estimate.ts';
 import { estimatePdf } from '../src/components/cotizador/estimatePdf.ts';
 import { readFont } from '../src/lib/pdf.ts';
 
@@ -16,7 +24,11 @@ const assets = {
   logo: asset('brand/logo-on-light.svg').toString(),
 };
 
-const all: Job[] = CATALOG.flatMap(({ items }) => items).map((item) => ({ ...item, count: 12 }));
+const all: Job[] = CATALOG.flatMap(({ items }) => items).map((item) => ({
+  ...item,
+  count: 12,
+  withMaterials: startsWithMaterials(item),
+}));
 const make = (jobs: Job[]) => Buffer.from(estimatePdf(jobs, assets, new Date(2026, 11, 22))).toString('latin1');
 
 /** Las líneas de texto dibujadas, en orden. */
@@ -30,12 +42,23 @@ test('trae cada trabajo con su cantidad y su precio, y el mismo total de la pág
   for (const job of all) {
     assert.ok(lines.includes(job.name), job.name);
     assert.ok(lines.includes(amountText(job)), job.name);
-    if (job.price) assert.ok(lines.includes(`a ${pesos(job.price[1] * job.count)}`), job.name);
+    const price = jobPrice(job);
+    if (price) assert.ok(lines.includes(`a ${pesos(price[1])}`), job.name);
   }
   const [from, to] = total(all).price!;
   assert.ok(lines.includes(`Entre ${pesos(from)} y ${pesos(to)}`));
   assert.ok(lines.join(' ').includes(noticeText(all)));
   assert.ok(lines.includes('22 de diciembre de 2026'));
+});
+
+test('dice si cada precio es solo la mano de obra o va con materiales', () => {
+  const outlets = all.find(({ name }) => name === 'Punto eléctrico nuevo')!;
+  const tiles = all.find(({ name }) => name === 'Cerámica instalada')!;
+  const said = (job: Job) => drawn(make([job]));
+  assert.ok(said(outlets).includes('Solo mano de obra'));
+  assert.ok(said({ ...outlets, withMaterials: true }).includes('+ materiales por cotizar'));
+  assert.ok(said(tiles).includes('Con cerámica básica'));
+  assert.ok(said({ ...tiles, withMaterials: false }).includes('Solo mano de obra'));
 });
 
 test('una lista corta cabe en una hoja y la completa sigue en otra', () => {
@@ -61,7 +84,7 @@ test('un nombre largo sigue en otra línea, sin llegar a la cantidad', () => {
 });
 
 test('sin precios no hay total que mostrar', () => {
-  const lines = drawn(make(all.slice(0, 3).map((job) => ({ ...job, price: undefined }))));
+  const lines = drawn(make(all.slice(0, 3).map((job) => ({ ...job, labor: undefined }))));
   assert.ok(!lines.some((line) => line.startsWith('Entre ')));
   assert.ok(lines.includes('Se cotiza'));
 });

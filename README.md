@@ -59,13 +59,16 @@ Los recuadros punteados que se ven con `npm run dev` y en las vistas previas son
 
 ## Los precios del Cotizador
 
-Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Su precio va al final, por unidad y con IVA incluido, del más bajo al más alto:
+Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Sus precios van al final, por unidad y con IVA incluido, del más bajo al más alto:
 
 ```ts
-{ name: 'Cerámica instalada', description: '…', unit: 'm²', price: [18_000, 35_000] },
+{ name: 'Punto eléctrico nuevo', description: '…', unit: 'puntos', labor: [25_000, 55_000] },
+{ name: 'Porcelanato instalado', description: '…', unit: 'm²', complete: [35_000, 65_000] },
 ```
 
-Un trabajo sin `price` dice «Se cotiza en la visita» y no suma. El total, WhatsApp, el correo y el PDF de la estimación se calculan solos. Si la unidad es nueva, agrega su singular en `ONE`, de `estimate.ts`: con «puertas» va «puerta».
+`labor` es solo la mano de obra; `complete`, con los materiales. El botón «Incluir materiales» elige entre los dos, y el trabajo parte con el que tenga. Lo que se pida sin precio se cotiza en la visita: con solo `labor`, el total suma la mano de obra y avisa que faltan los materiales. Un trabajo sin ninguno dice «Se cotiza en la visita» y no suma. En `materials` se dice cuáles son los materiales («cerámica básica»); con `materials: false`, el trabajo no lleva el botón.
+
+El total, WhatsApp, el correo y el PDF de la estimación se calculan solos. Si la unidad es nueva, agrega su singular en `ONE`, de `estimate.ts`: con «puertas» va «puerta».
 
 Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no. Si agregas o quitas uno de esos, haz lo mismo en la lista `places` de `tests/prices.test.ts`. En github.com esa prueba no corre: revisa tú el artículo.
 

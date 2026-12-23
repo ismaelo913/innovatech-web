@@ -5,10 +5,10 @@
 import { WHATSAPP_URL } from '../../lib/constants';
 import { SHOW_PENDING } from '../../lib/pending';
 import WhatsAppIcon from '../site/WhatsAppIcon.astro';
-import { CATALOG } from './catalog';
-import { unitPrice } from './estimate';
+import { CATALOG, type CatalogItem } from './catalog';
+import { listPrices, startsWithMaterials } from './estimate';
 
-const isPriced = ({ price }: { price?: unknown }) => price !== undefined;
+const isPriced = ({ labor, complete }: CatalogItem) => !!(labor || complete);
 const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced(item)).length;
 ---
 
@@ -29,27 +29,45 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
                 <div>
                   <b>{item.name}</b>
                   <small>{item.description}</small>
-                  {items.some(isPriced) && (
-                    <span class:list={['precio', { sin: !item.price }]}>{unitPrice(item)}</span>
-                  )}
+                  {items.some(isPriced) &&
+                    listPrices(item).map(({ price, covers }) => (
+                      <span class:list={['precio', { sin: !isPriced(item) }]}>
+                        {price}{covers && <>, <span>{covers}</span></>}
+                      </span>
+                    ))}
                 </div>
-                <div class="cantidad">
-                  <div class="pasos">
-                    <button type="button" data-step="-1" aria-label={`Restar ${item.name}`}>
-                      −
-                    </button>
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      enterkeyhint="done"
-                      placeholder="0"
-                      aria-label={`${item.name}: cantidad en ${item.unit}`}
-                    />
-                    <button type="button" data-step="1" aria-label={`Sumar ${item.name}`}>
-                      +
-                    </button>
+                <div class="pedido">
+                  <div class="cantidad">
+                    <div class="pasos">
+                      <button type="button" data-step="-1" aria-label={`Restar ${item.name}`}>
+                        −
+                      </button>
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        enterkeyhint="done"
+                        placeholder="0"
+                        aria-label={`${item.name}: cantidad en ${item.unit}`}
+                      />
+                      <button type="button" data-step="1" aria-label={`Sumar ${item.name}`}>
+                        +
+                      </button>
+                    </div>
+                    <span aria-hidden="true">{item.unit}</span>
                   </div>
-                  <span aria-hidden="true">{item.unit}</span>
+                  {item.materials !== false && (
+                    <div class="materiales">
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={startsWithMaterials(item)}
+                          aria-label={`Incluir materiales: ${item.name}`}
+                        />
+                        Incluir materiales
+                      </label>
+                      <p class="falta" />
+                    </div>
+                  )}
                 </div>
               </li>
             ))}
@@ -182,8 +200,17 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     font: 500 1.0625rem/1.3 var(--letra-dato);
   }
 
+  /* Lo que cubre el precio baja entero a la otra línea */
+  .precio span {
+    display: inline-block;
+  }
+
   .sin {
     color: var(--texto);
+  }
+
+  .pedido {
+    width: 100%;
   }
 
   /* Con la letra muy grande, la unidad baja de línea */
@@ -192,16 +219,61 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     flex-wrap: wrap;
     gap: 6px 10px;
     align-items: center;
-    align-self: flex-start;
     color: var(--texto);
     font: 500 1.0625rem/1 var(--letra-dato);
   }
 
   /* Al lado del nombre, los botones van en columna aunque cambie la unidad */
   @media (min-width: 540px) {
+    .pedido {
+      width: auto;
+    }
+
     .cantidad span {
       min-width: 5.5rem;
     }
+  }
+
+  /* Aparece al elegir el trabajo, debajo de la cantidad para que el «+» no se mueva */
+  .materiales {
+    margin-top: 10px;
+  }
+
+  li:not(.elegido) .materiales {
+    display: none;
+  }
+
+  .materiales label {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 48px;
+    padding: 6px 14px 6px 12px;
+    border: 1.5px solid #6f7679;
+    background: #fff;
+    color: var(--grafito);
+    font: 500 1.0625rem/1.2 var(--letra-dato);
+    cursor: pointer;
+  }
+
+  .materiales input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--grafito);
+  }
+
+  /* `width`: el aviso usa el ancho que haya, sin correr los botones */
+  .falta {
+    width: 0;
+    min-width: 100%;
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .falta:empty {
+    display: none;
   }
 
   .pasos {
@@ -239,6 +311,10 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     .pasos button:hover {
       background: var(--grafito);
       color: var(--crema);
+    }
+
+    .materiales label:hover {
+      border-color: var(--grafito);
     }
   }
 
@@ -291,6 +367,10 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
 
   .hoja :global(li small) {
     margin-right: 20px;
+  }
+
+  .hoja :global(li small),
+  .hoja :global(li p) {
     color: var(--texto);
     font-size: 0.9375rem;
     line-height: 1.35;
@@ -479,7 +559,7 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
   }
 
   @media (scripting: none) {
-    .cantidad,
+    .pedido,
     .hoja,
     .btn {
       display: none;
