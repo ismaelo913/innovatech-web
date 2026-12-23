@@ -355,10 +355,42 @@ export function setUpCalculator(): void {
     update();
   }
   restore();
-  // Las categorías con algo elegido vuelven abiertas: así una página recargada mide lo mismo
-  // y el navegador deja a la persona donde estaba
-  for (const category of root.querySelectorAll<HTMLDetailsElement>('details.elegido')) category.open = true;
+  keepPlace(root.querySelectorAll('details'));
   addEventListener('pageshow', restore);
+}
+
+/** Al recargar o volver atrás, la persona queda donde estaba. No basta con el navegador: Safari
+    repone la altura antes de que vuelva la lista, con la página todavía corta. */
+function keepPlace(categories: NodeListOf<HTMLDetailsElement>) {
+  // Cada visita a la página recuerda la suya
+  const visit: number = history.state ?? Date.now();
+  history.replaceState(visit, '');
+  const key = `${STORAGE_KEY}-${visit}`;
+
+  let place: { y: number; open: boolean[] } | undefined;
+  try {
+    place = JSON.parse(sessionStorage.getItem(key)!) ?? undefined;
+  } catch {
+    // No se puede leer: parte arriba
+  }
+  // Con las mismas categorías abiertas, la página vuelve a medir lo mismo. En una visita nueva
+  // se abren las que ya tienen algo elegido.
+  categories.forEach((category, i) => {
+    category.open = place ? place.open[i] : category.open || category.matches('.elegido');
+  });
+  if (place) scrollTo(0, place.y);
+
+  function save() {
+    const open = [...categories].map((category) => category.open);
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ y: scrollY, open }));
+    } catch {
+      // Sin permiso para guardar, queda lo que haga el navegador
+    }
+  }
+  addEventListener('pagehide', save);
+  // Mientras se usa otra aplicación, el teléfono puede cerrar la página sin más aviso que este
+  document.addEventListener('visibilitychange', save);
 }
 
 /** Mueve la página hasta un elemento, sin animación para quien la tiene desactivada. */
