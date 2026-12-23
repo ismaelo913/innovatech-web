@@ -31,6 +31,8 @@ Para volver atrás: en Vercel, Deployments, abre la versión anterior que diga �
 
 La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, que está en Vercel (ver `.env.example`).
 
+`vercel.json` hace que el navegador guarde las letras, las fotos y los programas entre una página y otra. Con Astro 7 se puede borrar: desde la versión 11.0.11, el adaptador de Vercel lo hace solo.
+
 ## Dónde está cada cosa
 
 | Quiero cambiar | Archivo |

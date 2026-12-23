@@ -42,8 +42,13 @@ const attrs = {
     ) : type === 'select' ? (
       <select {...attrs}>
         <option value="">Elige una opción</option>
+        {/* Con `value`, el dato llega en español aunque el navegador traduzca la página */}
         {options.map((option) =>
-          typeof option === 'string' ? <option>{option}</option> : <option value={option.value}>{option.label}</option>,
+          typeof option === 'string' ? (
+            <option value={option}>{option}</option>
+          ) : (
+            <option value={option.value}>{option.label}</option>
+          ),
         )}
       </select>
     ) : (

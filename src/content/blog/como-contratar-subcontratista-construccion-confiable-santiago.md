@@ -109,6 +109,6 @@ Un subcontratista profesional te entrega esta documentación sin que tengas que 
 
 ## ¿Buscas un subcontratista con documentación en regla para tu próxima obra?
 
-En Innovatech trabajamos exclusivamente como subcontratistas formales: contratos de trabajo, mutualidad vigente, EPP propio y supervisor en terreno incluido. Atendemos a empresas constructoras, inmobiliarias y jefes de proyecto independientes en toda la Región Metropolitana.
+En Innovatech trabajamos exclusivamente como subcontratistas formales: contratos de trabajo, mutualidad vigente, EPP propio y supervisor en terreno. Atendemos a empresas constructoras, inmobiliarias y jefes de proyecto independientes en toda la Región Metropolitana.
 
 [Contáctanos para tu próxima obra](/contacto)
