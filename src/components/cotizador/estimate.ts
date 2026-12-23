@@ -42,9 +42,13 @@ export function parseQuantity(text: string): number {
   return Math.min(MAX, Math.ceil(value));
 }
 
+type Amount = Pick<Job, 'count' | 'unit'>;
+
+/** «día» o «días», según la cantidad. */
+export const unitText = ({ count, unit }: Amount) => (count === 1 && ONE[unit]) || unit;
+
 /** «3 días» */
-export const amountText = ({ count, unit }: Pick<Job, 'count' | 'unit'>) =>
-  `${thousands(count)} ${(count === 1 && ONE[unit]) || unit}`;
+export const amountText = (amount: Amount) => `${thousands(amount.count)} ${unitText(amount)}`;
 
 /** «$18.000 a $35.000 por m²» */
 export const unitPrice = ({ price, unit }: Pick<Job, 'price' | 'unit'>) =>

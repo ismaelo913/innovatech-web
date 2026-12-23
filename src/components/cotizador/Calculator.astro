@@ -114,6 +114,10 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     overflow-wrap: anywhere;
   }
 
+  .elegidos {
+    flex: none;
+  }
+
   details > p {
     padding-bottom: 14px;
     font-size: 0.9375rem;
@@ -126,7 +130,7 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     position: relative;
   }
 
-  .catalogo summary {
+  .catalogo summary.rama {
     --rama: 50%;
   }
 
@@ -191,6 +195,13 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     align-self: flex-start;
     color: var(--texto);
     font: 500 1.0625rem/1 var(--letra-dato);
+  }
+
+  /* Al lado del nombre, los botones van en columna aunque cambie la unidad */
+  @media (min-width: 540px) {
+    .cantidad span {
+      min-width: 5.5rem;
+    }
   }
 
   .pasos {
@@ -408,11 +419,6 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
 
   /* Pantallas anchas: una franja que acompaña hasta que se llega a la estimación */
   @media (min-width: 760px) {
-    /* Para que los botones queden en columna */
-    .cantidad span {
-      min-width: 5.5rem;
-    }
-
     .hoja {
       margin-top: calc(56 * var(--u));
     }

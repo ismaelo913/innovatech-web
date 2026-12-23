@@ -17,6 +17,7 @@ import {
   parseQuantity,
   pesos,
   total,
+  unitText,
   whatsappText,
   type Job,
 } from './estimate';
@@ -57,10 +58,18 @@ export function setUpCalculator(): void {
   const jobs = (): Job[] =>
     catalog.map((item, i) => ({ ...item, count: count(fields[i]) })).filter((job) => job.count > 0);
 
-  /** Al quitar un trabajo la lista sube: el segundo toque de un doble toque caería en el
-      «Quitar» siguiente o en «Limpiar todo». */
+  // Al quitar un trabajo la lista sube y, si queda vacía, la página vuelve al catálogo: el
+  // segundo toque de un doble toque caería en otro botón. Por medio segundo no cuenta.
   let removedAt = -Infinity;
-  const isDoubleTap = ({ timeStamp }: Event) => timeStamp - removedAt < 500;
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.timeStamp - removedAt >= 500) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true,
+  );
 
   function row(job: Job, i: number) {
     const price = jobPrice(job);
@@ -71,9 +80,8 @@ export function setUpCalculator(): void {
     const remove = element('button', 'Quitar');
     remove.type = 'button';
     remove.ariaLabel = `Quitar ${job.name}`;
-    remove.addEventListener('click', (event) => {
-      if (isDoubleTap(event)) return;
-      removedAt = event.timeStamp;
+    remove.addEventListener('click', ({ timeStamp }) => {
+      removedAt = timeStamp;
       write(fields[catalog.findIndex(({ name }) => name === job.name)], 0);
       update();
       announce(`Quitaste ${job.name}.`);
@@ -93,7 +101,12 @@ export function setUpCalculator(): void {
     const { price, pending } = total(chosen);
     const some = chosen.length > 0;
 
-    fields.forEach((field) => field.closest('li')!.classList.toggle('elegido', count(field) > 0));
+    fields.forEach((field, i) => {
+      const n = count(field);
+      const item = field.closest('li')!;
+      item.classList.toggle('elegido', n > 0);
+      item.querySelector('.cantidad > span')!.textContent = unitText({ count: n, unit: catalog[i].unit });
+    });
     for (const category of root.querySelectorAll('details')) {
       const picked = category.querySelectorAll('li.elegido').length;
       category.classList.toggle('elegido', picked > 0);
@@ -176,8 +189,8 @@ export function setUpCalculator(): void {
       step(field, event.key === 'ArrowUp' ? 1 : -1);
     });
   }
-  find('.limpiar').addEventListener('click', (event) => {
-    if (isDoubleTap(event)) return;
+  find('.limpiar').addEventListener('click', ({ timeStamp }) => {
+    removedAt = timeStamp;
     for (const field of fields) write(field, 0);
     update();
     live.textContent = 'Lista vacía.';

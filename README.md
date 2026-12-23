@@ -67,7 +67,7 @@ Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Su precio v
 
 Un trabajo sin `price` dice «Se cotiza en la visita» y no suma. El total, WhatsApp, el correo y el PDF de la estimación se calculan solos. Si la unidad es nueva, agrega su singular en `ONE`, de `estimate.ts`: con «puertas» va «puerta».
 
-Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no. Si los cambias en github.com esa prueba no corre: revisa tú el artículo.
+Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no. Si agregas o quitas uno de esos, haz lo mismo en la lista `places` de `tests/prices.test.ts`. En github.com esa prueba no corre: revisa tú el artículo.
 
 ## El PDF del checklist
 
