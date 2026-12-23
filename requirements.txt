@@ -1,4 +1,0 @@
-Flask==3.0.3
-fpdf2==2.7.5
-google-auth==2.35.0
-requests==2.32.3
