@@ -78,6 +78,24 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
   </div>
   {SHOW_PENDING && pending > 0 && <p class="pendiente">Faltan los precios de {pending} trabajos</p>}
 
+  <!-- Con mala señal, la página puede llegar antes que el programa que suma. Si alguien
+       toca entretanto, este aviso sale donde tocó. El programa lo saca al partir. -->
+  <p class="espera" role="alert" hidden>
+    El Cotizador todavía no termina de cargar. Si no suma en unos segundos, recarga la página o escríbenos por WhatsApp.
+  </p>
+  <script is:inline>
+    for (const type of ['click', 'input']) {
+      document.getElementById('calculadora').addEventListener(type, ({ target }) => {
+        const notice = document.querySelector('.espera');
+        const order = target.closest('.pedido');
+        if (!notice || !order) return;
+        order.append(notice);
+        notice.hidden = false;
+        notice.scrollIntoView({ block: 'nearest' });
+      });
+    }
+  </script>
+
   <section class="hoja" aria-labelledby="tu-estimacion" tabindex="-1">
     <h2 class="paso" id="tu-estimacion">2. Tu estimación</h2>
     <p class="vacia">Aquí se suman los trabajos que elijas. Los que no tienen precio se cotizan en la visita.</p>
@@ -266,7 +284,8 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
   }
 
   /* `width`: el aviso usa el ancho que haya, sin correr los botones */
-  .falta {
+  .falta,
+  .espera {
     width: 0;
     min-width: 100%;
     margin-top: 6px;

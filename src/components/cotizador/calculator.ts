@@ -404,6 +404,8 @@ export function setUpCalculator(): void {
     // Mientras se usa otra aplicación, el teléfono puede cerrar la página sin más aviso que este
     document.addEventListener('visibilitychange', save);
   }
+  // Ya suma: sobra el aviso de que todavía no carga
+  find('.espera').remove();
   keepPlace();
 }
 
