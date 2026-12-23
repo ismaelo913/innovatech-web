@@ -9,8 +9,12 @@ const current = (href: string) => {
   if (path === href) return 'page';
   return href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined;
 };
-// En la barra ancha el inicio es el logo.
-const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
+// En la barra ancha el inicio es el logo y se agrega acceso directo al Cotizador.
+const wideLinks = [
+  ...NAV_LINKS.filter((link) => link.href !== '/' && link.href !== '/contacto'),
+  { label: 'Cotizador', href: '/cotizador' },
+  ...NAV_LINKS.filter((link) => link.href === '/contacto'),
+];
 ---
 
 <header class="oscuro">
@@ -208,6 +212,7 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
       border: 2px solid var(--crema);
       font: 620 1.0625rem/1 var(--letra-dato);
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .cotizar:hover {
@@ -224,8 +229,8 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
     }
   }
 
-  /* 1100 px. En em, para que con letra grande quede el menú y no se corte nada. */
-  @media (min-width: 68.75em) {
+  /* 1200 px. En em, para que con los 7 enlaces y letra grande quede el menú sin cortarse. */
+  @media (min-width: 75em) {
     .ancho {
       display: block;
       margin-right: 16px;
@@ -233,13 +238,14 @@ const wideLinks = NAV_LINKS.filter((link) => link.href !== '/');
 
     .ancho ul {
       display: flex;
-      gap: clamp(18px, 2.3vw, 34px);
+      gap: clamp(16px, 2vw, 32px);
     }
 
     .ancho a {
       display: block;
       padding: 12px 0;
       font: 500 1.03rem/1.4 var(--letra-dato);
+      white-space: nowrap;
     }
 
     .menu {

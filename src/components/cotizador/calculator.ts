@@ -226,8 +226,9 @@ export function setUpCalculator(): void {
     bringToView(find('.hoja'), 'start');
   });
 
-  // La barra le deja el lugar al botón de enviar: `a-la-vista`, mientras se ve al menos
-  // la mitad; `alcanzado`, desde que se llega a él. El encabezado tapa 56 px, y la barra igual.
+  // La barra le deja el lugar al botón de enviar: `a-la-vista`, mientras no esté tapado
+  // por el encabezado ni fuera por abajo; `alcanzado`, apenas el botón se acerca al borde
+  // inferior (antes de pasar por debajo de la barra de 76 px en escritorio).
   function watch(state: string, rootMargin: string) {
     const observer = new IntersectionObserver(
       (changes) => {
@@ -238,8 +239,8 @@ export function setUpCalculator(): void {
     );
     observer.observe(send);
   }
-  watch('a-la-vista', '-88px 0px -56px');
-  watch('alcanzado', '99999px 0px -56px');
+  watch('a-la-vista', '-88px 0px 0px');
+  watch('alcanzado', '99999px 0px 16px');
 
   // Correo: los datos de contacto aparecen al pedirlo
   const toggle = document.getElementById('por-correo')!;
