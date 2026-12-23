@@ -51,14 +51,30 @@ test('trae cada trabajo con su cantidad y su precio, y el mismo total de la pág
   assert.ok(lines.includes('22 de diciembre de 2026'));
 });
 
+/** Un trabajo de ejemplo: cambiar los del catálogo no toca las pruebas que lo usan. */
+const sample = (rest: Partial<Job>): Job => ({
+  name: 'Trabajo',
+  description: 'Qué se hace',
+  unit: 'm²',
+  count: 2,
+  withMaterials: false,
+  ...rest,
+});
+
 test('dice si cada precio es solo la mano de obra o va con materiales', () => {
-  const outlets = all.find(({ name }) => name === 'Punto eléctrico nuevo')!;
-  const tiles = all.find(({ name }) => name === 'Cerámica instalada')!;
-  const said = (job: Job) => drawn(make([job]));
-  assert.ok(said(outlets).includes('Solo mano de obra'));
-  assert.ok(said({ ...outlets, withMaterials: true }).includes('+ materiales por cotizar'));
-  assert.ok(said(tiles).includes('Con cerámica básica'));
-  assert.ok(said({ ...tiles, withMaterials: false }).includes('Solo mano de obra'));
+  const said = (rest: Partial<Job>) => drawn(make([sample(rest)]));
+  const price = [10, 20] as const;
+  assert.ok(said({ labor: price }).includes('Solo mano de obra'));
+  assert.ok(said({ labor: price, withMaterials: true }).includes('+ materiales por cotizar'));
+  assert.ok(said({ complete: price, materials: 'cerámica', withMaterials: true }).includes('Con cerámica'));
+  assert.ok(said({ complete: price }).includes('Solo mano de obra'));
+});
+
+test('lo que cubre un precio sigue en otra línea si es largo, sin llegar al monto', () => {
+  const materials = 'cable, cajas, módulos, tapas y canaleta a la vista por el muro';
+  const lines = drawn(make([sample({ materials, withMaterials: true })]));
+  assert.ok(!lines.includes(`Con ${materials}`));
+  assert.ok(lines.join(' ').includes(`Con ${materials}`));
 });
 
 test('una lista corta cabe en una hoja y la completa sigue en otra', () => {

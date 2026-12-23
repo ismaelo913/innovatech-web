@@ -161,9 +161,13 @@ export function setUpCalculator(): void {
   }
 
   function announce(change: string) {
-    const { price, partial } = total(jobs());
+    const chosen = jobs();
+    const { price, partial } = total(chosen);
     const rest = partial ? ', más lo que se cotiza en la visita' : '';
-    live.textContent = price ? `${change} Total: entre ${pesos(price[0])} y ${pesos(price[1])}${rest}.` : change;
+    const sum = price
+      ? `Total: entre ${pesos(price[0])} y ${pesos(price[1])}${rest}.`
+      : chosen.length > 0 && 'Tu lista se cotiza en la visita.';
+    live.textContent = [change, sum].filter(Boolean).join(' ');
   }
 
   /** Deja la cantidad bien escrita y la anuncia. */
@@ -351,6 +355,9 @@ export function setUpCalculator(): void {
     update();
   }
   restore();
+  // Las categorías con algo elegido vuelven abiertas: así una página recargada mide lo mismo
+  // y el navegador deja a la persona donde estaba
+  for (const category of root.querySelectorAll<HTMLDetailsElement>('details.elegido')) category.open = true;
   addEventListener('pageshow', restore);
 }
 

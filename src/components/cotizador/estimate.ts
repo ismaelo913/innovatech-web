@@ -52,11 +52,12 @@ export const amountText = (amount: Amount) => `${thousands(amount.count)} ${unit
 
 /** Si un trabajo parte con los materiales al elegirlo: con lo que tenga precio. Sin precio,
     parte con ellos, salvo las jornadas, que son mano de obra. */
-export const startsWithMaterials = ({ labor, unit, materials }: CatalogItem) =>
-  materials !== false && !labor && unit !== 'días';
+export const startsWithMaterials = ({ labor, complete, unit, materials }: CatalogItem) =>
+  materials !== false && !labor && (!!complete || unit !== 'días');
 
-/** El precio de cada unidad según lo elegido. */
-const rate = ({ labor, complete, withMaterials }: Job) => (withMaterials ? (complete ?? labor) : labor);
+/** El precio de cada unidad según lo elegido. Si no lleva materiales, el que tenga. */
+const rate = ({ labor, complete, materials, withMaterials }: Job) =>
+  withMaterials || materials === false ? (complete ?? labor) : labor;
 
 /** Con los materiales, pero sin su precio: se suma la mano de obra y ellos quedan para la visita. */
 const lacksMaterials = ({ labor, complete, withMaterials }: Job) => withMaterials && !complete && !!labor;
@@ -72,13 +73,19 @@ export function unitPrice(job: Job): string {
 const LABOR_ONLY = 'solo mano de obra';
 const materialsText = ({ materials }: CatalogItem) => `con ${materials || 'materiales'}`;
 
+/** «con cerámica básica, sin sacar lo antiguo». Lo que no lleva materiales no habla de ellos. */
+const coversText = ({ materials, excludes }: CatalogItem, what?: string) =>
+  [materials !== false && what, excludes && `sin ${excludes}`].filter(Boolean).join(', ') || undefined;
+
 /** Los precios de un trabajo en la lista, cada uno con lo que cubre. Que una jornada es
     solo mano de obra lo dice la nota de las cuadrillas. */
 export function listPrices(item: CatalogItem): { price: string; covers?: string }[] {
   const { labor, complete, unit } = item;
   const lines = [];
-  if (labor) lines.push({ price: perUnit(labor, unit), covers: unit === 'días' ? undefined : LABOR_ONLY });
-  if (complete) lines.push({ price: perUnit(complete, unit), covers: materialsText(item) });
+  if (labor) {
+    lines.push({ price: perUnit(labor, unit), covers: coversText(item, unit === 'días' ? undefined : LABOR_ONLY) });
+  }
+  if (complete) lines.push({ price: perUnit(complete, unit), covers: coversText(item, materialsText(item)) });
   return lines.length ? lines : [{ price: VISIT }];
 }
 
@@ -90,9 +97,8 @@ export function jobPrice(job: Job): Range | undefined {
 
 /** Qué cubre el precio de un trabajo. Va siempre junto a él. */
 export function coverage(job: Job): string | undefined {
-  if (job.materials === false) return;
-  if (lacksMaterials(job)) return '+ materiales por cotizar';
-  return job.withMaterials ? materialsText(job) : LABOR_ONLY;
+  if (lacksMaterials(job)) return coversText(job, '+ materiales por cotizar');
+  return coversText(job, job.withMaterials ? materialsText(job) : LABOR_ONLY);
 }
 
 /** Lo que pasa con el precio de un trabajo al poner o quitar los materiales, si uno de los
@@ -150,7 +156,7 @@ function totalLine(jobs: Job[]) {
 
 const jobLine = (job: Job, i: number) => `${i + 1}. ${job.name}, ${amountText(job)}`;
 
-/** «$216.000 a $420.000, con cerámica básica» */
+/** «$100.000 a $220.000, solo mano de obra» */
 function priceLine(job: Job) {
   const price = jobPrice(job);
   const covers = coverage(job);

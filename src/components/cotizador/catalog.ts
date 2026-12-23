@@ -14,6 +14,8 @@ export interface CatalogItem {
   /** Qué materiales van en `complete`, si conviene decirlo: «cerámica básica». Con `false`,
       el trabajo no lleva materiales y no se ofrece incluirlos. */
   materials?: string | false;
+  /** Lo que sus precios no cubren, si conviene decirlo: «sacar lo antiguo». */
+  excludes?: string;
   /** Precio de cada unidad, solo la mano de obra. */
   labor?: Range;
   /** Precio de cada unidad con los materiales. Lo que no tiene precio se cotiza en la visita. */
@@ -54,9 +56,9 @@ export const CATALOG: CatalogCategory[] = [
     items: [
       { name: 'Pintura interior', description: 'Preparación de superficie + 2 manos látex', unit: 'm²' },
       { name: 'Pintura exterior', description: 'Limpieza + sellador + 2 manos', unit: 'm²' },
-      { name: 'Cerámica instalada', description: 'En piso o muro, con fraguado y sellado. Sacar lo anterior va aparte', unit: 'm²', materials: 'cerámica básica', complete: [18_000, 35_000] },
-      { name: 'Porcelanato instalado', description: 'En piso o muro, con fraguado y sellado. Sacar lo anterior va aparte', unit: 'm²', complete: [35_000, 65_000] },
-      { name: 'Retiro de cerámica o porcelanato', description: 'Sacar lo anterior, en piso o muro', unit: 'm²', materials: false },
+      { name: 'Cerámica instalada', description: 'En piso o muro, con fraguado y sellado', unit: 'm²', materials: 'cerámica básica', excludes: 'sacar lo antiguo', complete: [18_000, 35_000] },
+      { name: 'Porcelanato instalado', description: 'En piso o muro, con fraguado y sellado', unit: 'm²', excludes: 'sacar lo antiguo', complete: [35_000, 65_000] },
+      { name: 'Retiro de cerámica o porcelanato', description: 'Sacar lo antiguo, en piso o muro', unit: 'm²', materials: false },
       { name: 'Instalación de piso flotante', description: 'Con zócalo y nivelación de base', unit: 'm²' },
       { name: 'Cielo americano (metalcon)', description: 'Estructura + planchas + empaste + pintura', unit: 'm²' },
       { name: 'Revestimiento de muros', description: 'Estuco delgado o revestimiento decorativo', unit: 'm²' },

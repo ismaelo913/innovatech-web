@@ -26,7 +26,11 @@ const sample = (name: string, unit: string, rest: Partial<CatalogItem> = {}) => 
 const crew = sample('Cuadrilla de terminaciones', 'días', { labor: [90_000, 125_000] });
 const supervisor = sample('Supervisor de obra', 'días', { labor: [80_000, 120_000], materials: false });
 const paint = sample('Pintura interior', 'm²');
-const tiles = sample('Cerámica instalada', 'm²', { complete: [18_000, 35_000], materials: 'cerámica básica' });
+const tiles = sample('Cerámica instalada', 'm²', {
+  complete: [18_000, 35_000],
+  materials: 'cerámica básica',
+  excludes: 'sacar lo antiguo',
+});
 const outlets = sample('Punto eléctrico nuevo', 'puntos', { labor: [25_000, 55_000] });
 const lamps = sample('Lámpara', 'puntos', { labor: [10_000, 20_000], complete: [30_000, 60_000] });
 const slab = sample('Radier', 'm²');
@@ -35,7 +39,9 @@ const example = [crew(3), paint(40), tiles(12), outlets(4)];
 
 test('la lista dice qué cubre cada precio', () => {
   assert.deepEqual(listPrices(outlets(1)), [{ price: '$25.000 a $55.000 por punto', covers: 'solo mano de obra' }]);
-  assert.deepEqual(listPrices(tiles(1)), [{ price: '$18.000 a $35.000 por m²', covers: 'con cerámica básica' }]);
+  assert.deepEqual(listPrices(tiles(1)), [
+    { price: '$18.000 a $35.000 por m²', covers: 'con cerámica básica, sin sacar lo antiguo' },
+  ]);
   assert.deepEqual(listPrices(lamps(1)), [
     { price: '$10.000 a $20.000 por punto', covers: 'solo mano de obra' },
     { price: '$30.000 a $60.000 por punto', covers: 'con materiales' },
@@ -63,13 +69,34 @@ test('cada trabajo parte con lo que tiene precio', () => {
   assert.equal(lamps(1).withMaterials, false);
 });
 
+test('un trabajo con precio siempre lo suma al elegirlo', () => {
+  const [labor, complete] = [[10, 20], [30, 60]] as const;
+  for (const unit of ['días', 'm²']) {
+    for (const materials of [undefined, 'cerámica básica', false] as const) {
+      for (const prices of [{ labor }, { complete }, { labor, complete }]) {
+        const job = sample('Trabajo', unit, { materials, ...prices })(1);
+        assert.ok(jobPrice(job), JSON.stringify(job));
+      }
+    }
+  }
+});
+
+test('un trabajo que no lleva materiales no habla de ellos: solo de lo que deja fuera', () => {
+  const removal = sample('Retiro', 'm²', { labor: [10, 20], materials: false });
+  assert.deepEqual(listPrices(removal(1)), [{ price: '$10 a $20 por m²', covers: undefined }]);
+  assert.equal(coverage(removal(1)), undefined);
+  const bare = sample('Retiro', 'm²', { labor: [10, 20], materials: false, excludes: 'botar los escombros' });
+  assert.deepEqual(listPrices(bare(1)), [{ price: '$10 a $20 por m²', covers: 'sin botar los escombros' }]);
+  assert.equal(coverage(bare(1)), 'sin botar los escombros');
+});
+
 test('solo mano de obra o con materiales: cada uno con su precio', () => {
   assert.deepEqual(jobPrice(lamps(2, false)), [20_000, 40_000]);
   assert.deepEqual(jobPrice(lamps(2, true)), [60_000, 120_000]);
   assert.deepEqual(total([lamps(2, true)]), { price: [60_000, 120_000], partial: false });
   assert.equal(coverage(lamps(2, false)), 'solo mano de obra');
   assert.equal(coverage(lamps(2, true)), 'con materiales');
-  assert.equal(coverage(tiles(2)), 'con cerámica básica');
+  assert.equal(coverage(tiles(2)), 'con cerámica básica, sin sacar lo antiguo');
   assert.equal(coverage(supervisor(2)), undefined);
 });
 
@@ -86,7 +113,7 @@ test('mano de obra sin precio: no se cobra lo que vale con materiales', () => {
   const job = tiles(12, false);
   assert.equal(jobPrice(job), undefined);
   assert.deepEqual(total([job]), { price: undefined, partial: true });
-  assert.equal(coverage(job), 'solo mano de obra');
+  assert.equal(coverage(job), 'solo mano de obra, sin sacar lo antiguo');
   assert.equal(pendingNote(job), 'Sin materiales, se cotiza en la visita');
   assert.equal(pendingNote(tiles(12)), undefined);
   // El que no tiene ningún precio ya lo dice en la lista
@@ -179,7 +206,7 @@ $270.000 a $375.000, solo mano de obra
 Se cotiza en la visita, con materiales
 
 3. Cerámica instalada, 12 m²
-$216.000 a $420.000, con cerámica básica
+$216.000 a $420.000, con cerámica básica, sin sacar lo antiguo
 
 4. Punto eléctrico nuevo, 4 puntos
 $100.000 a $220.000, solo mano de obra
@@ -194,7 +221,7 @@ Estimación parcial: $586.000 a $1.015.000, IVA incluido. Las jornadas no incluy
 $100.000 a $220.000 + materiales por cotizar
 
 2. Cerámica instalada, 12 m²
-Se cotiza en la visita, solo mano de obra
+Se cotiza en la visita, solo mano de obra, sin sacar lo antiguo
 
 3. Supervisor de obra, 1 día
 $80.000 a $120.000
@@ -218,7 +245,7 @@ test('el correo lleva lo mismo, un trabajo por línea', () => {
     emailText(example),
     `1. Cuadrilla de terminaciones, 3 días: $270.000 a $375.000, solo mano de obra
 2. Pintura interior, 40 m²: se cotiza en la visita, con materiales
-3. Cerámica instalada, 12 m²: $216.000 a $420.000, con cerámica básica
+3. Cerámica instalada, 12 m²: $216.000 a $420.000, con cerámica básica, sin sacar lo antiguo
 4. Punto eléctrico nuevo, 4 puntos: $100.000 a $220.000, solo mano de obra
 
 Estimación parcial: $586.000 a $1.015.000, IVA incluido. Las jornadas no incluyen equipos mayores ni retiro de escombros.`,

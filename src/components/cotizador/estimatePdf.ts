@@ -77,7 +77,10 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     const description = wrap(job.description, small, AMOUNT - JOB - 16);
     const more = (name.length - 1) * 14;
     const price = jobPrice(job);
-    const details = [price && unitPrice(job), coverage(job)].filter((line) => line !== undefined);
+    // Al lado va el monto: hay que dejar lugar para «en la visita»
+    const details = [price && unitPrice(job), coverage(job)]
+      .filter((line) => line !== undefined)
+      .flatMap((line) => wrap(capital(line), small, RIGHT - AMOUNT - 64));
     const height = 29 + Math.max(more + description.length * 12, details.length * 12);
     // El último trabajo va en la misma hoja que el total, para que no quede solo
     reserve(job === jobs.at(-1) ? height + ending : height);
@@ -86,7 +89,7 @@ export function estimatePdf(jobs: Job[], assets: Assets, date: Date): Uint8Array
     name.forEach((line, i) => page.text(line, JOB, y + 18 + i * 14, strong));
     description.forEach((line, i) => page.text(line, JOB, y + 31 + more + i * 12, small));
     page.text(amountText(job), AMOUNT, y + 18, strong);
-    details.forEach((line, i) => page.text(capital(line), AMOUNT, y + 31 + i * 12, small));
+    details.forEach((line, i) => page.text(line, AMOUNT, y + 31 + i * 12, small));
     const [from, to] = price ? [pesos(price[0]), `a ${pesos(price[1])}`] : ['Se cotiza', 'en la visita'];
     const amount = price ? strong : { ...strong, color: GREY };
     page.text(from, RIGHT, y + 18, amount, 'right');

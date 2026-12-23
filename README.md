@@ -66,7 +66,9 @@ Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Sus precios
 { name: 'Porcelanato instalado', description: '…', unit: 'm²', complete: [35_000, 65_000] },
 ```
 
-`labor` es solo la mano de obra; `complete`, con los materiales. El botón «Incluir materiales» elige entre los dos, y el trabajo parte con el que tenga. Lo que se pida sin precio se cotiza en la visita: con solo `labor`, el total suma la mano de obra y avisa que faltan los materiales. Un trabajo sin ninguno dice «Se cotiza en la visita» y no suma. En `materials` se dice cuáles son los materiales («cerámica básica»); con `materials: false`, el trabajo no lleva el botón.
+`labor` es solo la mano de obra; `complete`, con los materiales. El botón «Incluir materiales» elige entre los dos; el trabajo parte con el que tenga y, si tiene ambos, con solo la mano de obra. Lo que se pida sin precio se cotiza en la visita: con solo `labor`, el total suma la mano de obra y avisa que faltan los materiales. Un trabajo sin ninguno dice «Se cotiza en la visita» y no suma.
+
+`materials` dice cuáles son los materiales («cerámica básica»); con `materials: false`, el trabajo no lleva el botón. `excludes` dice lo que el precio no cubre («sacar lo antiguo»).
 
 El total, WhatsApp, el correo y el PDF de la estimación se calculan solos. Si la unidad es nueva, agrega su singular en `ONE`, de `estimate.ts`: con «puertas» va «puerta».
 

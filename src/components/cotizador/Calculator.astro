@@ -192,6 +192,7 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
     color: var(--texto);
     font-size: 0.9375rem;
     line-height: 1.35;
+    text-wrap: pretty;
   }
 
   .precio {
@@ -203,6 +204,7 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
   /* Lo que cubre el precio baja entero a la otra línea */
   .precio span {
     display: inline-block;
+    text-wrap: pretty;
   }
 
   .sin {
@@ -471,7 +473,6 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
 
   /* Si el monto no cabe en una línea, se parte entre las dos cifras */
   .ver :global(span) {
-    display: inline-block;
     white-space: nowrap;
   }
 
