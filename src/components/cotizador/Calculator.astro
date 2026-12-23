@@ -89,7 +89,8 @@ const pending = CATALOG.flatMap(({ items }) => items).filter((item) => !isPriced
         const notice = document.querySelector('.espera');
         const order = target.closest('.pedido');
         if (!notice || !order) return;
-        order.append(notice);
+        // Moverlo solo si cambia de lugar: un lector de pantalla lo leería de nuevo con cada tecla
+        if (notice.parentElement !== order) order.append(notice);
         notice.hidden = false;
         notice.scrollIntoView({ block: 'nearest' });
       });
