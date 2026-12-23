@@ -250,8 +250,9 @@ export function setUpCalculator(): void {
     bar.classList.toggle('con-correo', open);
   }
   toggle.addEventListener('click', () => {
-    showContact(contact.hidden);
-    if (!contact.hidden) bringToView(toggle, 'start');
+    const open = toggle.ariaExpanded !== 'true';
+    showContact(open);
+    if (open) bringToView(toggle, 'start');
   });
   setUpLeadForm(
     'estimacion',
