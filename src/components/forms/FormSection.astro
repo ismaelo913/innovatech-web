@@ -170,6 +170,7 @@ const { from } = Astro.props;
     }
 
     .despues {
+      align-self: start;
       margin-top: calc(56 * var(--u));
     }
 
@@ -209,6 +210,21 @@ const { from } = Astro.props;
       right: calc(100% + 14 * var(--u));
       width: calc(41 * var(--u) - var(--cable) + 2px);
       height: 4px;
+    }
+  }
+
+  /* En pantallas altas de escritorio (en em, para que con letra grande no se
+     recorte), el bloque lateral acompaña el scroll del formulario. */
+  @media (min-width: 760px) and (min-height: 52em) {
+    .despues {
+      position: sticky;
+      top: calc(var(--encabezado) + 24px);
+    }
+  }
+
+  @media print {
+    .despues {
+      position: static;
     }
   }
 </style>
