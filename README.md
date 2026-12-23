@@ -1,6 +1,6 @@
 # Sitio web de Innovatech
 
-Sitio de [Innovatech](https://innovatechconstrucciones.cl), construcción y montaje eléctrico en Santiago. Está hecho con [Astro](https://astro.build): genera páginas estáticas y se publica en Vercel. Lo único que corre en servidor es `api/cotizar.py`, que no usa ninguna página.
+Sitio de [Innovatech](https://innovatechconstrucciones.cl), construcción y montaje eléctrico en Santiago. Está hecho con [Astro](https://astro.build): genera páginas estáticas y se publica en Vercel.
 
 ## Ver el sitio en tu computador
 
@@ -39,7 +39,7 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 | --- | --- |
 | Teléfono, correo, WhatsApp, redes, menú y servicios | `src/lib/constants.ts`. Los tres primeros van también en el checklist: [rehaz el PDF](#el-pdf-del-checklist) |
 | Dirección | La calle y el mapa, en `src/pages/contacto.astro`; la ciudad, en `src/lib/constants.ts` y, para Google, en `src/components/site/SiteHead.astro` |
-| Horario | `src/pages/contacto.astro` y, para Google, `src/components/site/SiteHead.astro` |
+| Horario | `src/pages/contacto.astro` y, para Google, en `src/components/site/SiteHead.astro` |
 | Colores, letras y botones | `src/styles/site.css` |
 | Encabezado, pie, botón de WhatsApp, torres con fotos, lista de clientes y cierre de las páginas | `src/components/site/` |
 | Secciones de la portada | `src/components/home/` |
@@ -54,8 +54,6 @@ La medición con Google Analytics usa la variable `PUBLIC_GA4_MEASUREMENT_ID`, q
 | Logos de clientes | `src/assets/clientes/` |
 | Logo de Innovatech en SVG: completo o solo el símbolo, para fondo claro u oscuro | `src/assets/brand/` |
 | Testimonios | `docs/testimonios-como-agregar.md` |
-
-El panel `/keystatic` abre solo con `npm run dev`, y hoy no sirve para editar: no encuentra los artículos ni los proyectos que ya existen, y lo que se crea ahí no aparece en el sitio.
 
 Los recuadros punteados que se ven con `npm run dev` y en las vistas previas son notas de trabajo (`src/lib/pending.ts`). En el sitio publicado no aparecen.
 
@@ -74,7 +72,7 @@ Cada trabajo es una línea de `src/components/cotizador/catalog.ts`. Sus precios
 
 El total, WhatsApp, el correo y el PDF de la estimación se calculan solos. Si la unidad es nueva, agrega su singular en `ONE`, de `estimate.ts`: con «puertas» va «puerta».
 
-Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no. Si agregas o quitas uno de esos, haz lo mismo en la lista `places` de `tests/prices.test.ts`. En github.com esa prueba no corre: revisa tú el artículo.
+Los precios que también salen en un artículo del blog (`src/content/blog/`) deben ser los mismos en los dos lados: `npm test` avisa si no. Si agregas o quitas uno de esos, haz lo mismo en la lista `places` de `tests/prices.test.ts`. GitHub Actions corre `npm test` y compila el sitio automáticamente en cada pull request y push a `master`.
 
 ## El PDF del checklist
 
